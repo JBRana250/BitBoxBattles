@@ -1,6 +1,6 @@
 class_name FighterActionResource extends Resource
 
-@export var action_events: Array[Event]
+@export var action_events: Array
 
 func _init(profile_data: Dictionary = {}) -> void:
 	if profile_data.is_empty():

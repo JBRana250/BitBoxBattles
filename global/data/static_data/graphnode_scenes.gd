@@ -1,4 +1,4 @@
-class_name GraphNodeScenes
+class_name GraphNodeScenes extends Resource
 
 enum SceneType {
 	ROOT,

@@ -27,7 +27,6 @@ func get_recent_port_id() -> int:
 	return recent_port_id
 
 func add_output_node(_node_resource: NodeResource, output_node: CompositeGraphNode) -> void:
-	print_debug("add output")
 	var slot_name: String = _node_resource.graph_node_name
 	var slot_instance: PanelContainer = slot.instantiate()
 	slot_instance.init_slot(slot_name)

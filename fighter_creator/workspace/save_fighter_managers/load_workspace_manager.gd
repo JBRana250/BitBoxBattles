@@ -18,7 +18,7 @@ func init_workspace(rootnode: NodeResource, id: int = -1) -> void:
 	fighter_save_manager.fighter = root_fighter_instance
 
 func instance_graphnode_tree(graphnode: NodeResource) -> CompositeGraphNode:
-	var root_instance: BaseCompositeGraphNode
+	var root_instance: CompositeGraphNode
 	root_instance = StaticData.get_graphnode_scene(graphnode.scene_type).instantiate()
 	
 	workspace.add_child(root_instance)

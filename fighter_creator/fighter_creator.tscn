@@ -40,56 +40,59 @@
 [ext_resource type="Script" uid="uid://dhmxtyv46ugpa" path="res://fighter_creator/popups/import_popup_menu.gd" id="37_uuieq"]
 [ext_resource type="PackedScene" uid="uid://c2oo467fcfyc3" path="res://fighter_creator/workspace/nodes/graph_node_scenes/base_composite_graph_node.tscn" id="46_ggudd"]
 
-[sub_resource type="GDScript" id="GDScript_0ohdi"]
-
-[sub_resource type="Resource" id="Resource_uuieq"]
-script = SubResource("GDScript_0ohdi")
-metadata/_custom_type_script = "uid://cv68g6fsg3bnu"
+[sub_resource type="Resource" id="Resource_wy4fx"]
+script = ExtResource("17_qrd11")
+graph_node_name = "Repeating Timer Event"
+scene_type = 5
+metadata/_custom_type_script = "uid://wvfaicrfo161"
 
 [sub_resource type="Resource" id="Resource_k03xj"]
 script = ExtResource("17_qrd11")
+graph_node_name = "Deal Contact Damage Event"
+scene_type = 6
 metadata/_custom_type_script = "uid://wvfaicrfo161"
 
-[sub_resource type="GDScript" id="GDScript_8vqhb"]
+[sub_resource type="Resource" id="Resource_0ohdi"]
+script = ExtResource("17_qrd11")
+scene_type = 7
+metadata/_custom_type_script = "uid://wvfaicrfo161"
 
-[sub_resource type="Resource" id="Resource_jbqos"]
-script = SubResource("GDScript_8vqhb")
-metadata/_custom_type_script = "uid://beshw8nic01n4"
-
-[sub_resource type="GDScript" id="GDScript_v6s0s"]
-
-[sub_resource type="Resource" id="Resource_5ocln"]
-script = SubResource("GDScript_v6s0s")
-metadata/_custom_type_script = "uid://citw1ow1v0c1v"
+[sub_resource type="Resource" id="Resource_8vqhb"]
+script = ExtResource("17_qrd11")
+graph_node_name = "Fighter Dash"
+scene_type = 8
+metadata/_custom_type_script = "uid://wvfaicrfo161"
 
 [sub_resource type="Resource" id="Resource_iieqv"]
 script = ExtResource("17_qrd11")
 graph_node_name = "Contact Damage Increase Action"
+scene_type = 9
 metadata/_custom_type_script = "uid://wvfaicrfo161"
 
 [sub_resource type="Resource" id="Resource_ra0kn"]
 script = ExtResource("17_qrd11")
+scene_type = 11
 metadata/_custom_type_script = "uid://wvfaicrfo161"
 
 [sub_resource type="Resource" id="Resource_a0ebg"]
 script = ExtResource("17_qrd11")
+scene_type = 10
 metadata/_custom_type_script = "uid://wvfaicrfo161"
 
-[sub_resource type="GDScript" id="GDScript_ggudd"]
+[sub_resource type="Resource" id="Resource_hn7rv"]
+script = ExtResource("17_qrd11")
+scene_type = 12
+metadata/_custom_type_script = "uid://wvfaicrfo161"
 
-[sub_resource type="Resource" id="Resource_mw0q0"]
-script = SubResource("GDScript_ggudd")
-metadata/_custom_type_script = "uid://f7tw7jxkog7i"
+[sub_resource type="Resource" id="Resource_v6s0s"]
+script = ExtResource("17_qrd11")
+scene_type = 13
+metadata/_custom_type_script = "uid://wvfaicrfo161"
 
-[sub_resource type="GDScript" id="GDScript_hn7rv"]
-
-[sub_resource type="Resource" id="Resource_yc0rm"]
-script = SubResource("GDScript_hn7rv")
-metadata/_custom_type_script = "uid://qs3vcnlh5jvs"
-
-[sub_resource type="Resource" id="Resource_rh3qi"]
-script = SubResource("GDScript_hn7rv")
-metadata/_custom_type_script = "uid://qs3vcnlh5jvs"
+[sub_resource type="Resource" id="Resource_ggudd"]
+script = ExtResource("17_qrd11")
+scene_type = 14
+metadata/_custom_type_script = "uid://wvfaicrfo161"
 
 [sub_resource type="LabelSettings" id="LabelSettings_0ohdi"]
 font_size = 64
@@ -252,7 +255,7 @@ popup_menu_manager = NodePath("../../PopupMenuManager")
 
 [node name="Fighter" parent="UI/VBoxContainer/Workspace" unique_id=1702544155 instance=ExtResource("7_rdcvk")]
 layout_mode = 0
-offset_bottom = 11277.25
+offset_bottom = 11705.875
 
 [node name="FighterBaseStats" parent="UI/VBoxContainer/Workspace" unique_id=55001274 instance=ExtResource("9_4yduf")]
 layout_mode = 0
@@ -359,7 +362,7 @@ text = "RepeatedTimerEvent"
 script = ExtResource("21_e0bke")
 add_event_popup_menu = NodePath("../../../../../..")
 node_creation_manager = NodePath("../../../../../../../../../Components/NodeCreationManager")
-node_resource = SubResource("Resource_uuieq")
+node_resource = SubResource("Resource_wy4fx")
 
 [node name="DealContactDamageEvent" type="PanelContainer" parent="UI/PopupMenuManager/AddEventPopupMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1883550277]
 layout_mode = 2
@@ -385,7 +388,6 @@ script = ExtResource("20_pyiuw")
 add_event_popup_menu = NodePath("../../../../../..")
 
 [node name="AddActionPopupMenu" type="Control" parent="UI/PopupMenuManager" unique_id=697001719]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -440,7 +442,7 @@ text = "AccelDashAction"
 script = ExtResource("21_e0bke")
 add_event_popup_menu = NodePath("../../../../../..")
 node_creation_manager = NodePath("../../../../../../../../../Components/NodeCreationManager")
-node_resource = SubResource("Resource_jbqos")
+node_resource = SubResource("Resource_0ohdi")
 
 [node name="PanelContainer3" type="PanelContainer" parent="UI/PopupMenuManager/AddActionPopupMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=938937348]
 layout_mode = 2
@@ -452,7 +454,7 @@ text = "FighterDashAction"
 script = ExtResource("21_e0bke")
 add_event_popup_menu = NodePath("../../../../../..")
 node_creation_manager = NodePath("../../../../../../../../../Components/NodeCreationManager")
-node_resource = SubResource("Resource_5ocln")
+node_resource = SubResource("Resource_8vqhb")
 
 [node name="PanelContainer4" type="PanelContainer" parent="UI/PopupMenuManager/AddActionPopupMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1428174713]
 layout_mode = 2
@@ -558,7 +560,7 @@ text = "StateCondition
 script = ExtResource("21_e0bke")
 add_event_popup_menu = NodePath("../../../../../..")
 node_creation_manager = NodePath("../../../../../../../../../Components/NodeCreationManager")
-node_resource = SubResource("Resource_mw0q0")
+node_resource = SubResource("Resource_hn7rv")
 
 [node name="PanelContainer2" type="PanelContainer" parent="UI/PopupMenuManager/AddConditionPopupMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1683452593]
 layout_mode = 2
@@ -627,7 +629,7 @@ text = "Active"
 script = ExtResource("21_e0bke")
 add_event_popup_menu = NodePath("../../../../../..")
 node_creation_manager = NodePath("../../../../../../../../../Components/NodeCreationManager")
-node_resource = SubResource("Resource_yc0rm")
+node_resource = SubResource("Resource_v6s0s")
 
 [node name="PanelContainer3" type="PanelContainer" parent="UI/PopupMenuManager/AddStatePopupMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=73861653]
 layout_mode = 2
@@ -639,7 +641,7 @@ text = "Inactive"
 script = ExtResource("21_e0bke")
 add_event_popup_menu = NodePath("../../../../../..")
 node_creation_manager = NodePath("../../../../../../../../../Components/NodeCreationManager")
-node_resource = SubResource("Resource_rh3qi")
+node_resource = SubResource("Resource_ggudd")
 
 [node name="PanelContainer2" type="PanelContainer" parent="UI/PopupMenuManager/AddStatePopupMenu/CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1099147786]
 layout_mode = 2
@@ -653,6 +655,7 @@ script = ExtResource("20_pyiuw")
 add_event_popup_menu = NodePath("../../../../../..")
 
 [node name="ImageGalleryPopup" type="Control" parent="UI/PopupMenuManager" unique_id=938842177 node_paths=PackedStringArray("title_label", "static_gallery_hflow", "user_gallery_hflow")]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

@@ -110,7 +110,7 @@ bar_color = Color(0.5882353, 0.3764706, 0.19607843, 1)
 [node name="StartingForce" parent="BaseStats/MarginContainer/Modules" unique_id=389632676 instance=ExtResource("4_pujda")]
 layout_mode = 2
 size_flags_horizontal = 1
-max_value = 10.0
+max_value = 1000.0
 min_value = 0.0
 default_value = 5.0
 value = 5.0

@@ -54,6 +54,7 @@ scene_type = 7
 layout_mode = 2
 size_flags_horizontal = 1
 allow_lesser = true
+max_value = 1000.0
 label_text = "Force"
 bar_color = Color(0.64331955, 0.99999994, 0.61411154, 1)
 

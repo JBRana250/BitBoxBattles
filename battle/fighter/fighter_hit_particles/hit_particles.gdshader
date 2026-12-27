@@ -6,22 +6,22 @@ uniform float emitter_size;
 
 // Standard Godot hash function
 uint hash(uint x) {
-    x = ((x >> uint(16)) ^ x) * uint(73244475);
-    x = ((x >> uint(16)) ^ x) * uint(73244475);
-    x = (x >> uint(16)) ^ x;
-    return x;
+	x = ((x >> uint(16)) ^ x) * uint(73244475);
+	x = ((x >> uint(16)) ^ x) * uint(73244475);
+	x = (x >> uint(16)) ^ x;
+	return x;
 }
 
 // Generate a float between 0.0 and 1.0 from a seed
 float rand_from_seed(inout uint seed) {
-    int k;
-    int s = int(seed);
-    if (s == 0) s = 305420679;
-    k = s / 127773;
-    s = 16807 * (s - k * 127773) - 2836 * k;
-    if (s < 0) s += 2147483647;
-    seed = uint(s);
-    return float(seed % uint(65536)) / 65535.0;
+	int k;
+	int s = int(seed);
+	if (s == 0) s = 305420679;
+	k = s / 127773;
+	s = 16807 * (s - k * 127773) - 2836 * k;
+	if (s < 0) s += 2147483647;
+	seed = uint(s);
+	return float(seed % uint(65536)) / 65535.0;
 }
 
 
@@ -40,19 +40,19 @@ void start() {
 	CUSTOM.x = 0.0;
 	
 	// Create unique random seeds for each axis using the particle's NUMBER and RANDOM_SEED
-    uint seed_x = hash(NUMBER + uint(1) + RANDOM_SEED);
-    uint seed_y = hash(NUMBER + uint(2) + RANDOM_SEED);
-    uint seed_z = hash(NUMBER + uint(3) + RANDOM_SEED);
+	uint seed_x = hash(NUMBER + uint(1) + RANDOM_SEED);
+	uint seed_y = hash(NUMBER + uint(2) + RANDOM_SEED);
+	uint seed_z = hash(NUMBER + uint(3) + RANDOM_SEED);
 
-    float rx = rand_from_seed(seed_x);
-    float ry = rand_from_seed(seed_y);
-    float rz = rand_from_seed(seed_z);
+	float rx = rand_from_seed(seed_x);
+	float ry = rand_from_seed(seed_y);
+	float rz = rand_from_seed(seed_z);
 
-    // Define your random bounds (e.g., a box from -5 to 5)
-    vec3 random_pos = EMISSION_TRANSFORM[3].xyz + (vec3(rx, ry, rz) * emitter_size - vec3(emitter_size/2.0));
+	// Define your random bounds (e.g., a box from -5 to 5)
+	vec3 random_pos = EMISSION_TRANSFORM[3].xyz + (vec3(rx, ry, rz) * emitter_size - vec3(emitter_size/2.0));
 
-    // Assign to the particle's transform translation
-    TRANSFORM[3].xyz = random_pos;
+	// Assign to the particle's transform translation
+	TRANSFORM[3].xyz = random_pos;
 	
 	vec2 particle_uv = vec2(rx, ry);
 	CUSTOM.y = particle_uv.x - 0.5;

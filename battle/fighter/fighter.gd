@@ -35,7 +35,7 @@ func init_fighter(_fighter_manager: FighterManager, _particles: Node2D, fighter_
 	self.fighter_id = init_resource.name
 	self.position = init_resource.position
 	self.rotation = init_resource.rotation
-	self.mass = init_resource.fighter_mass / 1000
+	self.mass = init_resource.fighter_mass
 	
 	self.current_health = health_resource.max_health
 	
