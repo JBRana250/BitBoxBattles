@@ -3,6 +3,12 @@ extends RefCounted
 ## Deterministic test suite for Phase 2 fighter foundation and Phase 3 battle infrastructure.
 ## Returns structured results so both headless test_runner.gd and debug UI can display them.
 
+const BASE_FIGHTER_PATH: String = "res://fighter/fighter.tscn"
+const BLUE_FIGHTER_PATH: String = "res://fighter/profiles/test/blue_fighter.tres"
+const RED_FIGHTER_PATH: String = "res://fighter/profiles/test/red_fighter.tres"
+
+const FIGHTER_SIDE_HUD_PATH: String = "res://battle/Components/FighterSideHud/fighter_side_hud.tscn"
+
 #region Suite Execution
 static func run_all() -> Array[Dictionary]:
 	return [
@@ -20,7 +26,7 @@ static func run_all() -> Array[Dictionary]:
 
 #region Phase 2 Tests
 static func _test_runtime_state_isolation() -> Dictionary:
-	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
+	var profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
 	var first: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	var second: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	var ok: bool = first != null and second != null and first != second
@@ -36,7 +42,7 @@ static func _test_runtime_state_isolation() -> Dictionary:
 
 
 static func _test_runtime_health_bounds() -> Dictionary:
-	var profile: FighterProfile = load("res://fighter/profiles/red_fighter.tres") as FighterProfile
+	var profile: FighterProfile = load(RED_FIGHTER_PATH) as FighterProfile
 	var state: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	var living: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	if state == null or living == null:
@@ -60,7 +66,7 @@ static func _test_runtime_health_bounds() -> Dictionary:
 
 
 static func _test_health_component_death_signal() -> Dictionary:
-	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
+	var profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
 	var state: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	var component := FighterHealthComponent.new()
 	var death_count: Array[int] = [0]
@@ -105,8 +111,8 @@ static func _test_event_bus_isolation_and_cleanup() -> Dictionary:
 
 
 static func _test_death_snapshot_survives_fighter_deletion() -> Dictionary:
-	var fighter_scene: PackedScene = load("res://fighter/fighter.tscn") as PackedScene
-	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
 	var fighter := fighter_scene.instantiate() as Fighter
 	fighter.name = "snapshot_test_fighter"
 	fighter.position = Vector2(128.0, -64.0)
@@ -131,9 +137,9 @@ static func _test_death_snapshot_survives_fighter_deletion() -> Dictionary:
 
 
 static func _test_lifecycle_death_ordering_and_victory() -> Dictionary:
-	var fighter_scene: PackedScene = load("res://fighter/fighter.tscn") as PackedScene
-	var blue_profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
-	var red_profile: FighterProfile = load("res://fighter/profiles/red_fighter.tres") as FighterProfile
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var blue_profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
+	var red_profile: FighterProfile = load(RED_FIGHTER_PATH) as FighterProfile
 	var fighter_blue := fighter_scene.instantiate() as Fighter
 	fighter_blue.runtime_state = FighterRuntimeState.create_from_profile(blue_profile)
 	var fighter_red := fighter_scene.instantiate() as Fighter
@@ -170,8 +176,8 @@ static func _test_lifecycle_death_ordering_and_victory() -> Dictionary:
 
 
 static func _test_lifecycle_draw_and_reset_cleanup() -> Dictionary:
-	var fighter_scene: PackedScene = load("res://fighter/fighter.tscn") as PackedScene
-	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
 	var fighter_a := fighter_scene.instantiate() as Fighter
 	fighter_a.runtime_state = FighterRuntimeState.create_from_profile(profile)
 	var bus: BattleEventBus = BattleEventBus.create_for_battle("battle_reset")
@@ -198,9 +204,9 @@ static func _test_lifecycle_draw_and_reset_cleanup() -> Dictionary:
 
 
 static func _test_separate_battles_isolated() -> Dictionary:
-	var fighter_scene: PackedScene = load("res://fighter/fighter.tscn") as PackedScene
-	var blue_profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
-	var red_profile: FighterProfile = load("res://fighter/profiles/red_fighter.tres") as FighterProfile
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var blue_profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
+	var red_profile: FighterProfile = load(RED_FIGHTER_PATH) as FighterProfile
 	var b1_blue := fighter_scene.instantiate() as Fighter
 	var b1_red := fighter_scene.instantiate() as Fighter
 	var b2_blue := fighter_scene.instantiate() as Fighter
@@ -246,8 +252,8 @@ static func _test_separate_battles_isolated() -> Dictionary:
 
 
 static func _test_fighter_side_hud_updates_and_cleanup() -> Dictionary:
-	var hud_scene: PackedScene = load("res://battle/Components/FighterSideHud/fighter_side_hud.tscn") as PackedScene
-	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
+	var hud_scene: PackedScene = load(FIGHTER_SIDE_HUD_PATH) as PackedScene
+	var profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
 	var hud := hud_scene.instantiate() as FighterSideHud
 	var bus: BattleEventBus = BattleEventBus.create_for_battle("battle_hud")
 	var bound: bool = hud.bind_to_battle(bus, "blue_slot", profile)

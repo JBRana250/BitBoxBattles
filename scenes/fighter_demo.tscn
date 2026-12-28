@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dnqkfhktjp4qj"]
 
 [ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="1_fighter"]
-[ext_resource type="Resource" uid="uid://b3iswfrpan4s1" path="res://fighter/profiles/blue_fighter.tres" id="2_blue"]
-[ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/red_fighter.tres" id="3_red"]
+[ext_resource type="Resource" uid="uid://b3iswfrpan4s1" path="res://fighter/profiles/test/blue_fighter.tres" id="2_blue"]
+[ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/test/red_fighter.tres" id="3_red"]
 
 [node name="FighterDemo" type="Node2D" unique_id=1425827116]
 

@@ -5,8 +5,8 @@
 [ext_resource type="Script" uid="uid://bad4ulk3nd7ug" path="res://battle/ui/battle_event_log_panel.gd" id="3_log_panel"]
 [ext_resource type="Script" uid="uid://cyayteywqyonu" path="res://battle/ui/test_suite_panel.gd" id="5_test_panel"]
 [ext_resource type="Script" uid="uid://bjvqcffcajvof" path="res://battle/data/fighter_spawn_entry.gd" id="6_spawn_entry"]
-[ext_resource type="Resource" uid="uid://b3iswfrpan4s1" path="res://fighter/profiles/blue_fighter.tres" id="7_blue"]
-[ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/red_fighter.tres" id="8_red"]
+[ext_resource type="Resource" uid="uid://b3iswfrpan4s1" path="res://fighter/profiles/test/blue_fighter.tres" id="7_blue"]
+[ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/test/red_fighter.tres" id="8_red"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 16.0

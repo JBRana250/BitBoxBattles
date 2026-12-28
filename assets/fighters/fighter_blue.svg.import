@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2herp4jifcod"
-path="res://.godot/imported/fighter_blue.svg-05c1ae632a07dbd00fa9e15a7e1241fe.ctex"
+path="res://.godot/imported/fighter_blue.svg-7019b2e66f968127392c5453e939cf37.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fighter_blue.svg"
-dest_files=["res://.godot/imported/fighter_blue.svg-05c1ae632a07dbd00fa9e15a7e1241fe.ctex"]
+source_file="res://assets/fighters/fighter_blue.svg"
+dest_files=["res://.godot/imported/fighter_blue.svg-7019b2e66f968127392c5453e939cf37.ctex"]
 
 [params]
 

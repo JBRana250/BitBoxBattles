@@ -4,8 +4,8 @@
 [ext_resource type="Script" uid="uid://bh3la0jx48oku" path="res://fighter/Components/FighterHealth/fighter_health_component.gd" id="2_health"]
 [ext_resource type="Script" uid="uid://68hc6scloyuw" path="res://fighter/Components/FighterCollision/fighter_collision_component.gd" id="3_collision"]
 [ext_resource type="Script" uid="uid://mq3wmo60wrlr" path="res://fighter/Components/FighterDeath/fighter_death_component.gd" id="4_death"]
-[ext_resource type="Script" path="res://fighter/Components/FighterHitFlash/fighter_hit_flash_component.gd" id="5_flash"]
-[ext_resource type="Texture2D" path="res://assets/hit_flash.svg" id="6_flash_tex"]
+[ext_resource type="Script" uid="uid://b54aemyuxe1ow" path="res://fighter/Components/FighterHitFlash/fighter_hit_flash_component.gd" id="5_flash"]
+[ext_resource type="Texture2D" uid="uid://d2jcl817id70s" path="res://assets/vfx/hit_flash.svg" id="6_flash_tex"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fighter"]
 friction = 0.0

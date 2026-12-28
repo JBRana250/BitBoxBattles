@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://battle/effects/post_death_pulse_effect.gd" id="1_pulse"]
-[ext_resource type="Texture2D" path="res://assets/post_death_pulse.svg" id="2_pulse_tex"]
+[ext_resource type="Script" uid="uid://cr6jdv6cfauyf" path="res://battle/effects/post_death_pulse_effect.gd" id="1_pulse"]
+[ext_resource type="Texture2D" uid="uid://cbaowyb1bylfn" path="res://assets/vfx/post_death_pulse.svg" id="2_pulse_tex"]
 
 [node name="PostDeathPulseEffect" type="Node2D" node_paths=PackedStringArray("pulse_sprite")]
 script = ExtResource("1_pulse")

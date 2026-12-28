@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl2sf050whogv"
-path="res://.godot/imported/fighter_red.svg-9ce55dbcdd4de61b68c67a997ea95330.ctex"
+uid="uid://d2jcl817id70s"
+path="res://.godot/imported/hit_flash.svg-aa522df353b500a74a2bd2ea4a557d57.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fighter_red.svg"
-dest_files=["res://.godot/imported/fighter_red.svg-9ce55dbcdd4de61b68c67a997ea95330.ctex"]
+source_file="res://assets/vfx/hit_flash.svg"
+dest_files=["res://.godot/imported/hit_flash.svg-aa522df353b500a74a2bd2ea4a557d57.ctex"]
 
 [params]
 

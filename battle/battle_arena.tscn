@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://fflplk0w0wtm"]
 
 [ext_resource type="Script" uid="uid://duto24lr8eso2" path="res://battle/arena/battle_arena.gd" id="1_arena"]
-[ext_resource type="Texture2D" uid="uid://cabptslfoaq22" path="res://assets/arena_floor.svg" id="2_floor_tex"]
+[ext_resource type="Texture2D" uid="uid://cabptslfoaq22" path="res://assets/arena/arena_floor.svg" id="2_floor_tex"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_walls"]
 friction = 0.0
