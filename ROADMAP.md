@@ -30,6 +30,8 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 * Implement battle start, victory, reset and cleanup.
 * Define death ordering and a safe mechanism for effects that continue after fighter deletion.
 
+**Implementation prepared:** See `docs/PHASE_3.md`. Godot editor/runtime acceptance is pending local verification; do not treat this phase as complete until the checks pass.
+
 **Done when:** Battles can run repeatedly without stale state or subscriptions, and separate battles do not share mutable state accidentally.
 
 ## 4\. ECA foundation

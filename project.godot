@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="BitBoxBattles"
-run/main_scene="res://scenes/fighter_demo.tscn"
+run/main_scene="res://scenes/battle_demo.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]

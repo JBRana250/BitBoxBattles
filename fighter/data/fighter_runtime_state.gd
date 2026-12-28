@@ -13,6 +13,8 @@ var contact_damage: int
 var contact_knockback: float
 var contact_cooldown: float
 var appearance_texture: Texture2D
+var accent_color: Color = Color(0.56, 0.77, 1.0, 1.0)
+var health_bar_color: Color = Color(0.23, 0.53, 0.91, 1.0)
 var is_alive: bool = true
 #endregion
 
@@ -36,6 +38,8 @@ static func create_from_profile(profile: FighterProfile) -> FighterRuntimeState:
 	state.contact_knockback = profile.contact_knockback
 	state.contact_cooldown = profile.contact_cooldown
 	state.appearance_texture = profile.appearance_texture
+	state.accent_color = profile.accent_color
+	state.health_bar_color = profile.health_bar_color
 	return state
 #endregion
 

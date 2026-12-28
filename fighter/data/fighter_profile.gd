@@ -11,6 +11,8 @@ extends Resource
 @export_range(0.0, 100000.0, 0.1) var contact_knockback: float = 100.0
 @export_range(0.0, 60.0, 0.01) var contact_cooldown: float = 0.5
 @export var appearance_texture: Texture2D
+@export var accent_color: Color = Color(0.56, 0.77, 1.0, 1.0)
+@export var health_bar_color: Color = Color(0.23, 0.53, 0.91, 1.0)
 #endregion
 
 #region Validation (Ensure properties are "correct")

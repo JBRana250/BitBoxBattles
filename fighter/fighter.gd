@@ -1,10 +1,12 @@
 class_name Fighter
 extends RigidBody2D
-## High level coordinator and initialization of Fighter
+## High level coordinator and initialization of Fighter.
+## Keeps optional minimum-speed floor so arena battles remain energetic.
 
 #region Properties
 @export_group("Configuration")
 @export var profile: FighterProfile
+@export var min_speed_floor: float = 0.0
 
 @export_group("Components")
 @export var fighter_sprite: Sprite2D
@@ -13,6 +15,7 @@ extends RigidBody2D
 @export var death_component: FighterDeathComponent
 
 var runtime_state: FighterRuntimeState
+var battle_id: String = ""
 var _initialized: bool = false
 #endregion
 
@@ -58,7 +61,7 @@ func _initialize_sub_components(fighter_profile: FighterProfile) -> bool:
 		return false
 	if not collision_component.initialize(self):
 		return false
-	if not death_component.initialize(self):
+	if not death_component.initialize(self, battle_id):
 		return false
 	return true
 
@@ -70,7 +73,15 @@ func _initialize_properties(fighter_profile: FighterProfile) -> void:
 	fighter_sprite.texture = runtime_state.appearance_texture
 #endregion
 
-#region Commands
+#region Physics & Commands
+func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
+	if min_speed_floor <= 0.0 or not _initialized or runtime_state == null or not runtime_state.is_alive:
+		return
+	var speed: float = state.linear_velocity.length()
+	if speed > 0.01 and speed < min_speed_floor:
+		state.linear_velocity = state.linear_velocity.normalized() * min_speed_floor
+
+
 func _disable_fighter() -> void:
 	collision_layer = 0
 	collision_mask = 0

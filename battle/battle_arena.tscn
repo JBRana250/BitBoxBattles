@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://battle/arena/battle_arena.gd" id="1_arena"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_walls"]
+friction = 0.0
+bounce = 0.96
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
+size = Vector2(1080, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical"]
+size = Vector2(24, 520)
+
+[node name="BattleArena" type="Node2D" node_paths=PackedStringArray("fighters_container", "effects_container")]
+script = ExtResource("1_arena")
+fighters_container = NodePath("Fighters")
+effects_container = NodePath("Effects")
+
+[node name="Walls" type="StaticBody2D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_walls")
+
+[node name="TopWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(0, -252)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="BottomWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(0, 252)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-532, 0)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="RightWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(532, 0)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="Fighters" type="Node2D" parent="."]
+
+[node name="Effects" type="Node2D" parent="."]

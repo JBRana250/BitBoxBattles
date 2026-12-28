@@ -13,3 +13,5 @@ contact_damage = 8
 contact_knockback = 120.0
 contact_cooldown = 0.8
 appearance_texture = ExtResource("2_texture")
+accent_color = Color(1, 0.69, 0.627, 1)
+health_bar_color = Color(0.839, 0.271, 0.271, 1)
