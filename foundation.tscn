@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cly27yc676lmv"]
 
-[node name="Foundation" type="Control"]
+[node name="Foundation" type="Control" unique_id=83157227]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -8,7 +8,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1217514011]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
