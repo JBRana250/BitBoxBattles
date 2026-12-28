@@ -4,6 +4,8 @@ extends Node2D
 ## Subscribes to a battle-scoped BattleEventBus and cleans up deterministically.
 
 #region Properties
+@export var pulse_effect_scene: PackedScene
+
 var _event_bus: BattleEventBus
 var _effects_container: Node2D
 var _active_effects: Array[PostDeathPulseEffect] = []
@@ -14,6 +16,8 @@ var _initialized: bool = false
 func initialize(event_bus: BattleEventBus, effects_container: Node2D) -> bool:
 	if _initialized:
 		cleanup()
+	if not RequiredDependency.validate(pulse_effect_scene, "BattleEffectHost", "pulse_effect_scene"):
+		return false
 	if not RequiredDependency.validate(event_bus, "BattleEffectHost", "event_bus"):
 		return false
 	if not RequiredDependency.validate(effects_container, "BattleEffectHost", "effects_container"):
@@ -46,7 +50,13 @@ func _on_fighter_died(snapshot: FighterDeathSnapshot) -> void:
 	if not _initialized or snapshot == null or not is_instance_valid(_effects_container):
 		return
 
-	var effect := PostDeathPulseEffect.new()
+	if pulse_effect_scene == null:
+		ProjectLog.error("BattleEffectHost", "pulse_effect_scene is not assigned")
+		return
+	var effect := pulse_effect_scene.instantiate() as PostDeathPulseEffect
+	if effect == null:
+		ProjectLog.error("BattleEffectHost", "pulse_effect_scene did not instantiate a PostDeathPulseEffect")
+		return
 	if not effect.initialize_from_snapshot(snapshot):
 		effect.free()
 		return

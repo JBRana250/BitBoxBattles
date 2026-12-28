@@ -1,49 +1,43 @@
 @tool
 class_name BattleArena
 extends Node2D
-## Owns arena floor visuals and separate fighter/effect containers.
-## Draws bounds, center circle and dashed divider directly in editor and runtime.
+## Owns arena floor sprite visuals and separate fighter/effect containers.
+## Uses an exported Sprite2D asset instead of procedural drawing.
 
 #region Properties
-@export var arena_size: Vector2 = Vector2(1040.0, 480.0):
+@export var arena_size: Vector2 = Vector2(600.0, 600.0):
 	set(value):
 		arena_size = value
-		queue_redraw()
-@export var floor_color: Color = Color(0.11, 0.129, 0.169, 1.0)
-@export var border_color: Color = Color(0.247, 0.294, 0.38, 1.0)
-@export var marking_color: Color = Color(0.157, 0.188, 0.251, 1.0)
+		_fit_floor_sprite()
+@export var floor_sprite: Sprite2D
 @export var fighters_container: Node2D
 @export var effects_container: Node2D
 #endregion
 
 #region Initialization
+func _ready() -> void:
+	_fit_floor_sprite()
+
+
 func initialize() -> bool:
-	queue_redraw()
+	_fit_floor_sprite()
 	return _validate_dependencies()
 
 
 func _validate_dependencies() -> bool:
 	return (
-		RequiredDependency.validate(fighters_container, "BattleArena", "fighters_container")
+		RequiredDependency.validate(floor_sprite, "BattleArena", "floor_sprite")
+		and RequiredDependency.validate(fighters_container, "BattleArena", "fighters_container")
 		and RequiredDependency.validate(effects_container, "BattleArena", "effects_container")
 	)
-#endregion
 
-#region Drawing
-func _draw() -> void:
-	var half: Vector2 = arena_size * 0.5
-	var rect := Rect2(-half, arena_size)
-	draw_rect(rect, floor_color, true)
 
-	# Dashed center divider line.
-	var y: float = -half.y
-	while y < half.y:
-		var seg_end: float = minf(y + 6.0, half.y)
-		draw_line(Vector2(0.0, y), Vector2(0.0, seg_end), marking_color, 2.0)
-		y += 14.0
-
-	draw_arc(Vector2.ZERO, 68.0, 0.0, TAU, 64, marking_color, 2.0)
-	draw_rect(rect, border_color, false, 4.0)
+func _fit_floor_sprite() -> void:
+	if floor_sprite == null or floor_sprite.texture == null:
+		return
+	var tex_size: Vector2 = floor_sprite.texture.get_size()
+	if tex_size.x > 0.0 and tex_size.y > 0.0:
+		floor_sprite.scale = Vector2(arena_size.x / tex_size.x, arena_size.y / tex_size.y)
 #endregion
 
 #region Cleanup

@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://68hc6scloyuw" path="res://fighter/Components/FighterCollision/fighter_collision_component.gd" id="3_collision"]
 [ext_resource type="Script" uid="uid://mq3wmo60wrlr" path="res://fighter/Components/FighterDeath/fighter_death_component.gd" id="4_death"]
 [ext_resource type="Script" path="res://fighter/Components/FighterHitFlash/fighter_hit_flash_component.gd" id="5_flash"]
+[ext_resource type="Texture2D" path="res://assets/hit_flash.svg" id="6_flash_tex"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fighter"]
 friction = 0.0
@@ -34,8 +35,13 @@ shape = SubResource("CircleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="." unique_id=1111705165]
 
-[node name="HitFlash" type="Node2D" parent="Visual"]
+[node name="HitFlash" type="Node2D" parent="Visual" node_paths=PackedStringArray("flash_sprite")]
 script = ExtResource("5_flash")
+flash_sprite = NodePath("FlashSprite")
+
+[node name="FlashSprite" type="Sprite2D" parent="Visual/HitFlash"]
+modulate = Color(1, 1, 1, 0)
+texture = ExtResource("6_flash_tex")
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual" unique_id=1883816370]
 texture_filter = 1

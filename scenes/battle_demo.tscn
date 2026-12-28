@@ -89,22 +89,26 @@ bg_color = Color(0.078, 0.09, 0.114, 1)
 border_width_bottom = 1
 border_color = Color(0.173, 0.2, 0.259, 1)
 
-[node name="BattleDemo" type="Control" unique_id=667275621 node_paths=PackedStringArray("dual_arenas_button", "run_tests_button", "primary_panel", "secondary_panel", "event_log_panel", "test_suite_panel")]
+[node name="BattleDemo" type="Node2D" unique_id=667275621 node_paths=PackedStringArray("dual_arenas_button", "run_tests_button", "primary_panel", "secondary_panel", "event_log_panel", "test_suite_panel")]
+script = ExtResource("1_demo_view")
+dual_arenas_button = NodePath("UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderButtons/DualArenasButton")
+run_tests_button = NodePath("UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderButtons/RunTestsButton")
+primary_panel = NodePath("UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/PrimaryBattlePanel")
+secondary_panel = NodePath("UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/SecondaryBattlePanel")
+event_log_panel = NodePath("UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel")
+test_suite_panel = NodePath("UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel")
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1646530952]
+
+[node name="RootControl" type="Control" parent="UILayer" unique_id=348160078]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_demo_view")
-dual_arenas_button = NodePath("RootVBox/Header/HeaderRow/HeaderButtons/DualArenasButton")
-run_tests_button = NodePath("RootVBox/Header/HeaderRow/HeaderButtons/RunTestsButton")
-primary_panel = NodePath("RootVBox/BodyMargin/BodySplit/LeftColumn/PrimaryBattlePanel")
-secondary_panel = NodePath("RootVBox/BodyMargin/BodySplit/LeftColumn/SecondaryBattlePanel")
-event_log_panel = NodePath("RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel")
-test_suite_panel = NodePath("RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel")
 
-[node name="Background" type="ColorRect" parent="." unique_id=965594762]
+[node name="Background" type="ColorRect" parent="UILayer/RootControl" unique_id=965594762]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -113,7 +117,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.09, 0.102, 0.129, 1)
 
-[node name="RootVBox" type="VBoxContainer" parent="." unique_id=1426055718]
+[node name="RootVBox" type="VBoxContainer" parent="UILayer/RootControl" unique_id=1426055718]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -122,51 +126,51 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="PanelContainer" parent="RootVBox" unique_id=2010854323]
+[node name="Header" type="PanelContainer" parent="UILayer/RootControl/RootVBox" unique_id=2010854323]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
 
-[node name="HeaderRow" type="HBoxContainer" parent="RootVBox/Header" unique_id=632801427]
+[node name="HeaderRow" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/Header" unique_id=632801427]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderTitles" type="VBoxContainer" parent="RootVBox/Header/HeaderRow" unique_id=502001838]
+[node name="HeaderTitles" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/Header/HeaderRow" unique_id=502001838]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="Title" type="Label" parent="RootVBox/Header/HeaderRow/HeaderTitles" unique_id=2049738251]
+[node name="Title" type="Label" parent="UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderTitles" unique_id=2049738251]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 16
 text = "PHASE 3  |  BATTLE INFRASTRUCTURE"
 
-[node name="Subtitle" type="Label" parent="RootVBox/Header/HeaderRow/HeaderTitles" unique_id=1473718087]
+[node name="Subtitle" type="Label" parent="UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderTitles" unique_id=1473718087]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.604, 0.643, 0.722, 1)
 theme_override_font_sizes/font_size = 12
 text = "Battle-scoped event bus, walled arena, surviving post-death snapshots and clean reset lifecycle."
 
-[node name="HeaderButtons" type="HBoxContainer" parent="RootVBox/Header/HeaderRow" unique_id=2041295420]
+[node name="HeaderButtons" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/Header/HeaderRow" unique_id=2041295420]
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="DualArenasButton" type="Button" parent="RootVBox/Header/HeaderRow/HeaderButtons" unique_id=1498044901]
+[node name="DualArenasButton" type="Button" parent="UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderButtons" unique_id=1498044901]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "Compare Dual Arenas"
 
-[node name="RunTestsButton" type="Button" parent="RootVBox/Header/HeaderRow/HeaderButtons" unique_id=11163330]
+[node name="RunTestsButton" type="Button" parent="UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderButtons" unique_id=11163330]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "Run Tests (8/8)"
 
-[node name="BodyMargin" type="MarginContainer" parent="RootVBox" unique_id=782470194]
+[node name="BodyMargin" type="MarginContainer" parent="UILayer/RootControl/RootVBox" unique_id=782470194]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 14
@@ -174,22 +178,22 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="BodySplit" type="HBoxContainer" parent="RootVBox/BodyMargin" unique_id=526055436]
+[node name="BodySplit" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin" unique_id=526055436]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LeftColumn" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit" unique_id=1873202607]
+[node name="LeftColumn" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit" unique_id=1873202607]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.15
 theme_override_constants/separation = 10
 
-[node name="PrimaryBattlePanel" parent="RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1574040906 instance=ExtResource("2_battle_panel")]
+[node name="PrimaryBattlePanel" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1574040906 instance=ExtResource("2_battle_panel")]
 layout_mode = 2
 auto_start_on_ready = false
 spawn_entries = Array[ExtResource("6_spawn_entry")]([SubResource("SpawnEntry_primary_blue"), SubResource("SpawnEntry_primary_red")])
 
-[node name="SecondaryBattlePanel" parent="RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1571010517 instance=ExtResource("2_battle_panel")]
+[node name="SecondaryBattlePanel" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1571010517 instance=ExtResource("2_battle_panel")]
 visible = false
 layout_mode = 2
 battle_id = "isolated_battle_2"
@@ -197,11 +201,11 @@ panel_title = "BATTLE: isolated_battle_2 (independent bus & World2D)"
 auto_start_on_ready = false
 spawn_entries = Array[ExtResource("6_spawn_entry")]([SubResource("SpawnEntry_secondary_blue"), SubResource("SpawnEntry_secondary_red")])
 
-[node name="ProfileCardsRow" type="HBoxContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1741738882]
+[node name="ProfileCardsRow" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1741738882]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BlueProfileCard" type="PanelContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow" unique_id=2002013921 node_paths=PackedStringArray("sprite_rect", "name_label", "stats_label")]
+[node name="BlueProfileCard" type="PanelContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow" unique_id=2002013921 node_paths=PackedStringArray("sprite_rect", "name_label", "stats_label")]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
@@ -211,36 +215,36 @@ sprite_rect = NodePath("Row/Sprite")
 name_label = NodePath("Row/TextCol/NameLabel")
 stats_label = NodePath("Row/TextCol/StatsLabel")
 
-[node name="Row" type="HBoxContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard" unique_id=1567314121]
+[node name="Row" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard" unique_id=1567314121]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Sprite" type="TextureRect" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row" unique_id=1450082706]
+[node name="Sprite" type="TextureRect" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row" unique_id=1450082706]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("9_blue_tex")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextCol" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row" unique_id=1767768060]
+[node name="TextCol" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row" unique_id=1767768060]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 alignment = 1
 
-[node name="NameLabel" type="Label" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row/TextCol" unique_id=1138948747]
+[node name="NameLabel" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row/TextCol" unique_id=1138948747]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 12
 text = "Blue Fighter"
 
-[node name="StatsLabel" type="Label" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row/TextCol" unique_id=1092890037]
+[node name="StatsLabel" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/BlueProfileCard/Row/TextCol" unique_id=1092890037]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.604, 0.643, 0.722, 1)
 theme_override_font_sizes/font_size = 11
-text = "HP 100 · Mass 1.0 · Dmg 12 · KB 160 · CD 0.65s"
+text = "HP 100 · Mass 1.0 · Dmg 35 · KB 160 · CD 0.65s"
 
-[node name="RedProfileCard" type="PanelContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow" unique_id=1005357909 node_paths=PackedStringArray("sprite_rect", "name_label", "stats_label")]
+[node name="RedProfileCard" type="PanelContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow" unique_id=1005357909 node_paths=PackedStringArray("sprite_rect", "name_label", "stats_label")]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
@@ -250,41 +254,41 @@ sprite_rect = NodePath("Row/Sprite")
 name_label = NodePath("Row/TextCol/NameLabel")
 stats_label = NodePath("Row/TextCol/StatsLabel")
 
-[node name="Row" type="HBoxContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard" unique_id=994979586]
+[node name="Row" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard" unique_id=994979586]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Sprite" type="TextureRect" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row" unique_id=1535152320]
+[node name="Sprite" type="TextureRect" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row" unique_id=1535152320]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("10_red_tex")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextCol" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row" unique_id=89142861]
+[node name="TextCol" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row" unique_id=89142861]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 alignment = 1
 
-[node name="NameLabel" type="Label" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row/TextCol" unique_id=1209080169]
+[node name="NameLabel" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row/TextCol" unique_id=1209080169]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 12
 text = "Red Fighter"
 
-[node name="StatsLabel" type="Label" parent="RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row/TextCol" unique_id=1610444681]
+[node name="StatsLabel" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn/ProfileCardsRow/RedProfileCard/Row/TextCol" unique_id=1610444681]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.604, 0.643, 0.722, 1)
 theme_override_font_sizes/font_size = 11
-text = "HP 140 · Mass 1.3 · Dmg 8 · KB 120 · CD 0.80s"
+text = "HP 140 · Mass 1.3 · Dmg 25 · KB 120 · CD 0.80s"
 
-[node name="RightColumn" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit" unique_id=688826688]
+[node name="RightColumn" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit" unique_id=688826688]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="EventLogPanel" type="PanelContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn" unique_id=1082665728 node_paths=PackedStringArray("listener_count_label", "log_text")]
+[node name="EventLogPanel" type="PanelContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn" unique_id=1082665728 node_paths=PackedStringArray("listener_count_label", "log_text")]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -292,31 +296,31 @@ script = ExtResource("3_log_panel")
 listener_count_label = NodePath("VBox/Header/Row/ListenerCount")
 log_text = NodePath("VBox/LogMargin/LogText")
 
-[node name="VBox" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel" unique_id=2146994662]
+[node name="VBox" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel" unique_id=2146994662]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="PanelContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox" unique_id=1312384207]
+[node name="Header" type="PanelContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox" unique_id=1312384207]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel_header")
 
-[node name="Row" type="HBoxContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/Header" unique_id=2083222968]
+[node name="Row" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/Header" unique_id=2083222968]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/Header/Row" unique_id=59865037]
+[node name="Title" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/Header/Row" unique_id=59865037]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 11
 text = "BATTLE EVENT BUS (demo_battle)"
 
-[node name="ListenerCount" type="Label" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/Header/Row" unique_id=533953057]
+[node name="ListenerCount" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/Header/Row" unique_id=533953057]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
 theme_override_font_sizes/font_size = 11
 text = "0 active listeners"
 
-[node name="LogMargin" type="MarginContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox" unique_id=917511730]
+[node name="LogMargin" type="MarginContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox" unique_id=917511730]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 10
@@ -324,13 +328,13 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="LogText" type="RichTextLabel" parent="RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/LogMargin" unique_id=310574603]
+[node name="LogText" type="RichTextLabel" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/EventLogPanel/VBox/LogMargin" unique_id=310574603]
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 11
 bbcode_enabled = true
 text = "[color=#788296]No events recorded yet.[/color]"
 
-[node name="TestSuitePanel" type="PanelContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn" unique_id=719336522 node_paths=PackedStringArray("summary_label", "results_container")]
+[node name="TestSuitePanel" type="PanelContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn" unique_id=719336522 node_paths=PackedStringArray("summary_label", "results_container")]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.05
@@ -339,35 +343,35 @@ script = ExtResource("5_test_panel")
 summary_label = NodePath("VBox/Header/Row/Summary")
 results_container = NodePath("VBox/Scroll/Margin/ResultsList")
 
-[node name="VBox" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel" unique_id=820803719]
+[node name="VBox" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel" unique_id=820803719]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="PanelContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox" unique_id=1436116359]
+[node name="Header" type="PanelContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox" unique_id=1436116359]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel_header")
 
-[node name="Row" type="HBoxContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header" unique_id=80142116]
+[node name="Row" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header" unique_id=80142116]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header/Row" unique_id=96170819]
+[node name="Title" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header/Row" unique_id=96170819]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 11
 text = "PHASE 2 & 3 TESTS"
 
-[node name="Summary" type="Label" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header/Row" unique_id=665948429]
+[node name="Summary" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header/Row" unique_id=665948429]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.549, 0.878, 0.702, 1)
 theme_override_font_sizes/font_size = 11
 text = "0/0 passed"
 
-[node name="Scroll" type="ScrollContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox" unique_id=1231955484]
+[node name="Scroll" type="ScrollContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox" unique_id=1231955484]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Margin" type="MarginContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Scroll" unique_id=908793599]
+[node name="Margin" type="MarginContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Scroll" unique_id=908793599]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 10
@@ -375,6 +379,6 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="ResultsList" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Scroll/Margin" unique_id=2138235133]
+[node name="ResultsList" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Scroll/Margin" unique_id=2138235133]
 layout_mode = 2
 theme_override_constants/separation = 7

@@ -1,7 +1,7 @@
 class_name PostDeathPulseEffect
 extends Node2D
 ## Double-ring post-death pulse driven strictly by a surviving FighterDeathSnapshot.
-## Never stores a reference to the deleted Fighter node.
+## Renders via an exported Sprite2D texture and never stores a reference to the deleted Fighter node.
 
 #region Signals
 signal finished(fighter_id: String, battle_id: String)
@@ -11,6 +11,8 @@ signal finished(fighter_id: String, battle_id: String)
 @export var duration_seconds: float = 0.72
 @export var start_radius: float = 36.0
 @export var end_radius: float = 112.0
+@export var base_texture_radius: float = 110.0
+@export var pulse_sprite: Sprite2D
 
 var _battle_id: String = ""
 var _fighter_id: String = ""
@@ -23,34 +25,38 @@ var _active: bool = false
 func initialize_from_snapshot(snapshot: FighterDeathSnapshot) -> bool:
 	if not RequiredDependency.validate(snapshot, "PostDeathPulseEffect", "snapshot"):
 		return false
+	if not RequiredDependency.validate(pulse_sprite, "PostDeathPulseEffect", "pulse_sprite"):
+		return false
 	_battle_id = snapshot.battle_id
 	_fighter_id = snapshot.fighter_id
 	_color = snapshot.accent_color
 	global_position = snapshot.death_position
 	_elapsed = 0.0
 	_active = true
-	queue_redraw()
+	_apply_frame(0.0)
 	return true
 #endregion
 
-#region Update & Drawing
+#region Update
 func _process(delta: float) -> void:
 	if not _active:
 		return
 	_elapsed += delta
-	queue_redraw()
-	if _elapsed >= maxf(duration_seconds, 0.001):
+	var duration: float = maxf(duration_seconds, 0.001)
+	var progress: float = clampf(_elapsed / duration, 0.0, 1.0)
+	_apply_frame(progress)
+	if _elapsed >= duration:
 		_active = false
 		finished.emit(_fighter_id, _battle_id)
 		queue_free()
 
 
-func _draw() -> void:
-	var progress: float = clampf(_elapsed / maxf(duration_seconds, 0.001), 0.0, 1.0)
-	var radius: float = lerpf(start_radius, end_radius, progress)
-	var alpha: float = (1.0 - progress) * 0.9
-	var outer_color := Color(_color.r, _color.g, _color.b, alpha)
-	var inner_color := Color(_color.r, _color.g, _color.b, alpha * 0.7)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 56, outer_color, 4.0 * (1.0 - progress * 0.45))
-	draw_arc(Vector2.ZERO, radius * 0.65, 0.0, TAU, 48, inner_color, 2.0)
+func _apply_frame(progress: float) -> void:
+	if pulse_sprite == null:
+		return
+	var target_radius: float = lerpf(start_radius, end_radius, progress)
+	var safe_base: float = maxf(base_texture_radius, 0.001)
+	var sprite_scale: float = target_radius / safe_base
+	pulse_sprite.scale = Vector2(sprite_scale, sprite_scale)
+	pulse_sprite.modulate = Color(_color.r, _color.g, _color.b, (1.0 - progress) * 0.9)
 #endregion

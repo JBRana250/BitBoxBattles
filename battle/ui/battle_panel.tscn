@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://battle/effects/battle_effect_host.gd" id="4_effects"]
 [ext_resource type="Script" path="res://battle/battle_lifecycle.gd" id="5_lifecycle"]
 [ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="6_fighter"]
+[ext_resource type="PackedScene" path="res://battle/effects/post_death_pulse_effect.tscn" id="7_pulse_effect"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.078, 0.09, 0.114, 1)
@@ -195,6 +196,7 @@ lifecycle = NodePath("BattleLifecycle")
 
 [node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController"]
 script = ExtResource("4_effects")
+pulse_effect_scene = ExtResource("7_pulse_effect")
 
 [node name="BattleLifecycle" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController"]
 script = ExtResource("5_lifecycle")

@@ -1,7 +1,7 @@
 class_name BattleDemoView
-extends Control
-## Top-level coordinator for scenes/battle_demo.tscn.
-## Wires the Dual Arenas toggle, Run Tests button, primary event log and test panel.
+extends Node2D
+## Top-level Node2D coordinator for scenes/battle_demo.tscn.
+## Wires the CanvasLayer UI controls (Dual Arenas toggle, Run Tests button, event log and test panel).
 
 #region Properties
 @export_group("Scene References")
