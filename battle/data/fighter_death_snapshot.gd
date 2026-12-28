@@ -29,7 +29,7 @@ static func create_from_fighter(
 
 	var snapshot := FighterDeathSnapshot.new()
 	snapshot.battle_id = p_battle_id
-	snapshot.fighter_id = p_fighter_id if not p_fighter_id.is_empty() else fighter.name
+	snapshot.fighter_id = p_fighter_id if not p_fighter_id.is_empty() else String(fighter.name)
 	snapshot.fighter_instance_id = fighter.get_instance_id()
 	snapshot.death_position = fighter.global_position
 	snapshot.death_rotation = fighter.global_rotation

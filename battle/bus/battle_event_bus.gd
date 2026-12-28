@@ -4,6 +4,7 @@ extends Resource
 ## Never use as a global singleton; call clear_all_connections() on battle cleanup.
 
 #region Signals
+@warning_ignore_start("unused_signal")
 signal battle_started(battle_id: String, fighter_count: int)
 signal fighter_spawned(fighter_id: String, display_name: String, fighter: Fighter)
 signal fighter_health_changed(fighter_id: String, current_health: int, max_health: int)
