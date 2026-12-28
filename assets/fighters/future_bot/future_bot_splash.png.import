@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvjyiskf0jip7"
-path="res://.godot/imported/future_bot_thinking.png-7716fe35930d278ae7cf7d4bbb4a7564.ctex"
+uid="uid://cqcnjinwwpmmd"
+path="res://.godot/imported/future_bot_splash.png-5bd3d5aedb539f6a1db6f4435da9bb2c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fighters/future_bot_thinking.png"
-dest_files=["res://.godot/imported/future_bot_thinking.png-7716fe35930d278ae7cf7d4bbb4a7564.ctex"]
+source_file="res://assets/fighters/future_bot/future_bot_splash.png"
+dest_files=["res://.godot/imported/future_bot_splash.png-5bd3d5aedb539f6a1db6f4435da9bb2c.ctex"]
 
 [params]
 

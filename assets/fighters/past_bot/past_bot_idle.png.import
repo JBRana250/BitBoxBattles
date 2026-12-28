@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbyulfupwmeby"
-path="res://.godot/imported/past_bot_thinking.png-f0f73c323fda1b362dc4017a77a08cc3.ctex"
+uid="uid://dnf1vlv8lxj8a"
+path="res://.godot/imported/past_bot_idle.png-0486ad25706603b576739a1c235316b8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fighters/past_bot_thinking.png"
-dest_files=["res://.godot/imported/past_bot_thinking.png-f0f73c323fda1b362dc4017a77a08cc3.ctex"]
+source_file="res://assets/fighters/past_bot/past_bot_idle.png"
+dest_files=["res://.godot/imported/past_bot_idle.png-0486ad25706603b576739a1c235316b8.ctex"]
 
 [params]
 

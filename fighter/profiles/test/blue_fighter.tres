@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="FighterProfile" format=3 uid="uid://b3iswfrpan4s1"]
 
-[ext_resource type="Texture2D" uid="uid://d2herp4jifcod" path="res://assets/fighters/fighter_blue.svg" id="1_qvkry"]
+[ext_resource type="Texture2D" uid="uid://d2herp4jifcod" path="res://assets/fighters/test/fighter_blue.svg" id="1_qvkry"]
 [ext_resource type="Script" uid="uid://dcoeutbkn4afn" path="res://fighter/data/fighter_profile.gd" id="2_f5s8s"]
 
 [resource]

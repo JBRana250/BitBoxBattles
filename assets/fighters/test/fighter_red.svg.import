@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crc6m0rk2hdq"
-path="res://.godot/imported/past_bot_splash.png-5a638aa53e7d5daf64f800a702594c48.ctex"
+uid="uid://cl2sf050whogv"
+path="res://.godot/imported/fighter_red.svg-68dc13228b78a47150a4de051ee9f5db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fighters/past_bot_splash.png"
-dest_files=["res://.godot/imported/past_bot_splash.png-5a638aa53e7d5daf64f800a702594c48.ctex"]
+source_file="res://assets/fighters/test/fighter_red.svg"
+dest_files=["res://.godot/imported/fighter_red.svg-68dc13228b78a47150a4de051ee9f5db.ctex"]
 
 [params]
 
@@ -41,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false
