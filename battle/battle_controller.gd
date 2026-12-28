@@ -134,7 +134,7 @@ func _get_fighter_huds() -> Array[FighterSideHud]:
 	return huds
 
 
-func _preview_fighter_huds() -> void:
+func preview_fighter_huds() -> void:
 	var huds: Array[FighterSideHud] = _get_fighter_huds()
 	for i: int in range(huds.size()):
 		var hud: FighterSideHud = huds[i]
@@ -142,6 +142,10 @@ func _preview_fighter_huds() -> void:
 			hud.display_profile(spawn_entries[i].profile)
 		else:
 			hud.clear_binding()
+
+
+func _preview_fighter_huds() -> void:
+	preview_fighter_huds()
 
 
 func _bind_fighter_huds() -> void:

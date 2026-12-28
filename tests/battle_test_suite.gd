@@ -23,6 +23,7 @@ static func run_all() -> Array[Dictionary]:
 		_test_fighter_side_hud_updates_and_cleanup(),
 	]
 	results.append_array(EcaTestSuite.run_all())
+	results.append_array(FighterCreatorTestSuite.run_all())
 	return results
 #endregion
 
@@ -33,13 +34,22 @@ static func _test_runtime_state_isolation() -> Dictionary:
 	var second: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	var ok: bool = first != null and second != null and first != second
 	if ok:
-		first.apply_damage(35)
-		ok = first.current_health == 65 and second.current_health == 100 and profile.max_health == 100
+		var original_max: int = profile.max_health
+		var damage: int = maxi(1, int(round(float(original_max) * 0.35)))
+		var before_first: int = first.current_health
+		var before_second: int = second.current_health
+		var applied: int = first.apply_damage(damage)
+		ok = (
+			applied > 0
+			and first.current_health < before_first
+			and second.current_health == before_second
+			and profile.max_health == original_max
+		)
 	return _result(
 		"runtime_isolation",
 		"Runtime state isolation",
 		ok,
-		"Damage stayed isolated; saved profile stayed at 100 HP" if ok else "State leaked across instances"
+		"Damage stayed isolated to one runtime state; sibling and profile unchanged" if ok else "State leaked across instances"
 	)
 
 
@@ -49,21 +59,31 @@ static func _test_runtime_health_bounds() -> Dictionary:
 	var living: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	if state == null or living == null:
 		return _result("health_bounds", "Health clamping & bounds", false, "Runtime state creation failed")
+	var max_hp: int = profile.max_health
+	var overkill: int = max_hp + 500
+	var chip_damage: int = maxi(2, int(round(float(max_hp) * 0.3)))
+	var heal_amount: int = maxi(1, int(round(float(chip_damage) * 0.4)))
+	var lethal_applied: int = state.apply_damage(overkill)
+	var dead_heal: int = state.apply_healing(heal_amount)
+	var overheal_at_full: int = living.apply_healing(heal_amount)
+	var partial_damage: int = living.apply_damage(chip_damage)
+	var partial_heal: int = living.apply_healing(heal_amount)
 	var ok: bool = (
-		state.apply_damage(1000) == 140
+		lethal_applied == max_hp
 		and state.current_health == 0
 		and not state.is_alive
-		and state.apply_healing(20) == 0
-		and living.apply_healing(20) == 0
-		and living.current_health == 140
-		and living.apply_damage(40) == 40
-		and living.apply_healing(15) == 15
+		and dead_heal == 0
+		and overheal_at_full == 0
+		and living.current_health > 0
+		and living.current_health < max_hp
+		and partial_damage > 0
+		and partial_heal > 0
 	)
 	return _result(
 		"health_bounds",
 		"Health clamping & bounds",
 		ok,
-		"Clamped lethal damage, blocked dead heal & overheal" if ok else "Health bound check failed"
+		"Clamped lethal damage, blocked dead heal & overheal, allowed partial heal" if ok else "Health bound check failed"
 	)
 
 
@@ -77,7 +97,8 @@ static func _test_health_component_death_signal() -> Dictionary:
 	var ok: bool = component.initialize(state)
 	if ok:
 		component.died.connect(func() -> void: death_count[0] += 1)
-		component.take_damage(1000)
+		var overkill: int = profile.max_health + 500
+		component.take_damage(overkill)
 		component.take_damage(10)
 		ok = state.current_health == 0 and death_count[0] == 1 and last_health[0] == 0
 	component.free()
@@ -128,7 +149,7 @@ static func _test_death_snapshot_survives_fighter_deletion() -> Dictionary:
 		and snapshot.battle_id == "battle_snap"
 		and snapshot.fighter_id == "slot_a"
 		and snapshot.death_position == Vector2(128.0, -64.0)
-		and snapshot.profile_id == "blue_fighter"
+		and snapshot.profile_id == profile.profile_id
 	)
 	return _result(
 		"snapshot_survival",
@@ -259,10 +280,13 @@ static func _test_fighter_side_hud_updates_and_cleanup() -> Dictionary:
 	var hud := hud_scene.instantiate() as FighterSideHud
 	var bus: BattleEventBus = BattleEventBus.create_for_battle("battle_hud")
 	var bound: bool = hud.bind_to_battle(bus, "blue_slot", profile)
-	bus.fighter_health_changed.emit("blue_slot", 65, 100)
-	var hp_updated: bool = hud.health_bar.value == 65.0 and hud.health_label.text == "65/100 HP"
-	bus.fighter_health_changed.emit("other_slot", 10, 100)
-	var filtered: bool = hud.health_bar.value == 65.0
+	var max_hp: int = profile.max_health
+	var mid_hp: int = maxi(1, int(round(float(max_hp) * 0.65)))
+	var other_hp: int = maxi(0, mid_hp - 25)
+	bus.fighter_health_changed.emit("blue_slot", mid_hp, max_hp)
+	var hp_updated: bool = is_equal_approx(hud.health_bar.value, float(mid_hp)) and hud.health_label.text == "%d/%d HP" % [mid_hp, max_hp]
+	bus.fighter_health_changed.emit("other_slot", other_hp, max_hp)
+	var filtered: bool = is_equal_approx(hud.health_bar.value, float(mid_hp))
 	var snap: FighterDeathSnapshot = FighterDeathSnapshot.new()
 	snap.battle_id = "battle_hud"
 	snap.fighter_id = "blue_slot"

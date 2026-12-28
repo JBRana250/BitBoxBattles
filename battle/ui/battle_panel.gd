@@ -91,6 +91,25 @@ func get_event_bus() -> BattleEventBus:
 	return controller.event_bus
 
 
+func set_slot_profile(slot_index: int, profile: FighterProfile) -> bool:
+	if profile == null or slot_index < 0 or slot_index >= spawn_entries.size():
+		return false
+	var current_entry: FighterSpawnEntry = spawn_entries[slot_index]
+	if current_entry == null:
+		return false
+	var updated_entry := FighterSpawnEntry.new()
+	updated_entry.fighter_id = current_entry.fighter_id
+	updated_entry.profile = profile
+	updated_entry.spawn_position = current_entry.spawn_position
+	updated_entry.spawn_rotation = current_entry.spawn_rotation
+	updated_entry.initial_velocity = current_entry.initial_velocity
+	spawn_entries[slot_index] = updated_entry
+	if controller != null:
+		controller.spawn_entries = spawn_entries
+		controller.preview_fighter_huds()
+	return true
+
+
 func _process(delta: float) -> void:
 	if not _initialized:
 		return

@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fighter_creator/Components/EcaGraphWorkspace/eca_graph_workspace.gd" id="1_workspace"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.102, 0.122, 0.161, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.235, 0.306, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.071, 0.082, 0.106, 1)
+border_width_top = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[node name="EcaGraphWorkspace" type="VBoxContainer" node_paths=PackedStringArray("add_event_menu", "add_action_menu", "add_condition_menu", "arrange_button", "validate_button", "clear_button", "graph_edit", "status_label")]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+script = ExtResource("1_workspace")
+add_event_menu = NodePath("Toolbar/Row/AddEventMenu")
+add_action_menu = NodePath("Toolbar/Row/AddActionMenu")
+add_condition_menu = NodePath("Toolbar/Row/AddConditionMenu")
+arrange_button = NodePath("Toolbar/Row/ArrangeButton")
+validate_button = NodePath("Toolbar/Row/ValidateButton")
+clear_button = NodePath("Toolbar/Row/ClearButton")
+graph_edit = NodePath("GraphEdit")
+status_label = NodePath("StatusBar/StatusLabel")
+
+[node name="Toolbar" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="Row" type="HBoxContainer" parent="Toolbar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Toolbar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+text = "ECA GRAPH (Event -> Action -> Condition)"
+
+[node name="AddEventMenu" type="MenuButton" parent="Toolbar/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.561, 0.773, 1, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "+ Event"
+flat = false
+
+[node name="AddActionMenu" type="MenuButton" parent="Toolbar/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.549, 0.878, 0.702, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "+ Action"
+flat = false
+
+[node name="AddConditionMenu" type="MenuButton" parent="Toolbar/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.965, 0.827, 0.545, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "+ Condition"
+flat = false
+
+[node name="ArrangeButton" type="Button" parent="Toolbar/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Arrange"
+
+[node name="ValidateButton" type="Button" parent="Toolbar/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Validate"
+
+[node name="ClearButton" type="Button" parent="Toolbar/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.69, 0.627, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Clear"
+
+[node name="GraphEdit" type="GraphEdit" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+right_disconnects = true
+minimap_enabled = false
+snapping_distance = 16
+show_grid = true
+
+[node name="StatusBar" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status")
+
+[node name="StatusLabel" type="Label" parent="StatusBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.549, 0.878, 0.702, 1)
+theme_override_font_sizes/font_size = 11
+text = "Graph OK · 0 events · 0 nodes"
