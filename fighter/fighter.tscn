@@ -5,17 +5,17 @@
 [ext_resource type="Script" uid="uid://68hc6scloyuw" path="res://fighter/Components/FighterCollision/fighter_collision_component.gd" id="3_collision"]
 [ext_resource type="Script" uid="uid://mq3wmo60wrlr" path="res://fighter/Components/FighterDeath/fighter_death_component.gd" id="4_death"]
 [ext_resource type="Script" uid="uid://b54aemyuxe1ow" path="res://fighter/Components/FighterHitFlash/fighter_hit_flash_component.gd" id="5_flash"]
-[ext_resource type="Texture2D" uid="uid://d2jcl817id70s" path="res://assets/vfx/hit_flash.svg" id="6_flash_tex"]
-[ext_resource type="Script" path="res://fighter/Components/FighterStateMachine/fighter_state_machine_component.gd" id="7_state_machine"]
-[ext_resource type="Script" path="res://fighter/Components/FighterAppearance/fighter_appearance_component.gd" id="8_appearance"]
-[ext_resource type="Script" path="res://eca/eca_runner_component.gd" id="9_eca_runner"]
+[ext_resource type="Shader" uid="uid://ctrgexfo0lu3a" path="res://fighter/Components/FighterHitFlash/hit_flash.gdshader" id="6_flash_shader"]
+[ext_resource type="Script" uid="uid://dkq6rk5803xjw" path="res://fighter/Components/FighterStateMachine/fighter_state_machine_component.gd" id="7_state_machine"]
+[ext_resource type="Script" uid="uid://dsamata4cxxgg" path="res://fighter/Components/FighterAppearance/fighter_appearance_component.gd" id="8_appearance"]
+[ext_resource type="Script" uid="uid://cv208hj1t5iem" path="res://eca/eca_runner_component.gd" id="9_eca_runner"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fighter"]
 friction = 0.0
 bounce = 0.92
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 36.0
+radius = 72.0
 
 [node name="Fighter" type="RigidBody2D" unique_id=2103671238 node_paths=PackedStringArray("collision_shape", "fighter_sprite", "health_component", "collision_component", "death_component", "state_machine_component", "appearance_component", "eca_runner_component") groups=["fighters"]]
 physics_material_override = SubResource("PhysicsMaterial_fighter")
@@ -42,13 +42,10 @@ shape = SubResource("CircleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="." unique_id=1111705165]
 
-[node name="HitFlash" type="Node2D" parent="Visual" node_paths=PackedStringArray("flash_sprite")]
+[node name="HitFlash" type="Node2D" parent="Visual" unique_id=535936045 node_paths=PackedStringArray("target_sprite")]
 script = ExtResource("5_flash")
-flash_sprite = NodePath("FlashSprite")
-
-[node name="FlashSprite" type="Sprite2D" parent="Visual/HitFlash"]
-modulate = Color(1, 1, 1, 0)
-texture = ExtResource("6_flash_tex")
+target_sprite = NodePath("../Sprite2D")
+hit_flash_shader = ExtResource("6_flash_shader")
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual" unique_id=1883816370]
 texture_filter = 1
@@ -68,13 +65,14 @@ one_shot = true
 [node name="FighterDeath" type="Node" parent="Components" unique_id=1256000338]
 script = ExtResource("4_death")
 
-[node name="FighterStateMachine" type="Node" parent="Components"]
+[node name="FighterStateMachine" type="Node" parent="Components" unique_id=1930534862]
 script = ExtResource("7_state_machine")
 
-[node name="FighterAppearance" type="Node" parent="Components"]
+[node name="FighterAppearance" type="Node" parent="Components" unique_id=1452368037]
 script = ExtResource("8_appearance")
+hitbox_fill_ratio = 1.5
 
-[node name="EcaRunner" type="Node" parent="Components"]
+[node name="EcaRunner" type="Node" parent="Components" unique_id=448755875]
 script = ExtResource("9_eca_runner")
 
 [connection signal="body_entered" from="." to="Components/FighterCollision" method="on_body_entered"]

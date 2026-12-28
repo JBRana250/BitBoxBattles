@@ -87,7 +87,7 @@ func get_hitbox_radius() -> float:
 		if _collision_shape.shape is RectangleShape2D:
 			var rect: RectangleShape2D = _collision_shape.shape as RectangleShape2D
 			return minf(rect.size.x, rect.size.y) * 0.5
-	return 36.0
+	return 72.0
 
 
 static func fit_sprite_to_hitbox(

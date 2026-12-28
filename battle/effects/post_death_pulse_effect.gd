@@ -9,8 +9,8 @@ signal finished(fighter_id: String, battle_id: String)
 
 #region Properties
 @export var duration_seconds: float = 0.72
-@export var start_radius: float = 36.0
-@export var end_radius: float = 112.0
+@export var start_radius: float = 72.0
+@export var end_radius: float = 224.0
 @export var base_texture_radius: float = 110.0
 @export var pulse_sprite: Sprite2D
 
