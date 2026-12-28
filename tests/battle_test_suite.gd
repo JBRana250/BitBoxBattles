@@ -11,7 +11,7 @@ const FIGHTER_SIDE_HUD_PATH: String = "res://battle/Components/FighterSideHud/fi
 
 #region Suite Execution
 static func run_all() -> Array[Dictionary]:
-	return [
+	var results: Array[Dictionary] = [
 		_test_runtime_state_isolation(),
 		_test_runtime_health_bounds(),
 		_test_health_component_death_signal(),
@@ -22,6 +22,8 @@ static func run_all() -> Array[Dictionary]:
 		_test_separate_battles_isolated(),
 		_test_fighter_side_hud_updates_and_cleanup(),
 	]
+	results.append_array(EcaTestSuite.run_all())
+	return results
 #endregion
 
 #region Phase 2 Tests

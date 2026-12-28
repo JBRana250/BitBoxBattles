@@ -31,6 +31,8 @@ func bind_battle(controller: BattleController) -> bool:
 	_event_bus.battle_started.connect(_on_battle_started)
 	_event_bus.fighter_spawned.connect(_on_fighter_spawned)
 	_event_bus.fighter_damaged.connect(_on_fighter_damaged)
+	_event_bus.fighter_state_changed.connect(_on_fighter_state_changed)
+	_event_bus.eca_rule_executed.connect(_on_eca_rule_executed)
 	_event_bus.fighter_died.connect(_on_fighter_died)
 	_event_bus.post_death_effect_started.connect(_on_effect_started)
 	_event_bus.post_death_effect_finished.connect(_on_effect_finished)
@@ -48,6 +50,10 @@ func unbind() -> void:
 			_event_bus.fighter_spawned.disconnect(_on_fighter_spawned)
 		if _event_bus.fighter_damaged.is_connected(_on_fighter_damaged):
 			_event_bus.fighter_damaged.disconnect(_on_fighter_damaged)
+		if _event_bus.fighter_state_changed.is_connected(_on_fighter_state_changed):
+			_event_bus.fighter_state_changed.disconnect(_on_fighter_state_changed)
+		if _event_bus.eca_rule_executed.is_connected(_on_eca_rule_executed):
+			_event_bus.eca_rule_executed.disconnect(_on_eca_rule_executed)
 		if _event_bus.fighter_died.is_connected(_on_fighter_died):
 			_event_bus.fighter_died.disconnect(_on_fighter_died)
 		if _event_bus.post_death_effect_started.is_connected(_on_effect_started):
@@ -86,6 +92,15 @@ func _on_fighter_spawned(fighter_id: String, display_name: String, _fighter: Fig
 
 func _on_fighter_damaged(fighter_id: String, current_health: int, max_health: int, damage: int) -> void:
 	_push_entry("#cfd6e6", "fighter_damaged", "%s took %d dmg (%d/%d HP)" % [fighter_id, damage, current_health, max_health])
+
+
+func _on_fighter_state_changed(fighter_id: String, state_label: String) -> void:
+	var color: String = "#8ce0b3" if state_label == "ACTIVE" else "#f6d38b"
+	_push_entry(color, "fighter_state", "%s -> %s" % [fighter_id, state_label])
+
+
+func _on_eca_rule_executed(fighter_id: String, event_label: String, rule_id: String) -> void:
+	_push_entry("#b7c4e0", "eca_%s" % event_label, "%s executed '%s'" % [fighter_id, rule_id])
 
 
 func _on_fighter_died(snapshot: FighterDeathSnapshot) -> void:

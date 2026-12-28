@@ -26,8 +26,8 @@ func _ready() -> void:
 			failures += 1
 
 	if failures == 0:
-		print("Phase 2 & 3 tests passed (%d/%d)" % [results.size(), results.size()])
+		print("Phase 2, 3 & 4 tests passed (%d/%d)" % [results.size(), results.size()])
 	else:
-		push_error("Phase 2 & 3 tests failed: %d" % failures)
+		push_error("Phase 2, 3 & 4 tests failed: %d" % failures)
 	get_tree().quit(0 if failures == 0 else 1)
 #endregion

@@ -9,6 +9,8 @@ signal battle_started(battle_id: String, fighter_count: int)
 signal fighter_spawned(fighter_id: String, display_name: String, fighter: Fighter)
 signal fighter_health_changed(fighter_id: String, current_health: int, max_health: int)
 signal fighter_damaged(fighter_id: String, current_health: int, max_health: int, damage: int)
+signal fighter_state_changed(fighter_id: String, state_label: String)
+signal eca_rule_executed(fighter_id: String, event_label: String, rule_id: String)
 signal fighter_died(snapshot: FighterDeathSnapshot)
 signal post_death_effect_started(snapshot: FighterDeathSnapshot)
 signal post_death_effect_finished(fighter_id: String, battle_id: String)
@@ -54,6 +56,8 @@ func _all_signal_names() -> Array[StringName]:
 		&"fighter_spawned",
 		&"fighter_health_changed",
 		&"fighter_damaged",
+		&"fighter_state_changed",
+		&"eca_rule_executed",
 		&"fighter_died",
 		&"post_death_effect_started",
 		&"post_death_effect_finished",

@@ -65,11 +65,13 @@ func start(spawned_fighters: Dictionary[String, Fighter]) -> bool:
 	_last_result = null
 	_state = State.RUNNING
 
+	var roster_provider: Callable = Callable(self, "get_alive_enemies_for")
 	for fighter_id: String in spawned_fighters.keys():
 		var fighter: Fighter = spawned_fighters[fighter_id]
 		if not is_instance_valid(fighter):
 			continue
 		_active_fighters[fighter_id] = fighter
+		fighter.set_battle_services(_event_bus, roster_provider)
 		_connect_fighter(fighter_id, fighter)
 		var display_name: String = fighter_id
 		if fighter.runtime_state != null:
@@ -77,6 +79,10 @@ func start(spawned_fighters: Dictionary[String, Fighter]) -> bool:
 		_event_bus.fighter_spawned.emit(fighter_id, display_name, fighter)
 
 	_event_bus.battle_started.emit(_battle_id, _active_fighters.size())
+	for fighter_id: String in _active_fighters.keys():
+		var fighter: Fighter = _active_fighters[fighter_id]
+		if is_instance_valid(fighter) and is_instance_valid(fighter.eca_runner_component):
+			fighter.eca_runner_component.trigger_battle_start()
 	return true
 
 
@@ -185,6 +191,7 @@ func _evaluate_outcome() -> void:
 			_eliminated_snapshots,
 			_elapsed_seconds
 		)
+	_set_active_runners_enabled(false)
 	_event_bus.battle_ended.emit(_last_result)
 #endregion
 
@@ -202,6 +209,9 @@ func cleanup() -> void:
 func _disconnect_fighter(fighter_id: String) -> void:
 	var fighter: Fighter = _active_fighters.get(fighter_id, null)
 	if is_instance_valid(fighter):
+		fighter.cleanup_battle_services()
+		if is_instance_valid(fighter.eca_runner_component):
+			fighter.eca_runner_component.set_active(false)
 		if _health_listeners.has(fighter_id) and fighter.health_component != null:
 			var health_cb: Callable = _health_listeners[fighter_id]
 			if fighter.health_component.health_changed.is_connected(health_cb):
@@ -225,6 +235,25 @@ func _disconnect_all_fighters() -> void:
 	_health_listeners.clear()
 	_damage_listeners.clear()
 	_death_listeners.clear()
+
+
+func _set_active_runners_enabled(enabled: bool) -> void:
+	for fighter_id: String in _active_fighters.keys():
+		var fighter: Fighter = _active_fighters[fighter_id]
+		if is_instance_valid(fighter) and is_instance_valid(fighter.eca_runner_component):
+			fighter.eca_runner_component.set_active(enabled)
+
+
+func get_alive_enemies_for(requesting_fighter: Fighter) -> Array[Fighter]:
+	var enemies: Array[Fighter] = []
+	for fighter_id: String in _active_fighters.keys():
+		var candidate: Fighter = _active_fighters[fighter_id]
+		if candidate == requesting_fighter or not is_instance_valid(candidate):
+			continue
+		if candidate.runtime_state == null or not candidate.runtime_state.is_alive:
+			continue
+		enemies.append(candidate)
+	return enemies
 
 
 func get_state() -> State:

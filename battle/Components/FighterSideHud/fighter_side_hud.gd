@@ -71,6 +71,7 @@ func bind_to_battle(event_bus: BattleEventBus, fighter_id: String, fighter_profi
 	_apply_profile_display(fighter_profile)
 
 	_event_bus.fighter_health_changed.connect(_on_fighter_health_changed)
+	_event_bus.fighter_state_changed.connect(_on_fighter_state_changed)
 	_event_bus.fighter_died.connect(_on_fighter_died)
 	return true
 
@@ -85,6 +86,8 @@ func clear_binding() -> void:
 	if _event_bus != null:
 		if _event_bus.fighter_health_changed.is_connected(_on_fighter_health_changed):
 			_event_bus.fighter_health_changed.disconnect(_on_fighter_health_changed)
+		if _event_bus.fighter_state_changed.is_connected(_on_fighter_state_changed):
+			_event_bus.fighter_state_changed.disconnect(_on_fighter_state_changed)
 		if _event_bus.fighter_died.is_connected(_on_fighter_died):
 			_event_bus.fighter_died.disconnect(_on_fighter_died)
 	_event_bus = null
@@ -102,6 +105,15 @@ func _on_fighter_health_changed(fighter_id: String, current_health: int, max_hea
 	if fighter_id != _bound_fighter_id:
 		return
 	_update_health_display(current_health, max_health, current_health <= 0)
+
+
+func _on_fighter_state_changed(fighter_id: String, state_label: String) -> void:
+	if fighter_id != _bound_fighter_id or sprite_rect == null or profile == null:
+		return
+	if state_label == "INACTIVE" and profile.inactive_texture != null:
+		sprite_rect.texture = profile.inactive_texture
+	else:
+		sprite_rect.texture = profile.appearance_texture
 
 
 func _on_fighter_died(snapshot: FighterDeathSnapshot) -> void:

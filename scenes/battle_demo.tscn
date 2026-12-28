@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://bjvqcffcajvof" path="res://battle/data/fighter_spawn_entry.gd" id="6_spawn_entry"]
 [ext_resource type="Resource" uid="uid://b3iswfrpan4s1" path="res://fighter/profiles/test/blue_fighter.tres" id="7_blue"]
 [ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/test/red_fighter.tres" id="8_red"]
+[ext_resource type="Resource" uid="uid://b652ag5sxxe1h" path="res://fighter/profiles/past_bot.tres" id="9_past_bot"]
+[ext_resource type="Resource" uid="uid://b4xtyaisewh4l" path="res://fighter/profiles/future_bot.tres" id="10_future_bot"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 16.0
@@ -29,17 +31,17 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.2, 0.235, 0.306, 1)
 
-[sub_resource type="Resource" id="SpawnEntry_primary_blue"]
+[sub_resource type="Resource" id="SpawnEntry_primary_past"]
 script = ExtResource("6_spawn_entry")
-fighter_id = "blue_fighter"
-profile = ExtResource("7_blue")
+fighter_id = "past_bot"
+profile = ExtResource("9_past_bot")
 spawn_position = Vector2(-220, -20)
 initial_velocity = Vector2(210, 75)
 
-[sub_resource type="Resource" id="SpawnEntry_primary_red"]
+[sub_resource type="Resource" id="SpawnEntry_primary_future"]
 script = ExtResource("6_spawn_entry")
-fighter_id = "red_fighter"
-profile = ExtResource("8_red")
+fighter_id = "future_bot"
+profile = ExtResource("10_future_bot")
 spawn_position = Vector2(220, 20)
 initial_velocity = Vector2(-210, -75)
 
@@ -128,13 +130,13 @@ theme_override_constants/separation = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 16
-text = "PHASE 3  |  BATTLE INFRASTRUCTURE"
+text = "PHASE 4  |  ECA FOUNDATION & STATE MACHINE"
 
 [node name="Subtitle" type="Label" parent="UILayer/RootControl/RootVBox/Header/HeaderRow/HeaderTitles" unique_id=1473718087]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.604, 0.643, 0.722, 1)
 theme_override_font_sizes/font_size = 12
-text = "Battle-scoped event bus, walled arena, surviving post-death snapshots and clean reset lifecycle."
+text = "Event->Action->Condition rules, Active/Inactive state machine, hitbox-fitted sprites, Past Bot vs Future Bot."
 
 [node name="HeaderButtons" type="HBoxContainer" parent="UILayer/RootControl/RootVBox/Header/HeaderRow" unique_id=2041295420]
 layout_mode = 2
@@ -153,7 +155,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Run Tests (9/9)"
+text = "Run Tests (19/19)"
 
 [node name="BodyMargin" type="MarginContainer" parent="UILayer/RootControl/RootVBox" unique_id=782470194]
 layout_mode = 2
@@ -176,7 +178,7 @@ theme_override_constants/separation = 10
 [node name="PrimaryBattlePanel" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1574040906 instance=ExtResource("2_battle_panel")]
 layout_mode = 2
 auto_start_on_ready = false
-spawn_entries = Array[ExtResource("6_spawn_entry")]([SubResource("SpawnEntry_primary_blue"), SubResource("SpawnEntry_primary_red")])
+spawn_entries = Array[ExtResource("6_spawn_entry")]([SubResource("SpawnEntry_primary_past"), SubResource("SpawnEntry_primary_future")])
 
 [node name="SecondaryBattlePanel" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/LeftColumn" unique_id=1571010517 instance=ExtResource("2_battle_panel")]
 visible = false
@@ -262,7 +264,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 11
-text = "PHASE 2 & 3 TESTS"
+text = "PHASE 2, 3 & 4 TESTS"
 
 [node name="Summary" type="Label" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Header/Row" unique_id=665948429]
 layout_mode = 2

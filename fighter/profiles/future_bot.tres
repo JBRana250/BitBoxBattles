@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="FighterProfile" format=3 uid="uid://b4xtyaisewh4l"]
+
+[ext_resource type="Texture2D" uid="uid://ctyo7e8f6584k" path="res://assets/fighters/future_bot/future_bot_idle.png" id="1_idle"]
+[ext_resource type="Texture2D" uid="uid://dvjyiskf0jip7" path="res://assets/fighters/future_bot/future_bot_thinking.png" id="2_thinking"]
+[ext_resource type="Script" uid="uid://dcoeutbkn4afn" path="res://fighter/data/fighter_profile.gd" id="3_profile"]
+[ext_resource type="Script" uid="uid://b1ks6iw2jg245" path="res://eca/data/eca_event.gd" id="4_event_base"]
+[ext_resource type="Script" uid="uid://cxra5jrifb2qp" path="res://eca/events/eca_repeating_timer_event.gd" id="5_timer_event"]
+[ext_resource type="Script" uid="uid://civirr1jaayoh" path="res://eca/data/eca_action.gd" id="6_action_base"]
+[ext_resource type="Script" uid="uid://cij5j18bojsos" path="res://eca/actions/eca_enemy_dash_action.gd" id="7_enemy_dash"]
+[ext_resource type="Script" uid="uid://dv5l736vu7mdb" path="res://eca/data/eca_condition.gd" id="8_cond_base"]
+[ext_resource type="Script" uid="uid://dc461tvr4unsq" path="res://eca/conditions/eca_state_condition.gd" id="9_state_cond"]
+
+[sub_resource type="Resource" id="Cond_active_state"]
+script = ExtResource("9_state_cond")
+
+[sub_resource type="Resource" id="Action_home_in"]
+script = ExtResource("7_enemy_dash")
+dash_speed = 240.0
+action_id = "future_bot_home_in"
+conditions = Array[ExtResource("8_cond_base")]([SubResource("Cond_active_state")])
+
+[sub_resource type="Resource" id="Cond_inactive_state"]
+script = ExtResource("9_state_cond")
+required_state = 1
+
+[sub_resource type="Resource" id="Action_retreat"]
+script = ExtResource("7_enemy_dash")
+dash_speed = -210.0
+action_id = "future_bot_retreat"
+conditions = Array[ExtResource("8_cond_base")]([SubResource("Cond_inactive_state")])
+
+[sub_resource type="Resource" id="Event_tactical_timer"]
+script = ExtResource("5_timer_event")
+interval_seconds = 0.45
+event_id = "future_bot_tactical_timer"
+priority = 10
+actions = Array[ExtResource("6_action_base")]([SubResource("Action_home_in"), SubResource("Action_retreat")])
+
+[resource]
+script = ExtResource("3_profile")
+profile_id = "future_bot"
+display_name = "Future Bot"
+max_health = 120
+mass = 1.15
+contact_damage = 38
+contact_knockback = 240.0
+contact_cooldown = 4.0
+appearance_texture = ExtResource("1_idle")
+inactive_texture = ExtResource("2_thinking")
+accent_color = Color(0.678, 0.788, 0.941, 1)
+health_bar_color = Color(0.388, 0.569, 0.788, 1)
+eca_events = Array[ExtResource("4_event_base")]([SubResource("Event_tactical_timer")])
