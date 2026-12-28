@@ -40,16 +40,7 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 
 **Done when:** A fighter's behaviour can be configured without fighter-specific code; tests cover ordering, invalid graphs, reentrancy and deletion.
 
-## 5\. Persistence and user assets
-
-* Implement profile serialization to JSON-compatible data and reconstruction into resources.
-* Implement per-profile safe saves, load validation and format versioning.
-* Import and store user images and audio separately with stable IDs and an asset repository.
-* Handle missing assets, invalid files and failed writes without destroying existing saves.
-
-**Done when:** Profiles round-trip correctly, user assets resolve after restart, and failure tests preserve existing data.
-
-## 6\. Fighter creator
+## 5\. Fighter creator
 
 * Build appearance and stat editing, then the ECA graph editor.
 * Separate graph data from visual nodes; validate connections and compile to runtime definitions.
@@ -57,6 +48,15 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 * Integrate save, load and battle preview.
 
 **Done when:** A player can create, save, load and battle with a custom fighter entirely through the UI.
+
+## 6\. Persistence and user assets
+
+* Implement profile serialization to JSON-compatible data and reconstruction into resources.
+* Implement per-profile safe saves, load validation and format versioning.
+* Import and store user images and audio separately with stable IDs and an asset repository.
+* Handle missing assets, invalid files and failed writes without destroying existing saves.
+
+**Done when:** Profiles round-trip correctly, user assets resolve after restart, and failure tests preserve existing data.
 
 ## 7\. Presentation and polish
 
@@ -84,6 +84,4 @@ Use practical TDD for deterministic rules, serialization, resource isolation, EC
 * Error paths and cleanup verified.
 * Debug and release behaviour checked where relevant.
 * Roadmap updated with discoveries before starting the next module.
-
-
 
