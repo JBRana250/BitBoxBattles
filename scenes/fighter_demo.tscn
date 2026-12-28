@@ -30,7 +30,7 @@ offset_top = 44.0
 offset_right = 600.0
 offset_bottom = 68.0
 theme_override_colors/font_color = Color(0.7, 0.74, 0.82, 1)
-text = "Two profile-driven fighters collide automatically. Watch their health bars."
+text = "Two profile-driven fighters collide automatically. Run battle_demo.tscn for side HP & stats."
 
 [node name="BlueFighter" parent="." unique_id=979008043 instance=ExtResource("1_fighter")]
 position = Vector2(-160, 0)

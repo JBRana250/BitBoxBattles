@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://battle/Components/FighterSideHud/fighter_side_hud.gd" id="1_side_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 16.0
+content_margin_top = 18.0
+content_margin_right = 16.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_divider"]
+color = Color(0.173, 0.2, 0.259, 1)
+thickness = 1
+
+[node name="FighterSideHud" type="Node2D" node_paths=PackedStringArray("card_panel", "sprite_rect", "name_label", "health_bar", "health_label", "max_hp_value_label", "mass_value_label", "damage_value_label", "knockback_value_label", "cooldown_value_label")]
+script = ExtResource("1_side_hud")
+card_panel = NodePath("CardPanel")
+sprite_rect = NodePath("CardPanel/VBox/SpriteCenter/SpriteRect")
+name_label = NodePath("CardPanel/VBox/NameLabel")
+health_bar = NodePath("CardPanel/VBox/HealthSection/HealthBar")
+health_label = NodePath("CardPanel/VBox/HealthSection/HealthLabel")
+max_hp_value_label = NodePath("CardPanel/VBox/StatsBox/MaxHpRow/Value")
+mass_value_label = NodePath("CardPanel/VBox/StatsBox/MassRow/Value")
+damage_value_label = NodePath("CardPanel/VBox/StatsBox/DamageRow/Value")
+knockback_value_label = NodePath("CardPanel/VBox/StatsBox/KnockbackRow/Value")
+cooldown_value_label = NodePath("CardPanel/VBox/StatsBox/CooldownRow/Value")
+
+[node name="CardPanel" type="PanelContainer" parent="."]
+offset_left = -110.0
+offset_top = -190.0
+offset_right = 110.0
+offset_bottom = 190.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="CardPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="SpriteCenter" type="CenterContainer" parent="CardPanel/VBox"]
+layout_mode = 2
+
+[node name="SpriteRect" type="TextureRect" parent="CardPanel/VBox/SpriteCenter"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="CardPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 16
+text = "Fighter"
+horizontal_alignment = 1
+
+[node name="HealthSection" type="VBoxContainer" parent="CardPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HealthBar" type="ProgressBar" parent="CardPanel/VBox/HealthSection"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="CardPanel/VBox/HealthSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 13
+text = "100/100 HP"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="CardPanel/VBox"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_divider")
+
+[node name="StatsBox" type="VBoxContainer" parent="CardPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MaxHpRow" type="HBoxContainer" parent="CardPanel/VBox/StatsBox"]
+layout_mode = 2
+
+[node name="Key" type="Label" parent="CardPanel/VBox/StatsBox/MaxHpRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 12
+text = "MAX HP"
+
+[node name="Value" type="Label" parent="CardPanel/VBox/StatsBox/MaxHpRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "100"
+horizontal_alignment = 2
+
+[node name="MassRow" type="HBoxContainer" parent="CardPanel/VBox/StatsBox"]
+layout_mode = 2
+
+[node name="Key" type="Label" parent="CardPanel/VBox/StatsBox/MassRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 12
+text = "MASS"
+
+[node name="Value" type="Label" parent="CardPanel/VBox/StatsBox/MassRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "1.0"
+horizontal_alignment = 2
+
+[node name="DamageRow" type="HBoxContainer" parent="CardPanel/VBox/StatsBox"]
+layout_mode = 2
+
+[node name="Key" type="Label" parent="CardPanel/VBox/StatsBox/DamageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 12
+text = "DAMAGE"
+
+[node name="Value" type="Label" parent="CardPanel/VBox/StatsBox/DamageRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "0"
+horizontal_alignment = 2
+
+[node name="KnockbackRow" type="HBoxContainer" parent="CardPanel/VBox/StatsBox"]
+layout_mode = 2
+
+[node name="Key" type="Label" parent="CardPanel/VBox/StatsBox/KnockbackRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 12
+text = "KNOCKBACK"
+
+[node name="Value" type="Label" parent="CardPanel/VBox/StatsBox/KnockbackRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "0"
+horizontal_alignment = 2
+
+[node name="CooldownRow" type="HBoxContainer" parent="CardPanel/VBox/StatsBox"]
+layout_mode = 2
+
+[node name="Key" type="Label" parent="CardPanel/VBox/StatsBox/CooldownRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 12
+text = "COOLDOWN"
+
+[node name="Value" type="Label" parent="CardPanel/VBox/StatsBox/CooldownRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "0.00s"
+horizontal_alignment = 2

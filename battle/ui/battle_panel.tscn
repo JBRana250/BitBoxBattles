@@ -1,12 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dmkt8q14wbons"]
 
-[ext_resource type="Script" path="res://battle/ui/battle_panel.gd" id="1_panel"]
-[ext_resource type="Script" path="res://battle/battle_controller.gd" id="2_controller"]
-[ext_resource type="PackedScene" path="res://battle/battle_arena.tscn" id="3_arena"]
-[ext_resource type="Script" path="res://battle/effects/battle_effect_host.gd" id="4_effects"]
-[ext_resource type="Script" path="res://battle/battle_lifecycle.gd" id="5_lifecycle"]
+[ext_resource type="Script" uid="uid://c2brmnnavrfsa" path="res://battle/ui/battle_panel.gd" id="1_panel"]
+[ext_resource type="Script" uid="uid://cly7dkk6641m2" path="res://battle/battle_controller.gd" id="2_controller"]
+[ext_resource type="PackedScene" uid="uid://fflplk0w0wtm" path="res://battle/battle_arena.tscn" id="3_arena"]
+[ext_resource type="Script" uid="uid://kwnxaj5hkt22" path="res://battle/effects/battle_effect_host.gd" id="4_effects"]
+[ext_resource type="Script" uid="uid://bdgi7cnq5hmmq" path="res://battle/battle_lifecycle.gd" id="5_lifecycle"]
 [ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="6_fighter"]
 [ext_resource type="PackedScene" path="res://battle/effects/post_death_pulse_effect.tscn" id="7_pulse_effect"]
+[ext_resource type="PackedScene" path="res://battle/Components/FighterSideHud/fighter_side_hud.tscn" id="8_side_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.078, 0.09, 0.114, 1)
@@ -73,7 +74,9 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.278, 0.337, 0.447, 1)
 
-[node name="BattlePanel" type="PanelContainer" node_paths=PackedStringArray("controller", "title_label", "status_label", "start_button", "pause_button", "ko_test_button", "clean_button", "outcome_banner", "outcome_label", "cleaned_label")]
+[node name="BattlePanel" type="PanelContainer" unique_id=720329298 node_paths=PackedStringArray("controller", "title_label", "status_label", "start_button", "pause_button", "ko_test_button", "clean_button", "outcome_banner", "outcome_label", "cleaned_label")]
+offset_right = 801.0
+offset_bottom = 487.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -89,68 +92,68 @@ outcome_banner = NodePath("VBox/ArenaArea/OutcomeCenter/OutcomeBanner")
 outcome_label = NodePath("VBox/ArenaArea/OutcomeCenter/OutcomeBanner/OutcomeLabel")
 cleaned_label = NodePath("VBox/ArenaArea/CleanedCenter/CleanedLabel")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1208978057]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HeaderBar" type="PanelContainer" parent="VBox"]
+[node name="HeaderBar" type="PanelContainer" parent="VBox" unique_id=1058839632]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_header")
 
-[node name="HeaderRow" type="HBoxContainer" parent="VBox/HeaderBar"]
+[node name="HeaderRow" type="HBoxContainer" parent="VBox/HeaderBar" unique_id=622494110]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InfoRow" type="HBoxContainer" parent="VBox/HeaderBar/HeaderRow"]
+[node name="InfoRow" type="HBoxContainer" parent="VBox/HeaderBar/HeaderRow" unique_id=1626327988]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="VBox/HeaderBar/HeaderRow/InfoRow"]
+[node name="TitleLabel" type="Label" parent="VBox/HeaderBar/HeaderRow/InfoRow" unique_id=1377735997]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 12
 text = "BATTLE: demo_battle"
 
-[node name="StatusLabel" type="Label" parent="VBox/HeaderBar/HeaderRow/InfoRow"]
+[node name="StatusLabel" type="Label" parent="VBox/HeaderBar/HeaderRow/InfoRow" unique_id=1192247467]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
 theme_override_font_sizes/font_size = 11
 text = "IDLE · run #0 · 0.0s · subs: 0"
 
-[node name="Controls" type="HBoxContainer" parent="VBox/HeaderBar/HeaderRow"]
+[node name="Controls" type="HBoxContainer" parent="VBox/HeaderBar/HeaderRow" unique_id=361262596]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="StartButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls"]
+[node name="StartButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls" unique_id=1507486436]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
 text = "Start"
 
-[node name="PauseButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls"]
+[node name="PauseButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls" unique_id=136945826]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
 text = "Pause"
 
-[node name="KoTestButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls"]
+[node name="KoTestButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls" unique_id=573368896]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.69, 0.627, 1)
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_danger")
 text = "KO Test"
 
-[node name="CleanButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls"]
+[node name="CleanButton" type="Button" parent="VBox/HeaderBar/HeaderRow/Controls" unique_id=1131935649]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
 text = "Clean"
 
-[node name="ArenaArea" type="MarginContainer" parent="VBox"]
+[node name="ArenaArea" type="MarginContainer" parent="VBox" unique_id=532322560]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 8
@@ -158,22 +161,21 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="VBox/ArenaArea"]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="VBox/ArenaArea" unique_id=2136422564]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="VBox/ArenaArea/SubViewportContainer"]
-own_world_2d = true
+[node name="SubViewport" type="SubViewport" parent="VBox/ArenaArea/SubViewportContainer" unique_id=1008204994]
 handle_input_locally = false
-size = Vector2i(820, 380)
+size = Vector2i(783, 435)
 render_target_update_mode = 4
 
-[node name="BgColor" type="CanvasLayer" parent="VBox/ArenaArea/SubViewportContainer/SubViewport"]
+[node name="BgColor" type="CanvasLayer" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" unique_id=2110819496]
 layer = -10
 
-[node name="BgRect" type="ColorRect" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BgColor"]
+[node name="BgRect" type="ColorRect" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BgColor" unique_id=619218982]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -181,53 +183,61 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.09, 0.102, 0.129, 1)
 
-[node name="Camera2D" type="Camera2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport"]
+[node name="Camera2D" type="Camera2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" unique_id=610467561]
 zoom = Vector2(0.76, 0.76)
 
-[node name="BattleController" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" node_paths=PackedStringArray("arena", "effect_host", "lifecycle")]
+[node name="BattleController" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" unique_id=413675231 node_paths=PackedStringArray("arena", "effect_host", "lifecycle", "left_fighter_hud", "right_fighter_hud")]
 script = ExtResource("2_controller")
 auto_start = false
 fighter_scene = ExtResource("6_fighter")
 arena = NodePath("BattleArena")
 effect_host = NodePath("BattleEffectHost")
 lifecycle = NodePath("BattleLifecycle")
+left_fighter_hud = NodePath("LeftFighterHud")
+right_fighter_hud = NodePath("RightFighterHud")
 
-[node name="BattleArena" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" instance=ExtResource("3_arena")]
+[node name="BattleArena" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=356946513 instance=ExtResource("3_arena")]
 
-[node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController"]
+[node name="LeftFighterHud" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=1611330560 instance=ExtResource("8_side_hud")]
+position = Vector2(-435, 0)
+
+[node name="RightFighterHud" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=1476859441 instance=ExtResource("8_side_hud")]
+position = Vector2(435, 0)
+
+[node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=1334036108]
 script = ExtResource("4_effects")
 pulse_effect_scene = ExtResource("7_pulse_effect")
 
-[node name="BattleLifecycle" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController"]
+[node name="BattleLifecycle" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=732804331]
 script = ExtResource("5_lifecycle")
 
-[node name="OutcomeCenter" type="VBoxContainer" parent="VBox/ArenaArea"]
+[node name="OutcomeCenter" type="VBoxContainer" parent="VBox/ArenaArea" unique_id=455292755]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TopSpacer" type="Control" parent="VBox/ArenaArea/OutcomeCenter"]
+[node name="TopSpacer" type="Control" parent="VBox/ArenaArea/OutcomeCenter" unique_id=1194969817]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="OutcomeBanner" type="PanelContainer" parent="VBox/ArenaArea/OutcomeCenter"]
+[node name="OutcomeBanner" type="PanelContainer" parent="VBox/ArenaArea/OutcomeCenter" unique_id=694925640]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 
-[node name="OutcomeLabel" type="Label" parent="VBox/ArenaArea/OutcomeCenter/OutcomeBanner"]
+[node name="OutcomeLabel" type="Label" parent="VBox/ArenaArea/OutcomeCenter/OutcomeBanner" unique_id=1430697207]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 14
 text = "VICTORY"
 
-[node name="CleanedCenter" type="CenterContainer" parent="VBox/ArenaArea"]
+[node name="CleanedCenter" type="CenterContainer" parent="VBox/ArenaArea" unique_id=537563081]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="CleanedLabel" type="Label" parent="VBox/ArenaArea/CleanedCenter"]
+[node name="CleanedLabel" type="Label" parent="VBox/ArenaArea/CleanedCenter" unique_id=356822850]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)

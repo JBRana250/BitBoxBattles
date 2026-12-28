@@ -13,6 +13,8 @@ extends Node
 @export var arena: BattleArena
 @export var effect_host: BattleEffectHost
 @export var lifecycle: BattleLifecycle
+@export var left_fighter_hud: FighterSideHud
+@export var right_fighter_hud: FighterSideHud
 
 var event_bus: BattleEventBus
 var _spawner: BattleFighterSpawner
@@ -45,6 +47,7 @@ func initialize() -> bool:
 	if not effect_host.initialize(event_bus, arena.effects_container):
 		return false
 
+	_preview_fighter_huds()
 	_initialized = true
 	return true
 
@@ -73,6 +76,7 @@ func start_battle() -> bool:
 	if spawned.is_empty():
 		ProjectLog.error("BattleController", "No fighters spawned for battle '%s'" % battle_id)
 		return false
+	_bind_fighter_huds()
 	return lifecycle.start(spawned)
 
 
@@ -96,6 +100,7 @@ func trigger_ko_test() -> bool:
 
 func reset_battle() -> void:
 	set_paused(false)
+	_clear_fighter_huds()
 	if lifecycle != null:
 		lifecycle.cleanup()
 	if effect_host != null:
@@ -113,4 +118,46 @@ func cleanup_battle() -> void:
 
 func _exit_tree() -> void:
 	cleanup_battle()
+#endregion
+
+#region Fighter Side HUDs
+func has_side_huds() -> bool:
+	return left_fighter_hud != null or right_fighter_hud != null
+
+
+func _get_fighter_huds() -> Array[FighterSideHud]:
+	var huds: Array[FighterSideHud] = []
+	if left_fighter_hud != null:
+		huds.append(left_fighter_hud)
+	if right_fighter_hud != null:
+		huds.append(right_fighter_hud)
+	return huds
+
+
+func _preview_fighter_huds() -> void:
+	var huds: Array[FighterSideHud] = _get_fighter_huds()
+	for i: int in range(huds.size()):
+		var hud: FighterSideHud = huds[i]
+		if i < spawn_entries.size() and spawn_entries[i] != null and spawn_entries[i].profile != null:
+			hud.display_profile(spawn_entries[i].profile)
+		else:
+			hud.clear_binding()
+
+
+func _bind_fighter_huds() -> void:
+	if event_bus == null:
+		return
+	var huds: Array[FighterSideHud] = _get_fighter_huds()
+	for i: int in range(huds.size()):
+		var hud: FighterSideHud = huds[i]
+		if i < spawn_entries.size() and spawn_entries[i] != null and spawn_entries[i].profile != null:
+			var entry: FighterSpawnEntry = spawn_entries[i]
+			hud.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
+		else:
+			hud.clear_binding()
+
+
+func _clear_fighter_huds() -> void:
+	for hud: FighterSideHud in _get_fighter_huds():
+		hud.clear_binding()
 #endregion

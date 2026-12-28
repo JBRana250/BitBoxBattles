@@ -46,30 +46,10 @@ texture = ExtResource("6_flash_tex")
 [node name="Sprite2D" type="Sprite2D" parent="Visual" unique_id=1883816370]
 texture_filter = 1
 
-[node name="HealthBar" type="ProgressBar" parent="Visual" unique_id=1343541649]
-offset_left = -48.0
-offset_top = 45.0
-offset_right = 48.0
-offset_bottom = 57.0
-value = 100.0
-show_percentage = false
-
-[node name="HealthLabel" type="Label" parent="Visual"]
-offset_left = -56.0
-offset_top = 59.0
-offset_right = 56.0
-offset_bottom = 76.0
-theme_override_colors/font_color = Color(0.698, 0.741, 0.831, 1)
-theme_override_font_sizes/font_size = 11
-text = "100/100 HP"
-horizontal_alignment = 1
-
 [node name="Components" type="Node" parent="." unique_id=2109117525]
 
-[node name="FighterHealth" type="Node" parent="Components" unique_id=1267339469 node_paths=PackedStringArray("health_bar", "health_label")]
+[node name="FighterHealth" type="Node" parent="Components" unique_id=1267339469]
 script = ExtResource("2_health")
-health_bar = NodePath("../../Visual/HealthBar")
-health_label = NodePath("../../Visual/HealthLabel")
 
 [node name="FighterCollision" type="Node" parent="Components" unique_id=2071713934 node_paths=PackedStringArray("contact_cooldown_timer")]
 script = ExtResource("3_collision")

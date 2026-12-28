@@ -14,6 +14,7 @@ static func run_all() -> Array[Dictionary]:
 		_test_lifecycle_death_ordering_and_victory(),
 		_test_lifecycle_draw_and_reset_cleanup(),
 		_test_separate_battles_isolated(),
+		_test_fighter_side_hud_updates_and_cleanup(),
 	]
 #endregion
 
@@ -62,22 +63,21 @@ static func _test_health_component_death_signal() -> Dictionary:
 	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
 	var state: FighterRuntimeState = FighterRuntimeState.create_from_profile(profile)
 	var component := FighterHealthComponent.new()
-	var bar := ProgressBar.new()
-	component.health_bar = bar
 	var death_count: Array[int] = [0]
+	var last_health: Array[int] = [-1]
+	component.health_changed.connect(func(current: int, _maximum: int) -> void: last_health[0] = current)
 	var ok: bool = component.initialize(state)
 	if ok:
 		component.died.connect(func() -> void: death_count[0] += 1)
 		component.take_damage(1000)
 		component.take_damage(10)
-		ok = state.current_health == 0 and death_count[0] == 1 and bar.value == 0.0
+		ok = state.current_health == 0 and death_count[0] == 1 and last_health[0] == 0
 	component.free()
-	bar.free()
 	return _result(
 		"single_death_signal",
 		"Single death notification",
 		ok,
-		"Health component emitted died exactly once" if ok else "Health component death emission failed"
+		"Health component emitted died once & health_changed reached 0" if ok else "Health component death emission failed"
 	)
 #endregion
 
@@ -242,6 +242,33 @@ static func _test_separate_battles_isolated() -> Dictionary:
 		"Parallel battle isolation",
 		ok,
 		"Ending Arena 1 left Arena 2 running with 2 fighters" if ok else "State leaked across battles"
+	)
+
+
+static func _test_fighter_side_hud_updates_and_cleanup() -> Dictionary:
+	var hud_scene: PackedScene = load("res://battle/Components/FighterSideHud/fighter_side_hud.tscn") as PackedScene
+	var profile: FighterProfile = load("res://fighter/profiles/blue_fighter.tres") as FighterProfile
+	var hud := hud_scene.instantiate() as FighterSideHud
+	var bus: BattleEventBus = BattleEventBus.create_for_battle("battle_hud")
+	var bound: bool = hud.bind_to_battle(bus, "blue_slot", profile)
+	bus.fighter_health_changed.emit("blue_slot", 65, 100)
+	var hp_updated: bool = hud.health_bar.value == 65.0 and hud.health_label.text == "65/100 HP"
+	bus.fighter_health_changed.emit("other_slot", 10, 100)
+	var filtered: bool = hud.health_bar.value == 65.0
+	var snap: FighterDeathSnapshot = FighterDeathSnapshot.new()
+	snap.battle_id = "battle_hud"
+	snap.fighter_id = "blue_slot"
+	bus.fighter_died.emit(snap)
+	var ko_ok: bool = hud.is_ko() and hud.health_bar.value == 0.0 and hud.health_label.text.begins_with("KO")
+	hud.clear_binding()
+	var cleaned: bool = bus.get_total_connection_count() == 0
+	hud.free()
+	var ok: bool = bound and hp_updated and filtered and ko_ok and cleaned
+	return _result(
+		"side_hud_lifecycle",
+		"Side HUD updates & cleanup",
+		ok,
+		"HUD tracked slot HP/KO and left 0 listeners on clear" if ok else "Side HUD failed update or cleanup check"
 	)
 #endregion
 

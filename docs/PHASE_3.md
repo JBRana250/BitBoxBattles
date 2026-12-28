@@ -13,12 +13,12 @@
 - `battle/battle_controller.gd`: Top-level battle coordinator owning a per-battle `BattleEventBus` so separate battles never share mutable state.
 - `battle/ui/battle_panel.gd` and `battle/ui/battle_panel.tscn`: Reusable panel hosting an isolated `SubViewport` (`own_world_2d = true`) with auto-fit `Camera2D`, Start/Rematch, Pause/Resume, KO Test and Clean controls, plus victory/draw and cleaned-up overlays.
 - `battle/ui/battle_event_log_panel.gd`: Live color-coded `BattleEventBus` log panel with explicit disconnect cleanup and active listener count.
-- `battle/ui/fighter_profile_card.gd`: `@tool` read-only profile card displaying sprite and saved fighter stats.
+- `battle/Components/FighterSideHud/fighter_side_hud.gd` and `battle/Components/FighterSideHud/fighter_side_hud.tscn`: `@tool` `Node2D` side HUD placed inside the `SubViewport` on the left and right sides of the arena, displaying sprite, profile stats, live HP bar/readout, and KO state via explicit `BattleEventBus` subscriptions.
 - `battle/ui/test_suite_panel.gd`: Debug-only panel dynamically loading `res://tests/battle_test_suite.gd` so release exports exclude `tests/` cleanly.
-- `battle/ui/battle_demo_view.gd` and `scenes/battle_demo.tscn`: Full 1280×720 Phase 3 demo scene with header bar, Dual Arenas toggle, profile cards, event log and live test runner.
+- `battle/ui/battle_demo_view.gd` and `scenes/battle_demo.tscn`: Full 1280×720 Phase 3 demo scene with header bar, Dual Arenas toggle, event log and live test runner.
 - `fighter/Components/FighterHitFlash/fighter_hit_flash_component.gd`: Brief white flash overlay wired to `FighterHealthComponent.damaged`.
-- `fighter/Components/FighterHealth/fighter_health_component.gd`: Styled health bar with profile colors and HP readout label.
-- `tests/battle_test_suite.gd` and `tests/test_runner.gd`: Shared deterministic Phase 2 & 3 tests (8 checks including parallel battle isolation).
+- `fighter/Components/FighterHealth/fighter_health_component.gd`: Headless health mutation and signal emitter (`health_changed`, `damaged`, `died`); UI display lives in `FighterSideHud`.
+- `tests/battle_test_suite.gd` and `tests/test_runner.gd`: Shared deterministic Phase 2 & 3 tests (9 checks including parallel battle isolation and side HUD lifecycle).
 
 ## Death ordering
 

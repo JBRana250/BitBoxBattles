@@ -109,6 +109,8 @@ func _fit_camera_to_viewport() -> void:
 		return
 	var vp_size: Vector2 = viewport.get_visible_rect().size
 	var target_size: Vector2 = controller.arena.arena_size + Vector2(36.0, 36.0)
+	if controller.has_side_huds():
+		target_size = Vector2(controller.arena.arena_size.x + 530.0, controller.arena.arena_size.y + 40.0)
 	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
 		return
 	var fit_zoom: float = minf(vp_size.x / target_size.x, vp_size.y / target_size.y)
