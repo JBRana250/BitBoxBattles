@@ -20,8 +20,6 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 * Implement basic physics, collision, health, appearance and lifecycle.
 * Keep spawn-specific position and rotation separate from saved profiles.
 
-**Implementation prepared:** See `docs/PHASE\\\_2.md`. Editor/runtime acceptance is pending user verification; do not treat this phase as complete until the checks pass.
-
 **Done when:** Two manually configured fighters can interact; changing one fighter's runtime state does not affect the other or its saved profile.
 
 ## 3\. Battle infrastructure
@@ -29,8 +27,6 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 * Create arena, spawning, battle-scoped event bus and battle lifecycle.
 * Implement battle start, victory, reset and cleanup.
 * Define death ordering and a safe mechanism for effects that continue after fighter deletion.
-
-**Implementation prepared:** See `docs/PHASE_3.md`. Godot editor/runtime acceptance is pending local verification; do not treat this phase as complete until the checks pass.
 
 **Done when:** Battles can run repeatedly without stale state or subscriptions, and separate battles do not share mutable state accidentally.
 
@@ -44,15 +40,7 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 
 **Done when:** A fighter's behaviour can be configured without fighter-specific code; tests cover ordering, invalid graphs, reentrancy and deletion.
 
-## 5\. Fighter configuration
-
-* Define stats, appearance and ECA behaviour configuration.
-* Build profile validation and runtime creation from configuration.
-* Establish how ECA components and stats determine fighter identity.
-
-**Done when:** Different fighters can be assembled from configuration and produce distinct, repeatable behaviour.
-
-## 6\. Persistence and user assets
+## 5\. Persistence and user assets
 
 * Implement profile serialization to JSON-compatible data and reconstruction into resources.
 * Implement per-profile safe saves, load validation and format versioning.
@@ -61,7 +49,7 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 
 **Done when:** Profiles round-trip correctly, user assets resolve after restart, and failure tests preserve existing data.
 
-## 7\. Fighter creator
+## 6\. Fighter creator
 
 * Build appearance and stat editing, then the ECA graph editor.
 * Separate graph data from visual nodes; validate connections and compile to runtime definitions.
@@ -70,7 +58,7 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 
 **Done when:** A player can create, save, load and battle with a custom fighter entirely through the UI.
 
-## 8\. Presentation and polish
+## 7\. Presentation and polish
 
 * Add health displays, damage feedback, audio, effects and animation.
 * Build navigation, battle results and clear validation feedback.
@@ -78,7 +66,7 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 
 **Done when:** The core create–battle–review loop is understandable and playable.
 
-## 9\. Expansion and maintenance
+## 8\. Expansion and maintenance
 
 * Add more events, conditions, actions, arenas and mechanics incrementally.
 * Profile performance and address measured bottlenecks.
@@ -96,4 +84,6 @@ Use practical TDD for deterministic rules, serialization, resource isolation, EC
 * Error paths and cleanup verified.
 * Debug and release behaviour checked where relevant.
 * Roadmap updated with discoveries before starting the next module.
+
+
 
