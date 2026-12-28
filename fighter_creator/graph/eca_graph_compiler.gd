@@ -29,18 +29,18 @@ static func can_connect(
 	var to_node: EcaNodeDefinition = graph.find_node(to_node_id)
 	if from_node == null or to_node == null:
 		return "Both connected nodes must exist"
-	if from_port != to_port:
-		return "Port types do not match"
+	if from_port != EcaGraphConnection.PORT_INDEX_DEFAULT or to_port != EcaGraphConnection.PORT_INDEX_DEFAULT:
+		return "Invalid port index (expected %d)" % EcaGraphConnection.PORT_INDEX_DEFAULT
 	if from_node.category == EcaNodeDefinition.Category.EVENT:
-		if to_node.category != EcaNodeDefinition.Category.ACTION or from_port != EcaGraphConnection.PORT_ACTION_FLOW:
+		if to_node.category != EcaNodeDefinition.Category.ACTION:
 			return "Events can only connect to Actions"
-		if not graph.obtain_incoming_connections(to_node_id, EcaGraphConnection.PORT_ACTION_FLOW).is_empty():
+		if not graph.obtain_incoming_connections(to_node_id, EcaGraphConnection.PORT_INDEX_DEFAULT).is_empty():
 			return "Action '%s' is already connected to an Event" % to_node_id
 		return ""
 	if from_node.category == EcaNodeDefinition.Category.ACTION:
-		if to_node.category != EcaNodeDefinition.Category.CONDITION or from_port != EcaGraphConnection.PORT_CONDITION_GATE:
+		if to_node.category != EcaNodeDefinition.Category.CONDITION:
 			return "Actions can only connect to Conditions"
-		if not graph.obtain_incoming_connections(to_node_id, EcaGraphConnection.PORT_CONDITION_GATE).is_empty():
+		if not graph.obtain_incoming_connections(to_node_id, EcaGraphConnection.PORT_INDEX_DEFAULT).is_empty():
 			return "Condition '%s' is already connected to an Action" % to_node_id
 		return ""
 	return "Conditions cannot output connections"
@@ -79,17 +79,17 @@ static func compile(graph: EcaGraphData) -> CompileResult:
 			result.errors.append("Self-connection on node '%s' is not allowed" % conn.from_node_id)
 			continue
 		var valid_edge: bool = (
-			(
-				from_node.category == EcaNodeDefinition.Category.EVENT
-				and to_node.category == EcaNodeDefinition.Category.ACTION
-				and conn.from_port == EcaGraphConnection.PORT_ACTION_FLOW
-				and conn.to_port == EcaGraphConnection.PORT_ACTION_FLOW
-			)
-			or (
-				from_node.category == EcaNodeDefinition.Category.ACTION
-				and to_node.category == EcaNodeDefinition.Category.CONDITION
-				and conn.from_port == EcaGraphConnection.PORT_CONDITION_GATE
-				and conn.to_port == EcaGraphConnection.PORT_CONDITION_GATE
+			conn.from_port == EcaGraphConnection.PORT_INDEX_DEFAULT
+			and conn.to_port == EcaGraphConnection.PORT_INDEX_DEFAULT
+			and (
+				(
+					from_node.category == EcaNodeDefinition.Category.EVENT
+					and to_node.category == EcaNodeDefinition.Category.ACTION
+				)
+				or (
+					from_node.category == EcaNodeDefinition.Category.ACTION
+					and to_node.category == EcaNodeDefinition.Category.CONDITION
+				)
 			)
 		)
 		if not valid_edge:
@@ -123,7 +123,7 @@ static func compile(graph: EcaGraphData) -> CompileResult:
 			graph,
 			node_map,
 			event_node.node_id,
-			EcaGraphConnection.PORT_ACTION_FLOW,
+			EcaGraphConnection.PORT_INDEX_DEFAULT,
 			EcaNodeDefinition.Category.ACTION
 		)
 		_sort_nodes_by_position(action_nodes)
@@ -138,7 +138,7 @@ static func compile(graph: EcaGraphData) -> CompileResult:
 				graph,
 				node_map,
 				action_node.node_id,
-				EcaGraphConnection.PORT_CONDITION_GATE,
+				EcaGraphConnection.PORT_INDEX_DEFAULT,
 				EcaNodeDefinition.Category.CONDITION
 			)
 			_sort_nodes_by_position(cond_nodes)
@@ -214,7 +214,7 @@ static func from_events(events: Array[EcaEvent]) -> EcaGraphData:
 			act_copy.conditions = []
 			var act_id: String = graph.generate_node_id(act_kind)
 			graph.add_node(EcaNodeDefinition.create(act_id, EcaNodeDefinition.Category.ACTION, act_kind, act_copy))
-			graph.add_connection(ev_id, EcaGraphConnection.PORT_ACTION_FLOW, act_id, EcaGraphConnection.PORT_ACTION_FLOW)
+			graph.add_connection(ev_id, EcaGraphConnection.PORT_INDEX_DEFAULT, act_id, EcaGraphConnection.PORT_INDEX_DEFAULT)
 
 			for cond_index: int in range(act.conditions.size()):
 				var cond: EcaCondition = act.conditions[cond_index]
@@ -227,7 +227,7 @@ static func from_events(events: Array[EcaEvent]) -> EcaGraphData:
 				var cond_copy: EcaCondition = cond.duplicate(true) as EcaCondition
 				var cond_id: String = graph.generate_node_id(cond_kind)
 				graph.add_node(EcaNodeDefinition.create(cond_id, EcaNodeDefinition.Category.CONDITION, cond_kind, cond_copy))
-				graph.add_connection(act_id, EcaGraphConnection.PORT_CONDITION_GATE, cond_id, EcaGraphConnection.PORT_CONDITION_GATE)
+				graph.add_connection(act_id, EcaGraphConnection.PORT_INDEX_DEFAULT, cond_id, EcaGraphConnection.PORT_INDEX_DEFAULT)
 
 	auto_layout(graph)
 	return graph
@@ -248,7 +248,7 @@ static func auto_layout(graph: EcaGraphData) -> void:
 	for ev_node: EcaNodeDefinition in events:
 		var action_conns: Array[EcaGraphConnection] = graph.obtain_outgoing_connections(
 			ev_node.node_id,
-			EcaGraphConnection.PORT_ACTION_FLOW
+			EcaGraphConnection.PORT_INDEX_DEFAULT
 		)
 		var action_y: float = event_y
 		var branch_bottom: float = event_y + 180.0
@@ -261,7 +261,7 @@ static func auto_layout(graph: EcaGraphData) -> void:
 
 			var cond_conns: Array[EcaGraphConnection] = graph.obtain_outgoing_connections(
 				act_node.node_id,
-				EcaGraphConnection.PORT_CONDITION_GATE
+				EcaGraphConnection.PORT_INDEX_DEFAULT
 			)
 			var cond_y: float = action_y
 			for cond_conn: EcaGraphConnection in cond_conns:

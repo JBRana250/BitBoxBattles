@@ -129,7 +129,7 @@ func _build_slot_header() -> void:
 				0,
 				Color.WHITE,
 				true,
-				EcaGraphConnection.PORT_ACTION_FLOW,
+				EcaGraphConnection.PORT_TYPE_ACTION_FLOW,
 				EcaNodeCatalog.COLOR_ACTION_FLOW
 			)
 		EcaNodeDefinition.Category.ACTION:
@@ -138,10 +138,10 @@ func _build_slot_header() -> void:
 			set_slot(
 				0,
 				true,
-				EcaGraphConnection.PORT_ACTION_FLOW,
+				EcaGraphConnection.PORT_TYPE_ACTION_FLOW,
 				EcaNodeCatalog.COLOR_ACTION_FLOW,
 				true,
-				EcaGraphConnection.PORT_CONDITION_GATE,
+				EcaGraphConnection.PORT_TYPE_CONDITION_GATE,
 				EcaNodeCatalog.COLOR_CONDITION_GATE
 			)
 		EcaNodeDefinition.Category.CONDITION:
@@ -150,7 +150,7 @@ func _build_slot_header() -> void:
 			set_slot(
 				0,
 				true,
-				EcaGraphConnection.PORT_CONDITION_GATE,
+				EcaGraphConnection.PORT_TYPE_CONDITION_GATE,
 				EcaNodeCatalog.COLOR_CONDITION_GATE,
 				false,
 				0,

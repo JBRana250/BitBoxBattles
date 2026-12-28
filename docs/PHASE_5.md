@@ -6,7 +6,7 @@ Following the separation of graph data, compilation, storage and editor UI:
 
 - **Graph model & compiler (`fighter_creator/graph/`)**:
   - `eca_node_definition.gd`: Pure `Resource` representing one node (`node_id`, `category`, `kind`, `position_offset`, `eca_resource`).
-  - `eca_graph_connection.gd`: Typed edge (`from_node_id`, `from_port`, `to_node_id`, `to_port`) separating port `0` (`Event -> Action`) and port `1` (`Action -> Condition`).
+  - `eca_graph_connection.gd`: Typed edge (`from_node_id`, `from_port`, `to_node_id`, `to_port`) using port index `0` for the single slot port and port types `0` (`Action Flow`) / `1` (`Condition Gate`) for `GraphEdit` compatibility.
   - `eca_graph_data.gd`: Serializable graph container kept strictly separate from visual `GraphNode`s.
   - `eca_node_catalog.gd`: Registry of all 5 event kinds, 8 action kinds and 2 condition kinds with factory creation and resource-to-kind inference.
   - `eca_graph_compiler.gd`: Connection validator, deterministic vertical-order compiler (`EcaGraphData -> Array[EcaEvent]`), decompiler (`Array[EcaEvent] -> EcaGraphData`) and auto-layout.

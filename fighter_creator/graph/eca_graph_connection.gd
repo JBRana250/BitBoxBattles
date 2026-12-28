@@ -1,11 +1,12 @@
 class_name EcaGraphConnection
 extends Resource
 ## Pure data model representing one directed connection between two ECA graph nodes.
-## Port 0 carries Event -> Action flow; port 1 carries Action -> Condition gates.
+## Port index 0 is the single left/right slot port; port types distinguish Action Flow (0) from Condition Gate (1).
 
 #region Constants
-const PORT_ACTION_FLOW: int = 0
-const PORT_CONDITION_GATE: int = 1
+const PORT_INDEX_DEFAULT: int = 0
+const PORT_TYPE_ACTION_FLOW: int = 0
+const PORT_TYPE_CONDITION_GATE: int = 1
 #endregion
 
 #region Properties

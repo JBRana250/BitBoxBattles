@@ -49,7 +49,7 @@ static func list_profiles(custom_dir: String = DEFAULT_CUSTOM_DIR) -> Array[Prof
 		dir.list_dir_begin()
 		var filename: String = dir.get_next()
 		while not filename.is_empty():
-			if not dir.current_is_dir() and filename.ends_with(".tres"):
+			if not dir.current_is_dir() and filename.ends_with(".tres") and not filename.ends_with(".tmp.tres"):
 				filenames.append(filename)
 			filename = dir.get_next()
 		dir.list_dir_end()
@@ -185,7 +185,12 @@ static func delete_custom_profile(profile_id: String, custom_dir: String = DEFAU
 
 
 static func _save_resource_safely(resource: Resource, target_path: String) -> Error:
-	var temp_path: String = "%s.tmp" % target_path
+	var extension: String = target_path.get_extension()
+	var temp_path: String = (
+		"%s.tmp.%s" % [target_path.get_basename(), extension]
+		if not extension.is_empty()
+		else "%s.tmp" % target_path
+	)
 	var err: Error = ResourceSaver.save(resource, temp_path)
 	if err != OK:
 		if FileAccess.file_exists(temp_path):

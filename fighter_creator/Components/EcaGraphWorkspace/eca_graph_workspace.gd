@@ -47,8 +47,8 @@ func initialize() -> bool:
 	graph_edit.minimap_enabled = false
 	graph_edit.show_grid = true
 	graph_edit.grid_pattern = GraphEdit.GRID_PATTERN_DOTS
-	graph_edit.add_valid_connection_type(EcaGraphConnection.PORT_ACTION_FLOW, EcaGraphConnection.PORT_ACTION_FLOW)
-	graph_edit.add_valid_connection_type(EcaGraphConnection.PORT_CONDITION_GATE, EcaGraphConnection.PORT_CONDITION_GATE)
+	graph_edit.add_valid_connection_type(EcaGraphConnection.PORT_TYPE_ACTION_FLOW, EcaGraphConnection.PORT_TYPE_ACTION_FLOW)
+	graph_edit.add_valid_connection_type(EcaGraphConnection.PORT_TYPE_CONDITION_GATE, EcaGraphConnection.PORT_TYPE_CONDITION_GATE)
 
 	graph_edit.connection_request.connect(_on_connection_request)
 	graph_edit.disconnection_request.connect(_on_disconnection_request)
@@ -127,10 +127,26 @@ func _rebuild_visual_graph() -> void:
 			_spawn_node_view(node_def)
 
 	for conn: EcaGraphConnection in _graph_data.connections:
-		if conn == null:
-			continue
-		if _node_views.has(conn.from_node_id) and _node_views.has(conn.to_node_id):
-			graph_edit.connect_node(conn.from_node_id, conn.from_port, conn.to_node_id, conn.to_port)
+		_connect_visual_connection(conn)
+
+
+func _connect_visual_connection(conn: EcaGraphConnection) -> void:
+	if conn == null:
+		return
+	if not _node_views.has(conn.from_node_id) or not _node_views.has(conn.to_node_id):
+		return
+	if conn.from_port != EcaGraphConnection.PORT_INDEX_DEFAULT or conn.to_port != EcaGraphConnection.PORT_INDEX_DEFAULT:
+		ProjectLog.warning(
+			"EcaGraphWorkspace",
+			"Skipped connection '%s' (%d) -> '%s' (%d): port index out of bounds" % [
+				conn.from_node_id,
+				conn.from_port,
+				conn.to_node_id,
+				conn.to_port,
+			]
+		)
+		return
+	graph_edit.connect_node(conn.from_node_id, conn.from_port, conn.to_node_id, conn.to_port)
 
 
 func _spawn_node_view(node_def: EcaNodeDefinition) -> void:
@@ -256,8 +272,7 @@ func _remove_single_node(node_id: String) -> bool:
 			graph_edit.remove_child(view)
 			view.queue_free()
 	for conn: EcaGraphConnection in _graph_data.connections:
-		if conn != null and _node_views.has(conn.from_node_id) and _node_views.has(conn.to_node_id):
-			graph_edit.connect_node(conn.from_node_id, conn.from_port, conn.to_node_id, conn.to_port)
+		_connect_visual_connection(conn)
 	return true
 
 

@@ -41,9 +41,9 @@ static func _test_graph_compile_and_vertical_ordering() -> Dictionary:
 	graph.add_node(EcaNodeDefinition.create("act_1", EcaNodeDefinition.Category.ACTION, EcaNodeCatalog.KIND_ACTION_ACCEL_DASH, act_first, Vector2(360.0, 80.0)))
 	graph.add_node(EcaNodeDefinition.create("cond_1", EcaNodeDefinition.Category.CONDITION, EcaNodeCatalog.KIND_COND_STATE, cond_active, Vector2(720.0, 80.0)))
 
-	graph.add_connection("ev_1", EcaGraphConnection.PORT_ACTION_FLOW, "act_2", EcaGraphConnection.PORT_ACTION_FLOW)
-	graph.add_connection("ev_1", EcaGraphConnection.PORT_ACTION_FLOW, "act_1", EcaGraphConnection.PORT_ACTION_FLOW)
-	graph.add_connection("act_1", EcaGraphConnection.PORT_CONDITION_GATE, "cond_1", EcaGraphConnection.PORT_CONDITION_GATE)
+	graph.add_connection("ev_1", EcaGraphConnection.PORT_INDEX_DEFAULT, "act_2", EcaGraphConnection.PORT_INDEX_DEFAULT)
+	graph.add_connection("ev_1", EcaGraphConnection.PORT_INDEX_DEFAULT, "act_1", EcaGraphConnection.PORT_INDEX_DEFAULT)
+	graph.add_connection("act_1", EcaGraphConnection.PORT_INDEX_DEFAULT, "cond_1", EcaGraphConnection.PORT_INDEX_DEFAULT)
 
 	var result: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(graph)
 	var ok: bool = (
@@ -86,8 +86,15 @@ static func _test_decompile_recompile_round_trip() -> Dictionary:
 	branched_event.event_id = "test_branched_timer"
 	branched_event.actions = [approach, retreat]
 
+	var branched_graph: EcaGraphData = EcaGraphCompiler.from_events([branched_event])
+	var all_ports_default: bool = true
+	for conn: EcaGraphConnection in branched_graph.connections:
+		if conn.from_port != EcaGraphConnection.PORT_INDEX_DEFAULT or conn.to_port != EcaGraphConnection.PORT_INDEX_DEFAULT:
+			all_ports_default = false
+			break
+
 	var simple_res: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(EcaGraphCompiler.from_events([simple_event]))
-	var branched_res: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(EcaGraphCompiler.from_events([branched_event]))
+	var branched_res: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(branched_graph)
 
 	var simple_ok: bool = (
 		simple_res.is_valid()
@@ -103,7 +110,7 @@ static func _test_decompile_recompile_round_trip() -> Dictionary:
 		and branched_res.events[0].actions[0].conditions.size() == 1
 		and branched_res.events[0].actions[1].conditions.size() == 1
 	)
-	var ok: bool = simple_ok and branched_ok
+	var ok: bool = all_ports_default and simple_ok and branched_ok
 	return _result(
 		"fc_round_trip",
 		"ECA graph round trip",
@@ -129,17 +136,25 @@ static func _test_graph_validation_rejects_invalid_wiring() -> Dictionary:
 	graph.add_node(EcaNodeDefinition.create("act", EcaNodeDefinition.Category.ACTION, EcaNodeCatalog.KIND_ACTION_ACCEL_DASH, dash))
 	graph.add_node(EcaNodeDefinition.create("cond", EcaNodeDefinition.Category.CONDITION, EcaNodeCatalog.KIND_COND_STATE, cond))
 
-	var bad_port_msg: String = EcaGraphCompiler.can_connect(graph, "ev", EcaGraphConnection.PORT_ACTION_FLOW, "cond", EcaGraphConnection.PORT_ACTION_FLOW)
-	graph.add_connection("ev", EcaGraphConnection.PORT_ACTION_FLOW, "act", EcaGraphConnection.PORT_ACTION_FLOW)
+	var bad_category_msg: String = EcaGraphCompiler.can_connect(graph, "ev", EcaGraphConnection.PORT_INDEX_DEFAULT, "cond", EcaGraphConnection.PORT_INDEX_DEFAULT)
+	var act_to_cond_ok_msg: String = EcaGraphCompiler.can_connect(graph, "act", EcaGraphConnection.PORT_INDEX_DEFAULT, "cond", EcaGraphConnection.PORT_INDEX_DEFAULT)
+	var out_of_bounds_port_msg: String = EcaGraphCompiler.can_connect(graph, "act", 1, "cond", 1)
+	graph.add_connection("ev", EcaGraphConnection.PORT_INDEX_DEFAULT, "act", EcaGraphConnection.PORT_INDEX_DEFAULT)
 	var second_ev: EcaTriggerEvent = EcaNodeCatalog.create_default_resource(
 		EcaNodeCatalog.KIND_EVENT_COLLISION,
 		"ev_two"
 	) as EcaTriggerEvent
 	graph.add_node(EcaNodeDefinition.create("ev2", EcaNodeDefinition.Category.EVENT, EcaNodeCatalog.KIND_EVENT_COLLISION, second_ev))
-	var multi_parent_msg: String = EcaGraphCompiler.can_connect(graph, "ev2", EcaGraphConnection.PORT_ACTION_FLOW, "act", EcaGraphConnection.PORT_ACTION_FLOW)
+	var multi_parent_msg: String = EcaGraphCompiler.can_connect(graph, "ev2", EcaGraphConnection.PORT_INDEX_DEFAULT, "act", EcaGraphConnection.PORT_INDEX_DEFAULT)
 
 	var compile_res: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(graph)
-	var ok: bool = not bad_port_msg.is_empty() and not multi_parent_msg.is_empty() and not compile_res.is_valid()
+	var ok: bool = (
+		not bad_category_msg.is_empty()
+		and act_to_cond_ok_msg.is_empty()
+		and not out_of_bounds_port_msg.is_empty()
+		and not multi_parent_msg.is_empty()
+		and not compile_res.is_valid()
+	)
 	return _result(
 		"fc_validation",
 		"Graph invalid wiring & death safety",
@@ -161,7 +176,7 @@ static func _test_graph_compile_isolation() -> Dictionary:
 	act.amount = 25
 	graph.add_node(EcaNodeDefinition.create("ev", EcaNodeDefinition.Category.EVENT, EcaNodeCatalog.KIND_EVENT_REPEATING_TIMER, ev))
 	graph.add_node(EcaNodeDefinition.create("act", EcaNodeDefinition.Category.ACTION, EcaNodeCatalog.KIND_ACTION_DAMAGE, act))
-	graph.add_connection("ev", EcaGraphConnection.PORT_ACTION_FLOW, "act", EcaGraphConnection.PORT_ACTION_FLOW)
+	graph.add_connection("ev", EcaGraphConnection.PORT_INDEX_DEFAULT, "act", EcaGraphConnection.PORT_INDEX_DEFAULT)
 
 	var result: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(graph)
 	var compiled_act: EcaDamageAction = result.events[0].actions[0] as EcaDamageAction if result.is_valid() and not result.events.is_empty() and not result.events[0].actions.is_empty() else null
@@ -199,7 +214,7 @@ static func _test_profile_store_save_load_delete() -> Dictionary:
 	) as EcaAccelDashAction
 	graph.add_node(EcaNodeDefinition.create("ev_1", EcaNodeDefinition.Category.EVENT, EcaNodeCatalog.KIND_EVENT_REPEATING_TIMER, ev, Vector2(50.0, 60.0)))
 	graph.add_node(EcaNodeDefinition.create("act_1", EcaNodeDefinition.Category.ACTION, EcaNodeCatalog.KIND_ACTION_ACCEL_DASH, act, Vector2(370.0, 60.0)))
-	graph.add_connection("ev_1", EcaGraphConnection.PORT_ACTION_FLOW, "act_1", EcaGraphConnection.PORT_ACTION_FLOW)
+	graph.add_connection("ev_1", EcaGraphConnection.PORT_INDEX_DEFAULT, "act_1", EcaGraphConnection.PORT_INDEX_DEFAULT)
 
 	var compiled: EcaGraphCompiler.CompileResult = EcaGraphCompiler.compile(graph)
 	profile.eca_events = compiled.events
