@@ -1,6 +1,6 @@
 # Foundation usage
 
-Open project.godot in Godot 4.8. Run the main scene with F6/F5 as appropriate (F5 runs the foundation scene). The original project is not modified or included.
+Open project.godot in Godot 4.8. F5 runs the Phase 2 fighter demonstration; `foundation.tscn` remains available as the original foundation smoke scene. The original project is not modified or included.
 
 ## Tests
 

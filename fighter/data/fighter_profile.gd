@@ -1,0 +1,36 @@
+class_name FighterProfile
+extends Resource
+## Saved, reusable fighter configuration. Never store battle-mutated values here.
+
+#region Properties
+@export var profile_id: String = "fighter"
+@export var display_name: String = "Fighter"
+@export_range(1, 100000, 1) var max_health: int = 100
+@export_range(0.001, 1000.0, 0.001) var mass: float = 1.0
+@export_range(0, 100000, 1) var contact_damage: int = 10
+@export_range(0.0, 100000.0, 0.1) var contact_knockback: float = 100.0
+@export_range(0.0, 60.0, 0.01) var contact_cooldown: float = 0.5
+@export var appearance_texture: Texture2D
+#endregion
+
+#region Validation (Ensure properties are "correct")
+func validate() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if profile_id.strip_edges().is_empty():
+		errors.append("profile_id must not be empty")
+	if display_name.strip_edges().is_empty():
+		errors.append("display_name must not be empty")
+	if max_health <= 0:
+		errors.append("max_health must be greater than zero")
+	if mass <= 0.0:
+		errors.append("mass must be greater than zero")
+	if contact_damage < 0:
+		errors.append("contact_damage must not be negative")
+	if contact_knockback < 0.0:
+		errors.append("contact_knockback must not be negative")
+	if contact_cooldown < 0.0:
+		errors.append("contact_cooldown must not be negative")
+	if appearance_texture == null:
+		errors.append("appearance_texture is required")
+	return errors
+#endregion

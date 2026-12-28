@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://qcxt3wsjsdkl"]
+
+[ext_resource type="Script" uid="uid://ctdtvvnijgmok" path="res://fighter/fighter.gd" id="1_fighter"]
+[ext_resource type="Script" uid="uid://bh3la0jx48oku" path="res://fighter/Components/FighterHealth/fighter_health_component.gd" id="2_health"]
+[ext_resource type="Script" uid="uid://68hc6scloyuw" path="res://fighter/Components/FighterCollision/fighter_collision_component.gd" id="3_collision"]
+[ext_resource type="Script" uid="uid://mq3wmo60wrlr" path="res://fighter/Components/FighterDeath/fighter_death_component.gd" id="4_death"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 36.0
+
+[node name="Fighter" type="RigidBody2D" unique_id=2103671238 node_paths=PackedStringArray("fighter_sprite", "health_component", "collision_component", "death_component") groups=["fighters"]]
+gravity_scale = 0.0
+contact_monitor = true
+max_contacts_reported = 8
+linear_damp_mode = 1
+linear_damp = 0.1
+angular_damp_mode = 1
+angular_damp = 0.1
+script = ExtResource("1_fighter")
+fighter_sprite = NodePath("Visual/Sprite2D")
+health_component = NodePath("Components/FighterHealth")
+collision_component = NodePath("Components/FighterCollision")
+death_component = NodePath("Components/FighterDeath")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1749572717]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="." unique_id=1111705165]
+
+[node name="Sprite2D" type="Sprite2D" parent="Visual" unique_id=1883816370]
+texture_filter = 1
+
+[node name="HealthBar" type="ProgressBar" parent="Visual" unique_id=1343541649]
+offset_left = -48.0
+offset_top = 45.0
+offset_right = 48.0
+offset_bottom = 57.0
+value = 100.0
+show_percentage = false
+
+[node name="Components" type="Node" parent="." unique_id=2109117525]
+
+[node name="FighterHealth" type="Node" parent="Components" unique_id=1267339469 node_paths=PackedStringArray("health_bar")]
+script = ExtResource("2_health")
+health_bar = NodePath("../../Visual/HealthBar")
+
+[node name="FighterCollision" type="Node" parent="Components" unique_id=2071713934 node_paths=PackedStringArray("contact_cooldown_timer")]
+script = ExtResource("3_collision")
+contact_cooldown_timer = NodePath("ContactCooldownTimer")
+
+[node name="ContactCooldownTimer" type="Timer" parent="Components/FighterCollision" unique_id=655348127]
+one_shot = true
+
+[node name="FighterDeath" type="Node" parent="Components" unique_id=1256000338]
+script = ExtResource("4_death")
+
+[connection signal="body_entered" from="." to="Components/FighterCollision" method="on_body_entered"]
+[connection signal="died" from="Components/FighterHealth" to="Components/FighterDeath" method="on_health_component_died"]
