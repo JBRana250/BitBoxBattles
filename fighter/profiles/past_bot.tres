@@ -11,6 +11,8 @@
 
 [sub_resource type="Resource" id="Action_accel_dash"]
 script = ExtResource("7_accel_dash")
+dash_speed = 1000.0
+max_speed = 1400.0
 action_id = "past_bot_accel_dash"
 
 [sub_resource type="Resource" id="Event_rushdown_timer"]

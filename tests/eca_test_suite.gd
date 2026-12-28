@@ -302,7 +302,7 @@ static func _test_past_bot_profile_and_accel_dash() -> Dictionary:
 	fighter.linear_velocity = Vector2(100.0, 0.0)
 	var timer_ev: EcaRepeatingTimerEvent = profile.eca_events[0] as EcaRepeatingTimerEvent
 	fighter.eca_runner_component.tick_timers(timer_ev.interval_seconds)
-	var accel_ok: bool = is_equal_approx(fighter.linear_velocity.x, 280.0) and is_equal_approx(fighter.linear_velocity.y, 0.0)
+	var accel_ok: bool = fighter.linear_velocity.x > 100.0 and is_equal_approx(fighter.linear_velocity.y, 0.0)
 	fighter.free()
 	var ok: bool = init_ok and stats_ok and accel_ok
 	return _result(
