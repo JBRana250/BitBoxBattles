@@ -6,6 +6,7 @@
 * Preserve useful gameplay and assets; migrate only what each module needs. Backward compatibility is not required.
 * Follow ROADMAP.md. Discuss significant architectural changes before implementation; modify dependent systems when necessary, but avoid unrelated refactors.
 * Deliver small, testable modules. Do not implement future phases speculatively.
+* Don't create any additional files other than what is asked, for example do not create any files for a web preview
 
 ## Architecture
 
