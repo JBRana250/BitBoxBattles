@@ -18,6 +18,9 @@ var fighter_color: Color = Color(-1.0, -1.0, -1.0, 1.0)
 var killer_color: Color = Color(-1.0, -1.0, -1.0, 1.0)
 var has_killer_color: bool = false
 var killer_fighter_id: String = ""
+var sprite_texture: Texture2D
+var sprite_scale: Vector2 = Vector2.ONE
+var sprite_rotation: float = 0.0
 #endregion
 
 #region Creation
@@ -38,6 +41,10 @@ static func create_from_fighter(
 	snapshot.fighter_instance_id = fighter.get_instance_id()
 	snapshot.death_position = fighter.global_position
 	snapshot.death_rotation = fighter.global_rotation
+	if is_instance_valid(fighter.fighter_sprite):
+		snapshot.sprite_texture = fighter.fighter_sprite.texture
+		snapshot.sprite_scale = fighter.fighter_sprite.global_scale
+		snapshot.sprite_rotation = fighter.fighter_sprite.global_rotation
 
 	if fighter.runtime_state != null:
 		snapshot.profile_id = fighter.runtime_state.profile_id

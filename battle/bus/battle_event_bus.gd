@@ -20,6 +20,7 @@ signal hit_spark_requested(world_position: Vector2, normal: Vector2, color: Colo
 signal wall_glow_requested(world_position: Vector2, normal: Vector2, color: Color, intensity: float)
 signal speed_trail_requested(world_position: Vector2, world_rotation: float, texture: Texture2D, sprite_scale: Vector2, color: Color, opacity: float, duration_seconds: float)
 signal hitstop_requested(duration_seconds: float, slow_time_scale: float)
+signal slowdown_requested(hold_seconds: float, ramp_seconds: float, slow_time_scale: float)
 signal sfx_requested(sfx_id: String, volume_db: float, pitch_scale: float)
 #endregion
 
@@ -72,6 +73,7 @@ func _all_signal_names() -> Array[StringName]:
 		&"wall_glow_requested",
 		&"speed_trail_requested",
 		&"hitstop_requested",
+		&"slowdown_requested",
 		&"sfx_requested",
 	]
 #endregion

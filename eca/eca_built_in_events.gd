@@ -117,6 +117,10 @@ static func create_speed_trail_event() -> EcaEvent:
 
 
 static func create_post_death_pulse_event() -> EcaEvent:
+	var slowdown_action := EcaDeathSlowdownAction.new()
+	slowdown_action.action_id = "built_in_death_slowdown"
+	slowdown_action.conditions = []
+
 	var pulse_action := EcaPostDeathPulseAction.new()
 	pulse_action.action_id = "built_in_post_death_pulse"
 	pulse_action.conditions = []
@@ -127,6 +131,6 @@ static func create_post_death_pulse_event() -> EcaEvent:
 	event.origin = EcaEvent.Origin.BUILT_IN
 	event.priority = 100
 	event.trigger_kind = EcaTriggerEvent.TriggerKind.DEATH
-	event.actions = [pulse_action]
+	event.actions = [slowdown_action, pulse_action]
 	return event
 #endregion

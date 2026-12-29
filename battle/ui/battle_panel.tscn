@@ -16,6 +16,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/big_hit.wav" id="14_sfx_big_hit"]
 [ext_resource type="PackedScene" path="res://battle/effects/speed_trail_effect.tscn" id="15_speed_trail"]
 [ext_resource type="Script" path="res://battle/effects/battle_hitstop_host.gd" id="16_hitstop_host"]
+[ext_resource type="PackedScene" path="res://battle/effects/fighter_death_explosion_effect.tscn" id="17_death_explosion"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.078, 0.09, 0.114, 1)
@@ -217,6 +218,7 @@ position = Vector2(435, 0)
 [node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=1334036108]
 script = ExtResource("4_effects")
 pulse_effect_scene = ExtResource("7_pulse_effect")
+death_explosion_effect_scene = ExtResource("17_death_explosion")
 hit_spark_effect_scene = ExtResource("9_hit_spark")
 wall_glow_effect_scene = ExtResource("10_wall_glow")
 speed_trail_effect_scene = ExtResource("15_speed_trail")

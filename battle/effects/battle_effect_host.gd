@@ -5,6 +5,7 @@ extends Node2D
 
 #region Properties
 @export var pulse_effect_scene: PackedScene
+@export var death_explosion_effect_scene: PackedScene
 @export var hit_spark_effect_scene: PackedScene
 @export var wall_glow_effect_scene: PackedScene
 @export var speed_trail_effect_scene: PackedScene
@@ -12,6 +13,7 @@ extends Node2D
 var _event_bus: BattleEventBus
 var _effects_container: Node2D
 var _active_effects: Array[PostDeathPulseEffect] = []
+var _active_death_explosions: Array[FighterDeathExplosionEffect] = []
 var _active_sparks: Array[HitSparkEffect] = []
 var _active_wall_glows: Array[WallGlowEffect] = []
 var _active_trails: Array[SpeedTrailEffect] = []
@@ -56,6 +58,13 @@ func cleanup() -> void:
 				effect.finished.disconnect(_on_effect_finished)
 			effect.queue_free()
 	_active_effects.clear()
+
+	for explosion: FighterDeathExplosionEffect in _active_death_explosions:
+		if is_instance_valid(explosion):
+			if explosion.finished.is_connected(_on_death_explosion_finished):
+				explosion.finished.disconnect(_on_death_explosion_finished)
+			explosion.queue_free()
+	_active_death_explosions.clear()
 
 	for spark: HitSparkEffect in _active_sparks:
 		if is_instance_valid(spark):
@@ -102,6 +111,18 @@ func _on_fighter_died(snapshot: FighterDeathSnapshot) -> void:
 	effect.finished.connect(_on_effect_finished.bind(effect))
 	_active_effects.append(effect)
 	_effects_container.add_child(effect)
+
+	if death_explosion_effect_scene != null:
+		var explosion := death_explosion_effect_scene.instantiate() as FighterDeathExplosionEffect
+		if explosion == null:
+			ProjectLog.error("BattleEffectHost", "death_explosion_effect_scene did not instantiate a FighterDeathExplosionEffect")
+		elif explosion.initialize_from_snapshot(snapshot):
+			explosion.finished.connect(_on_death_explosion_finished)
+			_active_death_explosions.append(explosion)
+			_effects_container.add_child(explosion)
+		else:
+			explosion.free()
+
 	_event_bus.post_death_effect_started.emit(snapshot)
 
 
@@ -192,8 +213,16 @@ func _on_speed_trail_finished(trail: SpeedTrailEffect) -> void:
 	_active_trails.erase(trail)
 
 
+func _on_death_explosion_finished(explosion: FighterDeathExplosionEffect) -> void:
+	_active_death_explosions.erase(explosion)
+
+
 func get_active_effect_count() -> int:
 	return _active_effects.size()
+
+
+func get_active_death_explosion_count() -> int:
+	return _active_death_explosions.size()
 
 
 func get_active_spark_count() -> int:

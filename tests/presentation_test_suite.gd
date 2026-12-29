@@ -9,6 +9,7 @@ const HIT_SPARK_SCENE_PATH: String = "res://battle/effects/hit_spark_effect.tscn
 const WALL_GLOW_SCENE_PATH: String = "res://battle/effects/wall_glow_effect.tscn"
 const SPEED_TRAIL_SCENE_PATH: String = "res://battle/effects/speed_trail_effect.tscn"
 const DEATH_PULSE_SCENE_PATH: String = "res://battle/effects/post_death_pulse_effect.tscn"
+const DEATH_EXPLOSION_SCENE_PATH: String = "res://battle/effects/fighter_death_explosion_effect.tscn"
 const BLUE_PROFILE_PATH: String = "res://fighter/profiles/test/blue_fighter.tres"
 const RED_PROFILE_PATH: String = "res://fighter/profiles/test/red_fighter.tres"
 const WHITE_SPARK_1_PATH: String = "res://assets/vfx/hit_white_spark.png"
@@ -30,6 +31,8 @@ static func run_all() -> Array[Dictionary]:
 		_test_ui_sfx_player_binds_and_cleans_up(),
 		_test_phase_7_eca_json_round_trip(),
 		_test_post_battle_keeps_trail_and_wall_glow_but_blocks_combat(),
+		_test_death_explosion_shatter_and_particles_use_killer_color(),
+		_test_eca_death_slowdown_holds_ramps_and_restores_time_scale(),
 	]
 #endregion
 
@@ -558,6 +561,88 @@ static func _test_post_battle_keeps_trail_and_wall_glow_but_blocks_combat() -> D
 		"Post-battle trail & wall glow",
 		ok,
 		"Trail, wall glow and bounce SFX persisted after victory while combat/hitstop/logs stopped" if ok else "Post-battle effects check failed"
+	)
+
+
+static func _test_death_explosion_shatter_and_particles_use_killer_color() -> Dictionary:
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var blue_profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
+	var red_profile: FighterProfile = load(RED_PROFILE_PATH) as FighterProfile
+	var killer := fighter_scene.instantiate() as Fighter
+	var victim := fighter_scene.instantiate() as Fighter
+	killer.name = "KillerBlue"
+	victim.name = "VictimRed"
+	killer.initialize(blue_profile)
+	victim.initialize(red_profile)
+	victim.health_component.take_damage(victim.runtime_state.max_health + 50, killer.runtime_state.fighter_color, String(killer.name))
+	var snap: FighterDeathSnapshot = FighterDeathSnapshot.create_from_fighter(victim, "shatter_test", String(victim.name))
+	killer.free()
+	victim.free()
+
+	var explosion_scene: PackedScene = load(DEATH_EXPLOSION_SCENE_PATH) as PackedScene
+	var explosion := explosion_scene.instantiate() as FighterDeathExplosionEffect
+	var init_ok: bool = explosion != null and explosion.initialize_from_snapshot(snap)
+	var color_ok: bool = init_ok and explosion.get_explosion_color().is_equal_approx(blue_profile.fighter_color)
+	var tex_captured: bool = snap != null and snap.sprite_texture != null
+	var mat: ShaderMaterial = explosion.get_shader_material() if explosion != null else null
+	var shader_ok: bool = (
+		mat != null
+		and mat.shader != null
+		and explosion.get_shard_count() == explosion.shatter_grid_size * explosion.shatter_grid_size
+		and (mat.get_shader_parameter("killer_color") as Color).is_equal_approx(blue_profile.fighter_color)
+		and mat.get_shader_parameter("sprite_tex") == snap.sprite_texture
+	)
+	var particles_ok: bool = (
+		explosion != null
+		and explosion.burst_particles != null
+		and explosion.burst_particles.color_ramp != null
+		and explosion.ember_particles != null
+		and explosion.ember_particles.color_ramp != null
+	)
+	if explosion != null:
+		explosion.advance(explosion.shatter_duration * 0.5)
+	var progress_ok: bool = explosion != null and explosion.get_shatter_progress() > 0.35 and explosion.get_shatter_progress() < 0.65
+	if explosion != null:
+		explosion.free()
+
+	var ok: bool = init_ok and color_ok and tex_captured and shader_ok and particles_ok and progress_ok
+	return _result(
+		"phase7_death_explosion",
+		"Death shatter shader & particles",
+		ok,
+		"Captured sprite after deletion, built shatter mesh & shader in killer color, configured particles" if ok else "Death explosion shatter or particle check failed"
+	)
+
+
+static func _test_eca_death_slowdown_holds_ramps_and_restores_time_scale() -> Dictionary:
+	var bus: BattleEventBus = BattleEventBus.create_for_battle("phase7_slowdown_bus")
+	var host := BattleHitstopHost.new()
+	var init_ok: bool = host.initialize(bus)
+
+	var death_ev: EcaEvent = EcaBuiltInEvents.create_post_death_pulse_event()
+	var snap := FighterDeathSnapshot.new()
+	snap.battle_id = "phase7_slowdown_bus"
+	snap.fighter_id = "victim"
+	var ctx: EcaContext = EcaContext.for_death_snapshot(snap, bus)
+	var ran: int = EcaExecutor.execute_event_type([death_ev], ctx)
+
+	var started_slow: bool = ran == 1 and host.is_hitstop_active() and is_equal_approx(Engine.time_scale, 0.12)
+	host.advance_realtime(0.14)
+	var held_slow: bool = host.is_hitstop_active() and is_equal_approx(Engine.time_scale, 0.12)
+	host.advance_realtime(0.14 + 0.275)
+	var ramped_mid: bool = host.is_hitstop_active() and Engine.time_scale > 0.25 and Engine.time_scale < 0.9
+	host.advance_realtime(0.35)
+	var restored_ok: bool = not host.is_hitstop_active() and is_equal_approx(Engine.time_scale, 1.0)
+
+	host.cleanup()
+	bus.clear_all_connections()
+	host.free()
+	var ok: bool = init_ok and started_slow and held_slow and ramped_mid and restored_ok
+	return _result(
+		"phase7_death_slowdown",
+		"ECA death slowdown & recovery",
+		ok,
+		"Held KO slow motion at 0.12x, eased smoothly back, and restored 1.0x cleanly" if ok else "Death slowdown hold or recovery failed"
 	)
 #endregion
 

@@ -21,6 +21,7 @@ const TYPE_ACTION_HIT_SPARK: String = "hit_spark"
 const TYPE_ACTION_WALL_GLOW: String = "wall_glow"
 const TYPE_ACTION_SPEED_TRAIL: String = "speed_trail"
 const TYPE_ACTION_HITSTOP: String = "hitstop"
+const TYPE_ACTION_DEATH_SLOWDOWN: String = "death_slowdown"
 const TYPE_ACTION_PLAY_SFX: String = "play_sfx"
 const TYPE_ACTION_POST_DEATH_PULSE: String = "post_death_pulse"
 const TYPE_ACTION_QUEUE_DELETE: String = "queue_delete"
@@ -242,6 +243,12 @@ static func action_to_dict(action: EcaAction) -> Dictionary:
 		data["max_duration"] = a.max_duration
 		data["time_scale"] = a.time_scale
 		data["require_damage_dealt"] = a.require_damage_dealt
+	elif action is EcaDeathSlowdownAction:
+		var a: EcaDeathSlowdownAction = action as EcaDeathSlowdownAction
+		data["type"] = TYPE_ACTION_DEATH_SLOWDOWN
+		data["hold_seconds"] = a.hold_seconds
+		data["ramp_seconds"] = a.ramp_seconds
+		data["slow_time_scale"] = a.slow_time_scale
 	elif action is EcaPlaySfxAction:
 		var a: EcaPlaySfxAction = action as EcaPlaySfxAction
 		data["type"] = TYPE_ACTION_PLAY_SFX
@@ -355,6 +362,12 @@ static func action_from_dict(data: Dictionary) -> DecodeResult:
 			a.max_duration = _read_finite_float(data, "max_duration", 0.14, result.errors)
 			a.time_scale = _read_finite_float(data, "time_scale", 0.05, result.errors)
 			a.require_damage_dealt = _read_bool(data, "require_damage_dealt", true, result.errors)
+			action = a
+		TYPE_ACTION_DEATH_SLOWDOWN:
+			var a := EcaDeathSlowdownAction.new()
+			a.hold_seconds = _read_finite_float(data, "hold_seconds", 0.28, result.errors)
+			a.ramp_seconds = _read_finite_float(data, "ramp_seconds", 0.55, result.errors)
+			a.slow_time_scale = _read_finite_float(data, "slow_time_scale", 0.12, result.errors)
 			action = a
 		TYPE_ACTION_PLAY_SFX:
 			var a := EcaPlaySfxAction.new()
