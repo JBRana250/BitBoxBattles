@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://battle/effects/speed_trail_effect.gd" id="1_speed_trail"]
+
+[node name="SpeedTrailEffect" type="Node2D" node_paths=PackedStringArray("ghost_sprite")]
+z_index = -1
+script = ExtResource("1_speed_trail")
+ghost_sprite = NodePath("GhostSprite")
+
+[node name="GhostSprite" type="Sprite2D" parent="."]
+texture_filter = 1

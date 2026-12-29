@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FighterProfile" format=3 uid="uid://b652ag5sxxe1h"]
+
+[ext_resource type="Texture2D" uid="uid://dnf1vlv8lxj8a" path="res://assets/fighters/past_bot/past_bot_idle.png" id="1_idle"]
+[ext_resource type="Texture2D" uid="uid://cbyulfupwmeby" path="res://assets/fighters/past_bot/past_bot_thinking.png" id="2_thinking"]
+[ext_resource type="Script" uid="uid://dcoeutbkn4afn" path="res://fighter/data/fighter_profile.gd" id="3_profile"]
+[ext_resource type="Script" uid="uid://dv5l736vu7mdb" path="res://eca/data/eca_condition.gd" id="4_cnsvo"]
+[ext_resource type="Script" uid="uid://b1ks6iw2jg245" path="res://eca/data/eca_event.gd" id="4_event_base"]
+[ext_resource type="Script" uid="uid://cxra5jrifb2qp" path="res://eca/events/eca_repeating_timer_event.gd" id="5_timer_event"]
+[ext_resource type="Script" uid="uid://civirr1jaayoh" path="res://eca/data/eca_action.gd" id="6_action_base"]
+[ext_resource type="Script" uid="uid://dlrkopxno3kut" path="res://eca/actions/eca_accel_dash_action.gd" id="7_accel_dash"]
+
+[sub_resource type="Resource" id="Action_accel_dash"]
+script = ExtResource("7_accel_dash")
+dash_speed = 1000.0
+max_speed = 1400.0
+action_id = "past_bot_accel_dash"
+
+[sub_resource type="Resource" id="Event_rushdown_timer"]
+script = ExtResource("5_timer_event")
+interval_seconds = 0.45
+event_id = "past_bot_rushdown_timer"
+priority = 10
+actions = Array[ExtResource("6_action_base")]([SubResource("Action_accel_dash")])
+
+[resource]
+script = ExtResource("3_profile")
+profile_id = "past_bot"
+display_name = "Past Bot"
+max_health = 120
+contact_damage = 6
+contact_knockback = 135.0
+contact_cooldown = 0.0
+appearance_texture = ExtResource("1_idle")
+inactive_texture = ExtResource("2_thinking")
+accent_color = Color(0.949, 0.522, 0.443, 1)
+fighter_color = Color(0.78, 0.251, 0.22, 1)
+eca_events = Array[ExtResource("4_event_base")]([SubResource("Event_rushdown_timer")])

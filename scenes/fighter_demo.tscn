@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dnqkfhktjp4qj"]
+
+[ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="1_fighter"]
+[ext_resource type="Resource" uid="uid://b3iswfrpan4s1" path="res://fighter/profiles/test/blue_fighter.tres" id="2_blue"]
+[ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/test/red_fighter.tres" id="3_red"]
+
+[node name="FighterDemo" type="Node2D" unique_id=1425827116]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1426475284]
+
+[node name="Background" type="Polygon2D" parent="." unique_id=208844552]
+z_index = -10
+color = Color(0.09, 0.1, 0.13, 1)
+polygon = PackedVector2Array(-640, -360, 640, -360, 640, 360, -640, 360)
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=1202806890]
+
+[node name="Title" type="Label" parent="Overlay" unique_id=39684886]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 560.0
+offset_bottom = 42.0
+theme_override_colors/font_color = Color(0.9, 0.92, 0.96, 1)
+theme_override_font_sizes/font_size = 18
+text = "PHASE 2  |  FIGHTER FOUNDATION DEMO"
+
+[node name="Instructions" type="Label" parent="Overlay" unique_id=630984473]
+offset_left = 16.0
+offset_top = 44.0
+offset_right = 600.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.7, 0.74, 0.82, 1)
+text = "Two profile-driven fighters collide automatically. Run sandbox.tscn for side HP & stats."
+
+[node name="BlueFighter" parent="." unique_id=979008043 instance=ExtResource("1_fighter")]
+position = Vector2(-160, 0)
+linear_velocity = Vector2(110, 0)
+profile = ExtResource("2_blue")
+
+[node name="RedFighter" parent="." unique_id=196523088 instance=ExtResource("1_fighter")]
+position = Vector2(160, 0)
+linear_velocity = Vector2(-110, 0)
+profile = ExtResource("3_red")

@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://fflplk0w0wtm"]
+
+[ext_resource type="Script" uid="uid://duto24lr8eso2" path="res://battle/arena/battle_arena.gd" id="1_arena"]
+[ext_resource type="Texture2D" uid="uid://cabptslfoaq22" path="res://assets/arena/arena_floor.svg" id="2_floor_tex"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_walls"]
+friction = 0.0
+bounce = 0.96
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal"]
+size = Vector2(648, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical"]
+size = Vector2(24, 648)
+
+[node name="BattleArena" type="Node2D" unique_id=135511070 node_paths=PackedStringArray("floor_sprite", "fighters_container", "effects_container")]
+script = ExtResource("1_arena")
+floor_sprite = NodePath("FloorSprite")
+fighters_container = NodePath("Fighters")
+effects_container = NodePath("Effects")
+
+[node name="FloorSprite" type="Sprite2D" parent="." unique_id=736185999]
+z_index = -5
+texture = ExtResource("2_floor_tex")
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=954584841 groups=["arena_walls"]]
+physics_material_override = SubResource("PhysicsMaterial_walls")
+
+[node name="TopWall" type="CollisionShape2D" parent="Walls" unique_id=1050240300]
+position = Vector2(0, -312)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="BottomWall" type="CollisionShape2D" parent="Walls" unique_id=694745255]
+position = Vector2(0, 312)
+shape = SubResource("RectangleShape2D_horizontal")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Walls" unique_id=2139118126]
+position = Vector2(-312, 0)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="RightWall" type="CollisionShape2D" parent="Walls" unique_id=1209351283]
+position = Vector2(312, 0)
+shape = SubResource("RectangleShape2D_vertical")
+
+[node name="Fighters" type="Node2D" parent="." unique_id=3677034]
+
+[node name="Effects" type="Node2D" parent="." unique_id=2102213674]

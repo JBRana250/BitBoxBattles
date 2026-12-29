@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://battle/effects/wall_glow_effect.gd" id="1_wall_glow"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wall_glow.svg" id="2_wall_glow_tex"]
+
+[node name="WallGlowEffect" type="Node2D" node_paths=PackedStringArray("glow_sprite")]
+z_index = 4
+script = ExtResource("1_wall_glow")
+glow_sprite = NodePath("GlowSprite")
+
+[node name="GlowSprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_wall_glow_tex")
+offset = Vector2(0, 18)

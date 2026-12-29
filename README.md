@@ -1,16 +1,20 @@
-## :newspaper: About BitBoxBattles
-Have you ever seen those vids on YouTube, the ones where there are two guys just fighting each other in a square arena, bouncing off the arena walls and doing all kinds of shenanigans?
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-BitBoxBattles is a game that basically simulates these fights, with one key twist:
+# Run and deploy your AI Studio app
 
-You can create your own fighters!
+This contains everything you need to run your app locally.
 
-## :sparkles: Features
+View your app in AI Studio: https://ai.studio/apps/4965ff0a-11e1-434a-9247-54910248b21d
 
-* There is an intro sequence when the fight starts where you can choose the fighters
-* Fighter creation through an intuitive node-based interface
-  - Events, Actions and Conditional nodes allow for modular design
-  - Image and Audio files can be imported straight from the Downloads folder
+## Run Locally
 
-## :star: Credits
-This project utilizes awesome open-source images, shaders, sfx and more. The complete list of creators, links, and legal licenses can be found in the [CREDITS.md](./CREDITS.md) file.
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

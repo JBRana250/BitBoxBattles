@@ -1,0 +1,354 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fighter_creator/Components/FighterProfileInspector/fighter_profile_inspector.gd" id="1_inspector"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+content_margin_left = 10.0
+content_margin_top = 7.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preview_bg"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.059, 0.071, 0.094, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[node name="FighterProfileInspector" type="PanelContainer" node_paths=PackedStringArray("profile_id_edit", "display_name_edit", "max_health_spin", "mass_spin", "contact_damage_spin", "damage_variance_spin", "contact_knockback_spin", "contact_cooldown_spin", "accent_color_picker", "fighter_color_picker", "idle_texture_option", "idle_browse_button", "idle_preview", "inactive_texture_option", "inactive_browse_button", "inactive_preview", "file_dialog")]
+custom_minimum_size = Vector2(280, 0)
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_inspector")
+profile_id_edit = NodePath("VBox/Scroll/Margin/Form/IdRow/ProfileIdEdit")
+display_name_edit = NodePath("VBox/Scroll/Margin/Form/NameRow/DisplayNameEdit")
+max_health_spin = NodePath("VBox/Scroll/Margin/Form/HpRow/MaxHealthSpin")
+mass_spin = NodePath("VBox/Scroll/Margin/Form/MassRow/MassSpin")
+contact_damage_spin = NodePath("VBox/Scroll/Margin/Form/DamageRow/DamageSpin")
+damage_variance_spin = NodePath("VBox/Scroll/Margin/Form/DamageVarianceRow/DamageVarianceSpin")
+contact_knockback_spin = NodePath("VBox/Scroll/Margin/Form/KnockbackRow/KnockbackSpin")
+contact_cooldown_spin = NodePath("VBox/Scroll/Margin/Form/CooldownRow/CooldownSpin")
+accent_color_picker = NodePath("VBox/Scroll/Margin/Form/AccentRow/AccentColorPicker")
+fighter_color_picker = NodePath("VBox/Scroll/Margin/Form/BarColorRow/BarColorPicker")
+idle_texture_option = NodePath("VBox/Scroll/Margin/Form/IdleTexRow/IdleTextureOption")
+idle_browse_button = NodePath("VBox/Scroll/Margin/Form/IdleTexRow/IdleBrowseButton")
+idle_preview = NodePath("VBox/Scroll/Margin/Form/PreviewRow/IdlePreviewBox/IdlePreview")
+inactive_texture_option = NodePath("VBox/Scroll/Margin/Form/InactiveTexRow/InactiveTextureOption")
+inactive_browse_button = NodePath("VBox/Scroll/Margin/Form/InactiveTexRow/InactiveBrowseButton")
+inactive_preview = NodePath("VBox/Scroll/Margin/Form/PreviewRow/InactivePreviewBox/InactivePreview")
+file_dialog = NodePath("ImageFileDialog")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="Title" type="Label" parent="VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 11
+text = "FIGHTER PROFILE"
+
+[node name="Scroll" type="ScrollContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Form" type="VBoxContainer" parent="VBox/Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IdentityLabel" type="Label" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 10
+text = "IDENTITY"
+
+[node name="IdRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/IdRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Profile ID"
+
+[node name="ProfileIdEdit" type="LineEdit" parent="VBox/Scroll/Margin/Form/IdRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+placeholder_text = "custom_fighter"
+
+[node name="NameRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/NameRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Display Name"
+
+[node name="DisplayNameEdit" type="LineEdit" parent="VBox/Scroll/Margin/Form/NameRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+placeholder_text = "Custom Fighter"
+
+[node name="StatsLabel" type="Label" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 10
+text = "STATS"
+
+[node name="HpRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/HpRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Max Health"
+
+[node name="MaxHealthSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/HpRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 100000.0
+value = 100.0
+
+[node name="MassRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/MassRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Mass"
+
+[node name="MassSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/MassRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.001
+max_value = 1000.0
+step = 0.001
+value = 1.0
+
+[node name="DamageRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/DamageRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Contact Dmg"
+
+[node name="DamageSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/DamageRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100000.0
+value = 15.0
+
+[node name="DamageVarianceRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/DamageVarianceRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Dmg Variance %"
+
+[node name="DamageVarianceSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/DamageVarianceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 90.0
+step = 1.0
+value = 15.0
+
+[node name="KnockbackRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/KnockbackRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Knockback"
+
+[node name="KnockbackSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/KnockbackRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100000.0
+step = 0.1
+value = 140.0
+
+[node name="CooldownRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/CooldownRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Cooldown (s)"
+
+[node name="CooldownSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/CooldownRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 60.0
+step = 0.01
+value = 0.75
+
+[node name="AppearanceLabel" type="Label" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 10
+text = "APPEARANCE"
+
+[node name="AccentRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/AccentRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Accent Color"
+
+[node name="AccentColorPicker" type="ColorPickerButton" parent="VBox/Scroll/Margin/Form/AccentRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.561, 0.773, 1, 1)
+
+[node name="BarColorRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/BarColorRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Fighter Color"
+
+[node name="BarColorPicker" type="ColorPickerButton" parent="VBox/Scroll/Margin/Form/BarColorRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.227, 0.525, 0.91, 1)
+
+[node name="IdleLabel" type="Label" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Idle Texture"
+
+[node name="IdleTexRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="IdleTextureOption" type="OptionButton" parent="VBox/Scroll/Margin/Form/IdleTexRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="IdleBrowseButton" type="Button" parent="VBox/Scroll/Margin/Form/IdleTexRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "..."
+
+[node name="InactiveLabel" type="Label" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Inactive Texture"
+
+[node name="InactiveTexRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="InactiveTextureOption" type="OptionButton" parent="VBox/Scroll/Margin/Form/InactiveTexRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="InactiveBrowseButton" type="Button" parent="VBox/Scroll/Margin/Form/InactiveTexRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "..."
+
+[node name="PreviewRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IdlePreviewBox" type="PanelContainer" parent="VBox/Scroll/Margin/Form/PreviewRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_bg")
+
+[node name="IdlePreview" type="TextureRect" parent="VBox/Scroll/Margin/Form/PreviewRow/IdlePreviewBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InactivePreviewBox" type="PanelContainer" parent="VBox/Scroll/Margin/Form/PreviewRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_bg")
+
+[node name="InactivePreview" type="TextureRect" parent="VBox/Scroll/Margin/Form/PreviewRow/InactivePreviewBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ImageFileDialog" type="FileDialog" parent="."]
+title = "Select Fighter Image"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.png, *.svg, *.webp, *.jpg, *.jpeg ; Image Files")

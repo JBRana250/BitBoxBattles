@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fighter_creator/fighter_creator_view.gd" id="1_view"]
+[ext_resource type="PackedScene" path="res://fighter_creator/Components/FighterProfileInspector/fighter_profile_inspector.tscn" id="2_inspector"]
+[ext_resource type="PackedScene" path="res://fighter_creator/Components/EcaGraphWorkspace/eca_graph_workspace.tscn" id="3_workspace"]
+[ext_resource type="PackedScene" uid="uid://dmkt8q14wbons" path="res://battle/ui/battle_panel.tscn" id="4_battle_panel"]
+[ext_resource type="PackedScene" path="res://fighter_creator/Components/AssetGalleryPanel/asset_gallery_panel.tscn" id="5_gallery"]
+[ext_resource type="Script" path="res://audio/ui_sfx_player.gd" id="6_ui_sfx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.102, 0.122, 0.161, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.235, 0.306, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.118, 0.161, 0.231, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.227, 0.29, 0.4, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_danger"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.165, 0.098, 0.11, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.361, 0.188, 0.188, 1)
+
+[node name="FighterCreator" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "profile_option", "new_button", "save_button", "delete_button", "assets_button", "preview_button", "feedback_label", "inspector", "graph_workspace", "preview_container", "preview_battle_panel", "asset_gallery_overlay", "close_gallery_button", "asset_gallery_panel")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_view")
+back_button = NodePath("RootVBox/Header/Row/BackButton")
+sandbox_button = NodePath("RootVBox/Header/Row/SandboxButton")
+profile_option = NodePath("RootVBox/Header/Row/ProfileOption")
+new_button = NodePath("RootVBox/Header/Row/NewButton")
+save_button = NodePath("RootVBox/Header/Row/SaveButton")
+delete_button = NodePath("RootVBox/Header/Row/DeleteButton")
+assets_button = NodePath("RootVBox/Header/Row/AssetsButton")
+preview_button = NodePath("RootVBox/Header/Row/PreviewButton")
+feedback_label = NodePath("RootVBox/Header/Row/FeedbackLabel")
+inspector = NodePath("RootVBox/BodyMargin/BodySplit/FighterProfileInspector")
+graph_workspace = NodePath("RootVBox/BodyMargin/BodySplit/RightStack/EcaGraphWorkspace")
+preview_container = NodePath("RootVBox/BodyMargin/BodySplit/RightStack/PreviewContainer")
+preview_battle_panel = NodePath("RootVBox/BodyMargin/BodySplit/RightStack/PreviewContainer/PreviewBattlePanel")
+asset_gallery_overlay = NodePath("AssetGalleryOverlay")
+close_gallery_button = NodePath("AssetGalleryOverlay/Center/Modal/VBox/Header/Row/CloseGalleryButton")
+asset_gallery_panel = NodePath("AssetGalleryOverlay/Center/Modal/VBox/AssetGalleryPanel")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.102, 0.129, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="Row" type="HBoxContainer" parent="RootVBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BackButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "< Title"
+
+[node name="SandboxButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Sandbox"
+
+[node name="ProfileOption" type="OptionButton" parent="RootVBox/Header/Row"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="NewButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "New"
+
+[node name="SaveButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+text = "Save"
+
+[node name="DeleteButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.69, 0.627, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_danger")
+text = "Delete"
+
+[node name="AssetsButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Assets"
+
+[node name="PreviewButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Preview Battle"
+
+[node name="FeedbackLabel" type="Label" parent="RootVBox/Header/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.72, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "Ready"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="BodyMargin" type="MarginContainer" parent="RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="BodySplit" type="HBoxContainer" parent="RootVBox/BodyMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FighterProfileInspector" parent="RootVBox/BodyMargin/BodySplit" instance=ExtResource("2_inspector")]
+layout_mode = 2
+
+[node name="RightStack" type="VBoxContainer" parent="RootVBox/BodyMargin/BodySplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="EcaGraphWorkspace" parent="RootVBox/BodyMargin/BodySplit/RightStack" instance=ExtResource("3_workspace")]
+layout_mode = 2
+
+[node name="PreviewContainer" type="Control" parent="RootVBox/BodyMargin/BodySplit/RightStack"]
+visible = false
+custom_minimum_size = Vector2(0, 290)
+layout_mode = 2
+
+[node name="PreviewBattlePanel" parent="RootVBox/BodyMargin/BodySplit/RightStack/PreviewContainer" instance=ExtResource("4_battle_panel")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+battle_id = "creator_preview_battle"
+panel_title = "PREVIEW BATTLE"
+auto_start_on_ready = false
+
+[node name="AssetGalleryOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.043, 0.059, 0.78)
+
+[node name="Center" type="CenterContainer" parent="AssetGalleryOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Modal" type="PanelContainer" parent="AssetGalleryOverlay/Center"]
+custom_minimum_size = Vector2(820, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="VBox" type="VBoxContainer" parent="AssetGalleryOverlay/Center/Modal"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="PanelContainer" parent="AssetGalleryOverlay/Center/Modal/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="Row" type="HBoxContainer" parent="AssetGalleryOverlay/Center/Modal/VBox/Header"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="AssetGalleryOverlay/Center/Modal/VBox/Header/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "USER ASSET GALLERY"
+
+[node name="CloseGalleryButton" type="Button" parent="AssetGalleryOverlay/Center/Modal/VBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Close"
+
+[node name="AssetGalleryPanel" parent="AssetGalleryOverlay/Center/Modal/VBox" instance=ExtResource("5_gallery")]
+layout_mode = 2
+
+[node name="UiSfxPlayer" type="Node" parent="."]
+script = ExtResource("6_ui_sfx")
