@@ -21,7 +21,10 @@ func _perform(context: EcaContext) -> bool:
 	var recipient: Fighter = _resolve_recipient(context)
 	if not is_instance_valid(recipient) or recipient.health_component == null:
 		return false
-	return recipient.health_component.take_damage(amount) > 0
+	var applied: int = recipient.health_component.take_damage(amount)
+	if applied > 0:
+		context.last_damage_dealt += applied
+	return applied > 0
 
 
 func _resolve_recipient(context: EcaContext) -> Fighter:

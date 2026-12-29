@@ -12,6 +12,7 @@ extends Node
 @export_group("Scene References")
 @export var arena: BattleArena
 @export var effect_host: BattleEffectHost
+@export var sfx_host: BattleSfxHost
 @export var lifecycle: BattleLifecycle
 @export var left_fighter_hud: FighterSideHud
 @export var right_fighter_hud: FighterSideHud
@@ -46,6 +47,8 @@ func initialize() -> bool:
 		return false
 	if not effect_host.initialize(event_bus, arena.effects_container):
 		return false
+	if is_instance_valid(sfx_host):
+		sfx_host.initialize(event_bus)
 
 	_preview_fighter_huds()
 	_initialized = true
@@ -71,6 +74,8 @@ func start_battle() -> bool:
 	set_paused(false)
 	if not effect_host.initialize(event_bus, arena.effects_container):
 		return false
+	if is_instance_valid(sfx_host):
+		sfx_host.initialize(event_bus)
 
 	var spawned: Dictionary[String, Fighter] = _spawner.spawn_all(spawn_entries)
 	if spawned.is_empty():
@@ -105,6 +110,8 @@ func reset_battle() -> void:
 		lifecycle.cleanup()
 	if effect_host != null:
 		effect_host.cleanup()
+	if is_instance_valid(sfx_host):
+		sfx_host.cleanup()
 	if arena != null:
 		arena.clear_containers()
 

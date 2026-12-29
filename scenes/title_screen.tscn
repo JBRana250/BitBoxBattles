@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://yiiuio0eom1m"]
 
 [ext_resource type="Script" uid="uid://bbcywo84tiapy" path="res://scenes/title_screen.gd" id="1_title"]
+[ext_resource type="Script" uid="uid://e02nd2an0d0r" path="res://audio/ui_sfx_player.gd" id="2_ui_sfx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
 content_margin_left = 20.0
@@ -107,3 +108,6 @@ theme_override_colors/font_color = Color(0.604, 0.643, 0.722, 1)
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "Quit"
+
+[node name="UiSfxPlayer" type="Node" parent="." unique_id=411306000]
+script = ExtResource("2_ui_sfx")

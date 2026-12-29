@@ -12,6 +12,7 @@ const KIND_EVENT_COLLISION: String = "event_collision"
 const KIND_EVENT_DAMAGE_TAKEN: String = "event_damage_taken"
 const KIND_EVENT_DEATH: String = "event_death"
 const KIND_EVENT_REPEATING_TIMER: String = "event_repeating_timer"
+const KIND_EVENT_WALL_COLLISION: String = "event_wall_collision"
 
 const KIND_ACTION_ACCEL_DASH: String = "action_accel_dash"
 const KIND_ACTION_ENEMY_DASH: String = "action_enemy_dash"
@@ -19,6 +20,9 @@ const KIND_ACTION_CONTACT_ATTACK: String = "action_contact_attack"
 const KIND_ACTION_DAMAGE: String = "action_damage"
 const KIND_ACTION_HEAL: String = "action_heal"
 const KIND_ACTION_IMPULSE: String = "action_impulse"
+const KIND_ACTION_HIT_SPARK: String = "action_hit_spark"
+const KIND_ACTION_WALL_DUST: String = "action_wall_dust"
+const KIND_ACTION_PLAY_SFX: String = "action_play_sfx"
 const KIND_ACTION_POST_DEATH_PULSE: String = "action_post_death_pulse"
 const KIND_ACTION_QUEUE_DELETE: String = "action_queue_delete"
 
@@ -32,6 +36,7 @@ static func get_event_entries() -> Array[Dictionary]:
 		{"kind": KIND_EVENT_REPEATING_TIMER, "label": "Repeating Timer"},
 		{"kind": KIND_EVENT_BATTLE_START, "label": "Battle Start"},
 		{"kind": KIND_EVENT_COLLISION, "label": "Collision"},
+		{"kind": KIND_EVENT_WALL_COLLISION, "label": "Wall Collision"},
 		{"kind": KIND_EVENT_DAMAGE_TAKEN, "label": "Damage Taken"},
 		{"kind": KIND_EVENT_DEATH, "label": "Death (Post-Death Safe)"},
 	]
@@ -45,6 +50,9 @@ static func get_action_entries() -> Array[Dictionary]:
 		{"kind": KIND_ACTION_DAMAGE, "label": "Damage"},
 		{"kind": KIND_ACTION_HEAL, "label": "Heal"},
 		{"kind": KIND_ACTION_IMPULSE, "label": "Impulse"},
+		{"kind": KIND_ACTION_HIT_SPARK, "label": "Hit Spark VFX"},
+		{"kind": KIND_ACTION_WALL_DUST, "label": "Wall Dust VFX"},
+		{"kind": KIND_ACTION_PLAY_SFX, "label": "Play SFX"},
 		{"kind": KIND_ACTION_POST_DEATH_PULSE, "label": "Post-Death Pulse"},
 		{"kind": KIND_ACTION_QUEUE_DELETE, "label": "Queue Delete"},
 	]
@@ -101,6 +109,11 @@ static func create_default_resource(kind: String, suggested_id: String = "") -> 
 			ev.trigger_kind = EcaTriggerEvent.TriggerKind.DEATH
 			ev.event_id = suggested_id if not suggested_id.is_empty() else "on_death"
 			return ev
+		KIND_EVENT_WALL_COLLISION:
+			var ev := EcaTriggerEvent.new()
+			ev.trigger_kind = EcaTriggerEvent.TriggerKind.WALL_COLLISION
+			ev.event_id = suggested_id if not suggested_id.is_empty() else "on_wall_collision"
+			return ev
 		KIND_EVENT_REPEATING_TIMER:
 			var ev := EcaRepeatingTimerEvent.new()
 			ev.interval_seconds = 0.5
@@ -129,6 +142,18 @@ static func create_default_resource(kind: String, suggested_id: String = "") -> 
 		KIND_ACTION_IMPULSE:
 			var act := EcaImpulseAction.new()
 			act.action_id = suggested_id if not suggested_id.is_empty() else "impulse"
+			return act
+		KIND_ACTION_HIT_SPARK:
+			var act := EcaHitSparkAction.new()
+			act.action_id = suggested_id if not suggested_id.is_empty() else "hit_spark"
+			return act
+		KIND_ACTION_WALL_DUST:
+			var act := EcaWallDustAction.new()
+			act.action_id = suggested_id if not suggested_id.is_empty() else "wall_dust"
+			return act
+		KIND_ACTION_PLAY_SFX:
+			var act := EcaPlaySfxAction.new()
+			act.action_id = suggested_id if not suggested_id.is_empty() else "play_sfx"
 			return act
 		KIND_ACTION_POST_DEATH_PULSE:
 			var act := EcaPostDeathPulseAction.new()
@@ -160,6 +185,8 @@ static func infer_kind(resource: Resource) -> String:
 				return KIND_EVENT_DAMAGE_TAKEN
 			EcaTriggerEvent.TriggerKind.DEATH:
 				return KIND_EVENT_DEATH
+			EcaTriggerEvent.TriggerKind.WALL_COLLISION:
+				return KIND_EVENT_WALL_COLLISION
 	if resource is EcaAccelDashAction:
 		return KIND_ACTION_ACCEL_DASH
 	if resource is EcaEnemyDashAction:
@@ -172,6 +199,12 @@ static func infer_kind(resource: Resource) -> String:
 		return KIND_ACTION_HEAL
 	if resource is EcaImpulseAction:
 		return KIND_ACTION_IMPULSE
+	if resource is EcaHitSparkAction:
+		return KIND_ACTION_HIT_SPARK
+	if resource is EcaWallDustAction:
+		return KIND_ACTION_WALL_DUST
+	if resource is EcaPlaySfxAction:
+		return KIND_ACTION_PLAY_SFX
 	if resource is EcaPostDeathPulseAction:
 		return KIND_ACTION_POST_DEATH_PULSE
 	if resource is EcaQueueDeleteAction:

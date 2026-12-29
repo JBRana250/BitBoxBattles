@@ -83,8 +83,10 @@ func _connect_fighter_signals() -> void:
 	if is_instance_valid(_fighter.collision_component):
 		_connected_collision = _fighter.collision_component
 		_connected_collision.set_eca_handles_contact(true)
-		if not _connected_collision.contact_detected.is_connected(_on_contact_detected):
-			_connected_collision.contact_detected.connect(_on_contact_detected)
+		if not _connected_collision.contact_occurred.is_connected(_on_contact_occurred):
+			_connected_collision.contact_occurred.connect(_on_contact_occurred)
+		if not _connected_collision.wall_contact_detected.is_connected(_on_wall_contact_detected):
+			_connected_collision.wall_contact_detected.connect(_on_wall_contact_detected)
 	if is_instance_valid(_fighter.health_component):
 		_connected_health = _fighter.health_component
 		if not _connected_health.damaged.is_connected(_on_damaged):
@@ -98,8 +100,10 @@ func _connect_fighter_signals() -> void:
 func _disconnect_fighter_signals() -> void:
 	if is_instance_valid(_connected_collision):
 		_connected_collision.set_eca_handles_contact(false)
-		if _connected_collision.contact_detected.is_connected(_on_contact_detected):
-			_connected_collision.contact_detected.disconnect(_on_contact_detected)
+		if _connected_collision.contact_occurred.is_connected(_on_contact_occurred):
+			_connected_collision.contact_occurred.disconnect(_on_contact_occurred)
+		if _connected_collision.wall_contact_detected.is_connected(_on_wall_contact_detected):
+			_connected_collision.wall_contact_detected.disconnect(_on_wall_contact_detected)
 	if is_instance_valid(_connected_health):
 		if _connected_health.damaged.is_connected(_on_damaged):
 			_connected_health.damaged.disconnect(_on_damaged)
@@ -173,7 +177,12 @@ func _dispatch_single_timer_event(event: EcaEvent, delta_seconds: float) -> void
 	EcaExecutor.execute_single_event(event, context, _on_event_executed)
 
 
-func _on_contact_detected(target: Fighter) -> void:
+func _on_contact_occurred(
+	target: Fighter,
+	contact_point: Vector2,
+	contact_normal: Vector2,
+	impact_speed: float
+) -> void:
 	if not _can_dispatch_live():
 		return
 	var context: EcaContext = EcaContext.for_fighter(
@@ -184,6 +193,33 @@ func _on_contact_detected(target: Fighter) -> void:
 		_roster_provider,
 		target
 	)
+	context.contact_point = contact_point
+	context.contact_normal = contact_normal
+	context.has_contact_point = true
+	context.impact_speed = impact_speed
+	context.is_wall_contact = false
+	EcaExecutor.execute_event_type(_events, context, _on_event_executed)
+
+
+func _on_wall_contact_detected(
+	contact_point: Vector2,
+	contact_normal: Vector2,
+	impact_speed: float
+) -> void:
+	if not _can_dispatch_live():
+		return
+	var context: EcaContext = EcaContext.for_fighter(
+		_fighter,
+		EcaEvent.EventType.WALL_COLLISION,
+		_battle_id,
+		_event_bus,
+		_roster_provider
+	)
+	context.contact_point = contact_point
+	context.contact_normal = contact_normal
+	context.has_contact_point = true
+	context.impact_speed = impact_speed
+	context.is_wall_contact = true
 	EcaExecutor.execute_event_type(_events, context, _on_event_executed)
 
 

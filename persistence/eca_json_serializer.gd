@@ -9,6 +9,7 @@ const TYPE_EVENT_COLLISION: String = "collision"
 const TYPE_EVENT_DAMAGE_TAKEN: String = "damage_taken"
 const TYPE_EVENT_DEATH: String = "death"
 const TYPE_EVENT_REPEATING_TIMER: String = "repeating_timer"
+const TYPE_EVENT_WALL_COLLISION: String = "wall_collision"
 
 const TYPE_ACTION_ACCEL_DASH: String = "accel_dash"
 const TYPE_ACTION_ENEMY_DASH: String = "enemy_dash"
@@ -16,6 +17,9 @@ const TYPE_ACTION_CONTACT_ATTACK: String = "contact_attack"
 const TYPE_ACTION_DAMAGE: String = "damage"
 const TYPE_ACTION_HEAL: String = "heal"
 const TYPE_ACTION_IMPULSE: String = "impulse"
+const TYPE_ACTION_HIT_SPARK: String = "hit_spark"
+const TYPE_ACTION_WALL_DUST: String = "wall_dust"
+const TYPE_ACTION_PLAY_SFX: String = "play_sfx"
 const TYPE_ACTION_POST_DEATH_PULSE: String = "post_death_pulse"
 const TYPE_ACTION_QUEUE_DELETE: String = "queue_delete"
 
@@ -106,6 +110,10 @@ static func event_from_dict(data: Dictionary, require_actions: bool = false) -> 
 			var trig := EcaTriggerEvent.new()
 			trig.trigger_kind = EcaTriggerEvent.TriggerKind.DEATH
 			ev = trig
+		TYPE_EVENT_WALL_COLLISION:
+			var trig := EcaTriggerEvent.new()
+			trig.trigger_kind = EcaTriggerEvent.TriggerKind.WALL_COLLISION
+			ev = trig
 		TYPE_EVENT_REPEATING_TIMER:
 			var timer_ev := EcaRepeatingTimerEvent.new()
 			timer_ev.interval_seconds = _read_finite_float(data, "interval_seconds", 0.5, result.errors)
@@ -192,6 +200,25 @@ static func action_to_dict(action: EcaAction) -> Dictionary:
 		data["target_mode"] = "self" if a.target_mode == EcaImpulseAction.TargetMode.SELF else "target"
 		data["impulse_magnitude"] = a.impulse_magnitude
 		data["direction"] = vector2_to_dict(a.direction)
+	elif action is EcaHitSparkAction:
+		var a: EcaHitSparkAction = action as EcaHitSparkAction
+		data["type"] = TYPE_ACTION_HIT_SPARK
+		data["spark_color"] = color_to_dict(a.spark_color)
+		data["scale_multiplier"] = a.scale_multiplier
+		data["require_damage_dealt"] = a.require_damage_dealt
+	elif action is EcaWallDustAction:
+		var a: EcaWallDustAction = action as EcaWallDustAction
+		data["type"] = TYPE_ACTION_WALL_DUST
+		data["intensity_multiplier"] = a.intensity_multiplier
+		data["reference_speed"] = a.reference_speed
+	elif action is EcaPlaySfxAction:
+		var a: EcaPlaySfxAction = action as EcaPlaySfxAction
+		data["type"] = TYPE_ACTION_PLAY_SFX
+		data["sfx_id"] = a.sfx_id
+		data["volume_db"] = a.volume_db
+		data["pitch_scale"] = a.pitch_scale
+		data["damage_mode"] = _sfx_damage_mode_to_string(a.damage_mode)
+		data["big_hit_threshold"] = a.big_hit_threshold
 	elif action is EcaPostDeathPulseAction:
 		data["type"] = TYPE_ACTION_POST_DEATH_PULSE
 	elif action is EcaQueueDeleteAction:
@@ -256,6 +283,30 @@ static func action_from_dict(data: Dictionary) -> DecodeResult:
 				result.errors.append("invalid impulse target_mode '%s'" % mode_str)
 			a.impulse_magnitude = _read_finite_float(data, "impulse_magnitude", 150.0, result.errors)
 			a.direction = _read_vector2(data, "direction", Vector2.ZERO, result.errors)
+			action = a
+		TYPE_ACTION_HIT_SPARK:
+			var a := EcaHitSparkAction.new()
+			a.spark_color = _read_color(data, "spark_color", Color(1.0, 0.2, 0.2, 1.0), result.errors)
+			a.scale_multiplier = _read_finite_float(data, "scale_multiplier", 1.0, result.errors)
+			a.require_damage_dealt = _read_bool(data, "require_damage_dealt", true, result.errors)
+			action = a
+		TYPE_ACTION_WALL_DUST:
+			var a := EcaWallDustAction.new()
+			a.intensity_multiplier = _read_finite_float(data, "intensity_multiplier", 1.0, result.errors)
+			a.reference_speed = _read_finite_float(data, "reference_speed", 320.0, result.errors)
+			action = a
+		TYPE_ACTION_PLAY_SFX:
+			var a := EcaPlaySfxAction.new()
+			a.sfx_id = _read_string(data, "sfx_id", "collision", result.errors, true)
+			a.volume_db = _read_finite_float(data, "volume_db", 0.0, result.errors)
+			a.pitch_scale = _read_finite_float(data, "pitch_scale", 1.0, result.errors)
+			var dm_str: String = _read_string(data, "damage_mode", "any", result.errors, false)
+			var parsed_dm: int = _string_to_sfx_damage_mode(dm_str)
+			if parsed_dm < 0:
+				result.errors.append("invalid play_sfx damage_mode '%s'" % dm_str)
+			else:
+				a.damage_mode = parsed_dm as EcaPlaySfxAction.DamageMode
+			a.big_hit_threshold = _read_int(data, "big_hit_threshold", 20, result.errors)
 			action = a
 		TYPE_ACTION_POST_DEATH_PULSE:
 			action = EcaPostDeathPulseAction.new()
@@ -350,6 +401,25 @@ static func vector2_to_dict(vec: Vector2) -> Dictionary:
 	return {"x": vec.x, "y": vec.y}
 
 
+static func color_to_dict(color: Color) -> Dictionary:
+	return {"r": color.r, "g": color.g, "b": color.b, "a": color.a}
+
+
+static func _read_color(data: Dictionary, key: String, default_value: Color, errors: PackedStringArray) -> Color:
+	if not data.has(key):
+		return default_value
+	if not (data[key] is Dictionary):
+		errors.append("'%s' must be an object with r, g, b, a" % key)
+		return default_value
+	var d: Dictionary = data[key] as Dictionary
+	return Color(
+		_read_finite_float(d, "r", default_value.r, errors),
+		_read_finite_float(d, "g", default_value.g, errors),
+		_read_finite_float(d, "b", default_value.b, errors),
+		_read_finite_float(d, "a", default_value.a, errors)
+	)
+
+
 static func _read_vector2(data: Dictionary, key: String, default_value: Vector2, errors: PackedStringArray) -> Vector2:
 	if not data.has(key):
 		return default_value
@@ -442,5 +512,31 @@ static func _string_to_comparison(raw: String) -> int:
 			return EcaHealthCondition.Comparison.GREATER_OR_EQUAL
 		"equal":
 			return EcaHealthCondition.Comparison.EQUAL
+	return -1
+
+
+static func _sfx_damage_mode_to_string(mode: EcaPlaySfxAction.DamageMode) -> String:
+	match mode:
+		EcaPlaySfxAction.DamageMode.ANY:
+			return "any"
+		EcaPlaySfxAction.DamageMode.NO_DAMAGE_ONLY:
+			return "no_damage_only"
+		EcaPlaySfxAction.DamageMode.NORMAL_HIT_ONLY:
+			return "normal_hit_only"
+		EcaPlaySfxAction.DamageMode.BIG_HIT_ONLY:
+			return "big_hit_only"
+	return "any"
+
+
+static func _string_to_sfx_damage_mode(raw: String) -> int:
+	match raw.strip_edges().to_lower():
+		"any":
+			return EcaPlaySfxAction.DamageMode.ANY
+		"no_damage_only":
+			return EcaPlaySfxAction.DamageMode.NO_DAMAGE_ONLY
+		"normal_hit_only":
+			return EcaPlaySfxAction.DamageMode.NORMAL_HIT_ONLY
+		"big_hit_only":
+			return EcaPlaySfxAction.DamageMode.BIG_HIT_ONLY
 	return -1
 #endregion

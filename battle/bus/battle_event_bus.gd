@@ -16,6 +16,9 @@ signal post_death_effect_started(snapshot: FighterDeathSnapshot)
 signal post_death_effect_finished(fighter_id: String, battle_id: String)
 signal battle_ended(result: BattleResult)
 signal battle_cleaned_up(battle_id: String)
+signal hit_spark_requested(world_position: Vector2, normal: Vector2, color: Color, scale_multiplier: float)
+signal wall_dust_requested(world_position: Vector2, normal: Vector2, intensity: float)
+signal sfx_requested(sfx_id: String, volume_db: float, pitch_scale: float)
 #endregion
 
 #region Properties
@@ -63,5 +66,8 @@ func _all_signal_names() -> Array[StringName]:
 		&"post_death_effect_finished",
 		&"battle_ended",
 		&"battle_cleaned_up",
+		&"hit_spark_requested",
+		&"wall_dust_requested",
+		&"sfx_requested",
 	]
 #endregion

@@ -10,6 +10,7 @@ enum EventType {
 	DAMAGE_TAKEN,
 	DEATH,
 	REPEATING_TIMER,
+	WALL_COLLISION,
 }
 
 enum Origin {
@@ -67,5 +68,7 @@ static func event_type_to_string(event_type: EventType) -> String:
 			return "death"
 		EventType.REPEATING_TIMER:
 			return "repeating_timer"
+		EventType.WALL_COLLISION:
+			return "wall_collision"
 	return "unknown"
 #endregion

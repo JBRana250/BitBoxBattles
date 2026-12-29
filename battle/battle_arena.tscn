@@ -22,7 +22,7 @@ effects_container = NodePath("Effects")
 [node name="FloorSprite" type="Sprite2D" parent="." unique_id=736185999]
 texture = ExtResource("2_floor_tex")
 
-[node name="Walls" type="StaticBody2D" parent="." unique_id=954584841]
+[node name="Walls" type="StaticBody2D" parent="." unique_id=954584841 groups=["arena_walls"]]
 physics_material_override = SubResource("PhysicsMaterial_walls")
 
 [node name="TopWall" type="CollisionShape2D" parent="Walls" unique_id=1050240300]

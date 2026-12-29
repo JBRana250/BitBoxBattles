@@ -8,6 +8,7 @@ enum TriggerKind {
 	COLLISION,
 	DAMAGE_TAKEN,
 	DEATH,
+	WALL_COLLISION,
 }
 #endregion
 
@@ -26,12 +27,14 @@ func get_event_type() -> EcaEvent.EventType:
 			return EcaEvent.EventType.DAMAGE_TAKEN
 		TriggerKind.DEATH:
 			return EcaEvent.EventType.DEATH
+		TriggerKind.WALL_COLLISION:
+			return EcaEvent.EventType.WALL_COLLISION
 	return EcaEvent.EventType.BATTLE_START
 
 
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = super.validate()
-	if trigger_kind < TriggerKind.BATTLE_START or trigger_kind > TriggerKind.DEATH:
+	if trigger_kind < TriggerKind.BATTLE_START or trigger_kind > TriggerKind.WALL_COLLISION:
 		errors.append("invalid trigger_kind")
 	return errors
 #endregion

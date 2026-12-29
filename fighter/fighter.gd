@@ -16,6 +16,7 @@ extends RigidBody2D
 @export var death_component: FighterDeathComponent
 @export var state_machine_component: FighterStateMachineComponent
 @export var appearance_component: FighterAppearanceComponent
+@export var squash_stretch_component: FighterSquashStretchComponent
 @export var eca_runner_component: EcaRunnerComponent
 
 var runtime_state: FighterRuntimeState
@@ -80,6 +81,9 @@ func _initialize_sub_components(fighter_profile: FighterProfile) -> bool:
 			runtime_state.inactive_texture
 		):
 			return false
+	if is_instance_valid(squash_stretch_component):
+		if not squash_stretch_component.initialize(fighter_sprite, collision_component, appearance_component):
+			return false
 	if is_instance_valid(eca_runner_component):
 		if not eca_runner_component.initialize(self, runtime_state.eca_events, battle_id, true):
 			return false
@@ -126,6 +130,24 @@ func _emit_state_to_bus(state: FighterStateMachineComponent.State) -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
+	if _initialized and is_instance_valid(collision_component):
+		var contact_count: int = state.get_contact_count()
+		for i: int in range(contact_count):
+			var collider: Object = state.get_contact_collider_object(i)
+			if collider == null:
+				continue
+			var contact_point: Vector2 = state.get_contact_local_position(i)
+			var contact_normal: Vector2 = state.get_contact_local_normal(i)
+			var collider_vel: Vector2 = state.get_contact_collider_velocity_at_position(i)
+			var rel_speed: float = (state.linear_velocity - collider_vel).length()
+			var is_wall: bool = (collider is Node) and ((collider as Node).is_in_group(&"arena_walls") or collider is StaticBody2D)
+			collision_component.record_physics_contact(
+				collider.get_instance_id(),
+				contact_point,
+				contact_normal,
+				rel_speed,
+				is_wall
+			)
 	if min_speed_floor <= 0.0 or not _initialized or runtime_state == null or not runtime_state.is_alive:
 		return
 	var speed: float = state.linear_velocity.length()

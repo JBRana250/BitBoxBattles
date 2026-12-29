@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://by1ick5lnupwk" path="res://fighter/profiles/test/red_fighter.tres" id="8_red"]
 [ext_resource type="Resource" uid="uid://b652ag5sxxe1h" path="res://fighter/profiles/past_bot.tres" id="9_past_bot"]
 [ext_resource type="Resource" uid="uid://b4xtyaisewh4l" path="res://fighter/profiles/future_bot.tres" id="10_future_bot"]
+[ext_resource type="Script" path="res://audio/ui_sfx_player.gd" id="11_ui_sfx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 14.0
@@ -320,3 +321,6 @@ theme_override_constants/margin_bottom = 8
 [node name="ResultsList" type="VBoxContainer" parent="UILayer/RootControl/RootVBox/BodyMargin/BodySplit/RightColumn/TestSuitePanel/VBox/Scroll/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 7
+
+[node name="UiSfxPlayer" type="Node" parent="."]
+script = ExtResource("11_ui_sfx")

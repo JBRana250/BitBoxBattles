@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://fighter_creator/asset_gallery_view.gd" id="1_view"]
 [ext_resource type="PackedScene" path="res://fighter_creator/Components/AssetGalleryPanel/asset_gallery_panel.tscn" id="2_gallery"]
+[ext_resource type="Script" path="res://audio/ui_sfx_player.gd" id="3_ui_sfx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 12.0
@@ -94,3 +95,6 @@ theme_override_constants/margin_bottom = 12
 
 [node name="AssetGalleryPanel" parent="RootVBox/BodyMargin" instance=ExtResource("2_gallery")]
 layout_mode = 2
+
+[node name="UiSfxPlayer" type="Node" parent="."]
+script = ExtResource("3_ui_sfx")

@@ -270,6 +270,52 @@ func _build_action_controls(body: VBoxContainer, act: EcaAction) -> void:
 			imp.direction = val
 			_emit_changed()
 		)
+	elif act is EcaHitSparkAction:
+		var spark: EcaHitSparkAction = act as EcaHitSparkAction
+		_add_color(body, "Color", spark.spark_color, func(val: Color) -> void:
+			spark.spark_color = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Scale", spark.scale_multiplier, 0.1, 5.0, 0.05, func(val: float) -> void:
+			spark.scale_multiplier = val
+			_emit_changed()
+		)
+		_add_check(body, "Require Damage", spark.require_damage_dealt, func(val: bool) -> void:
+			spark.require_damage_dealt = val
+			_emit_changed()
+		)
+	elif act is EcaWallDustAction:
+		var dust: EcaWallDustAction = act as EcaWallDustAction
+		_add_float_spin(body, "Intensity", dust.intensity_multiplier, 0.1, 3.0, 0.05, func(val: float) -> void:
+			dust.intensity_multiplier = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Ref Speed", dust.reference_speed, 50.0, 1500.0, 10.0, func(val: float) -> void:
+			dust.reference_speed = val
+			_emit_changed()
+		)
+	elif act is EcaPlaySfxAction:
+		var sfx: EcaPlaySfxAction = act as EcaPlaySfxAction
+		_add_line_edit(body, "SFX ID", sfx.sfx_id, func(val: String) -> void:
+			sfx.sfx_id = val
+			_emit_changed()
+		)
+		_add_enum(body, "When", ["Any", "No Damage", "Normal Hit", "Big Hit"], int(sfx.damage_mode), func(idx: int) -> void:
+			sfx.damage_mode = idx as EcaPlaySfxAction.DamageMode
+			_emit_changed()
+		)
+		_add_int_spin(body, "Big Hit >=", sfx.big_hit_threshold, 1, 100000, 1, func(val: int) -> void:
+			sfx.big_hit_threshold = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Volume dB", sfx.volume_db, -40.0, 12.0, 0.5, func(val: float) -> void:
+			sfx.volume_db = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Pitch", sfx.pitch_scale, 0.25, 4.0, 0.05, func(val: float) -> void:
+			sfx.pitch_scale = val
+			_emit_changed()
+		)
 	elif act is EcaPostDeathPulseAction:
 		_add_hint(body, "Post-death safe (uses snapshot)")
 	elif act is EcaContactAttackAction:
@@ -407,6 +453,14 @@ func _add_vector2(body: VBoxContainer, label_text: String, initial: Vector2, on_
 	container.add_child(spin_x)
 	container.add_child(spin_y)
 	_add_labeled_row(body, label_text, container)
+
+
+func _add_color(body: VBoxContainer, label_text: String, initial: Color, on_change: Callable) -> void:
+	var picker := ColorPickerButton.new()
+	picker.color = initial
+	picker.custom_minimum_size = Vector2(0.0, 22.0)
+	picker.color_changed.connect(on_change)
+	_add_labeled_row(body, label_text, picker)
 
 
 func _add_hint(body: VBoxContainer, text: String) -> void:

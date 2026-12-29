@@ -3,7 +3,9 @@ extends Node
 ## Switches a fighter's sprite between idle (ACTIVE) and thinking (INACTIVE) variants.
 ## Uniformly scales and centers each texture so opaque pixels stay inside the hitbox circle.
 
-#region Properties
+#region Signals & Properties
+signal base_scale_changed(base_scale: Vector2)
+
 @export_range(0.5, 1.0, 0.01) var hitbox_fill_ratio: float = 0.96
 @export_range(0.01, 0.5, 0.01) var alpha_threshold: float = 0.06
 
@@ -76,6 +78,7 @@ func _apply_state(state: FighterStateMachineComponent.State) -> void:
 	_sprite.texture = target_texture
 	_sprite.centered = true
 	fit_sprite_to_hitbox(_sprite, target_texture, get_hitbox_radius(), hitbox_fill_ratio, alpha_threshold, _fit_cache)
+	base_scale_changed.emit(_sprite.scale)
 
 
 func get_hitbox_radius() -> float:

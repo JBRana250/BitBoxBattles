@@ -8,6 +8,12 @@
 [ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="6_fighter"]
 [ext_resource type="PackedScene" path="res://battle/effects/post_death_pulse_effect.tscn" id="7_pulse_effect"]
 [ext_resource type="PackedScene" path="res://battle/Components/FighterSideHud/fighter_side_hud.tscn" id="8_side_hud"]
+[ext_resource type="PackedScene" path="res://battle/effects/hit_spark_effect.tscn" id="9_hit_spark"]
+[ext_resource type="PackedScene" path="res://battle/effects/wall_dust_effect.tscn" id="10_wall_dust"]
+[ext_resource type="Script" path="res://battle/audio/battle_sfx_host.gd" id="11_sfx_host"]
+[ext_resource type="AudioStream" path="res://audio/sfx/collision.wav" id="12_sfx_collision"]
+[ext_resource type="AudioStream" path="res://audio/sfx/hit.wav" id="13_sfx_hit"]
+[ext_resource type="AudioStream" path="res://audio/sfx/big_hit.wav" id="14_sfx_big_hit"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.078, 0.09, 0.114, 1)
@@ -186,12 +192,13 @@ color = Color(0.09, 0.102, 0.129, 1)
 [node name="Camera2D" type="Camera2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" unique_id=610467561]
 zoom = Vector2(0.76, 0.76)
 
-[node name="BattleController" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" unique_id=413675231 node_paths=PackedStringArray("arena", "effect_host", "lifecycle", "left_fighter_hud", "right_fighter_hud")]
+[node name="BattleController" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport" unique_id=413675231 node_paths=PackedStringArray("arena", "effect_host", "sfx_host", "lifecycle", "left_fighter_hud", "right_fighter_hud")]
 script = ExtResource("2_controller")
 auto_start = false
 fighter_scene = ExtResource("6_fighter")
 arena = NodePath("BattleArena")
 effect_host = NodePath("BattleEffectHost")
+sfx_host = NodePath("BattleSfxHost")
 lifecycle = NodePath("BattleLifecycle")
 left_fighter_hud = NodePath("LeftFighterHud")
 right_fighter_hud = NodePath("RightFighterHud")
@@ -207,6 +214,14 @@ position = Vector2(435, 0)
 [node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=1334036108]
 script = ExtResource("4_effects")
 pulse_effect_scene = ExtResource("7_pulse_effect")
+hit_spark_effect_scene = ExtResource("9_hit_spark")
+wall_dust_effect_scene = ExtResource("10_wall_dust")
+
+[node name="BattleSfxHost" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController"]
+script = ExtResource("11_sfx_host")
+collision_sfx = ExtResource("12_sfx_collision")
+hit_sfx = ExtResource("13_sfx_hit")
+big_hit_sfx = ExtResource("14_sfx_big_hit")
 
 [node name="BattleLifecycle" type="Node" parent="VBox/ArenaArea/SubViewportContainer/SubViewport/BattleController" unique_id=732804331]
 script = ExtResource("5_lifecycle")

@@ -10,7 +10,10 @@ func _perform(context: EcaContext) -> bool:
 	var collision: FighterCollisionComponent = context.owner_fighter.collision_component
 	if not is_instance_valid(collision):
 		return false
-	return collision.apply_contact_to(context.target_fighter)
+	var applied: int = collision.apply_contact_to_with_damage(context.target_fighter)
+	if applied > 0:
+		context.last_damage_dealt += applied
+	return applied > 0
 
 
 func allows_post_death() -> bool:

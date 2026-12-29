@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://fighter_creator/Components/EcaGraphWorkspace/eca_graph_workspace.tscn" id="3_workspace"]
 [ext_resource type="PackedScene" uid="uid://dmkt8q14wbons" path="res://battle/ui/battle_panel.tscn" id="4_battle_panel"]
 [ext_resource type="PackedScene" path="res://fighter_creator/Components/AssetGalleryPanel/asset_gallery_panel.tscn" id="5_gallery"]
+[ext_resource type="Script" path="res://audio/ui_sfx_player.gd" id="6_ui_sfx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 12.0
@@ -255,3 +256,6 @@ text = "Close"
 
 [node name="AssetGalleryPanel" parent="AssetGalleryOverlay/Center/Modal/VBox" instance=ExtResource("5_gallery")]
 layout_mode = 2
+
+[node name="UiSfxPlayer" type="Node" parent="."]
+script = ExtResource("6_ui_sfx")
