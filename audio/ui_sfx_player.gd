@@ -78,16 +78,22 @@ func cleanup() -> void:
 	if is_inside_tree() and get_tree() != null and get_tree().node_added.is_connected(_on_tree_node_added):
 		get_tree().node_added.disconnect(_on_tree_node_added)
 	for entry: Dictionary in _button_press_cbs.values():
+		if entry["node"] == null || entry["cb"] == null:
+			continue
 		var btn: BaseButton = entry["node"] as BaseButton
 		var cb: Callable = entry["cb"] as Callable
 		if is_instance_valid(btn) and btn.pressed.is_connected(cb):
 			btn.pressed.disconnect(cb)
 	for entry: Dictionary in _button_hover_cbs.values():
+		if entry["node"] == null || entry["cb"] == null:
+			continue
 		var btn: BaseButton = entry["node"] as BaseButton
 		var cb: Callable = entry["cb"] as Callable
 		if is_instance_valid(btn) and btn.mouse_entered.is_connected(cb):
 			btn.mouse_entered.disconnect(cb)
 	for entry: Dictionary in _option_cbs.values():
+		if entry["node"] == null || entry["cb"] == null:
+			continue
 		var opt: OptionButton = entry["node"] as OptionButton
 		var cb: Callable = entry["cb"] as Callable
 		if is_instance_valid(opt) and opt.item_selected.is_connected(cb):
