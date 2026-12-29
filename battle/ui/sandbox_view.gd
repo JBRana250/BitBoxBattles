@@ -1,5 +1,5 @@
 class_name SandboxView
-extends Node2D
+extends Control
 ## Top-level coordinator for scenes/sandbox.tscn.
 ## Wires fighter profile selection (built-in and custom), navigation, dual arenas and tests.
 
