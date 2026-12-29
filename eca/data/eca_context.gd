@@ -21,6 +21,7 @@ var has_contact_point: bool = false
 var impact_speed: float = 0.0
 var is_wall_contact: bool = false
 var is_post_death: bool = false
+var is_post_battle: bool = false
 var execution_depth: int = 0
 var roster_provider: Callable = Callable()
 #endregion

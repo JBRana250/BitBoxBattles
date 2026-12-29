@@ -29,6 +29,7 @@ static func run_all() -> Array[Dictionary]:
 		_test_damage_variance_randomizes_within_bounds(),
 		_test_ui_sfx_player_binds_and_cleans_up(),
 		_test_phase_7_eca_json_round_trip(),
+		_test_post_battle_keeps_trail_and_wall_glow_but_blocks_combat(),
 	]
 #endregion
 
@@ -477,6 +478,86 @@ static func _test_phase_7_eca_json_round_trip() -> Dictionary:
 		"Phase 7 ECA JSON round trip",
 		ok,
 		"Serialized wall glow, hit spark, hitstop, speed trail and speed condition cleanly" if ok else "Phase 7 ECA JSON round trip failed"
+	)
+
+
+static func _test_post_battle_keeps_trail_and_wall_glow_but_blocks_combat() -> Dictionary:
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var blue_profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
+	var red_profile: FighterProfile = load(RED_PROFILE_PATH) as FighterProfile
+	var winner := fighter_scene.instantiate() as Fighter
+	var loser := fighter_scene.instantiate() as Fighter
+	winner.name = "WinnerBlue"
+	loser.name = "LoserRed"
+	winner.initialize(blue_profile)
+	loser.initialize(red_profile)
+
+	var bus: BattleEventBus = BattleEventBus.create_for_battle("phase7_post_battle")
+	var trails: Array[Color] = []
+	var wall_glows: Array[Color] = []
+	var sfx: Array[String] = []
+	var hitstops: Array[float] = []
+	var rule_logs: Array[String] = []
+	bus.speed_trail_requested.connect(func(_p: Vector2, _r: float, _t: Texture2D, _s: Vector2, col: Color, _o: float, _d: float) -> void:
+		trails.append(col)
+	)
+	bus.wall_glow_requested.connect(func(_p: Vector2, _n: Vector2, col: Color, _i: float) -> void:
+		wall_glows.append(col)
+	)
+	bus.sfx_requested.connect(func(sfx_id: String, _v: float, _p: float) -> void:
+		sfx.append(sfx_id)
+	)
+	bus.hitstop_requested.connect(func(dur: float, _scale: float) -> void:
+		hitstops.append(dur)
+	)
+	bus.eca_rule_executed.connect(func(_f: String, _l: String, id: String) -> void:
+		rule_logs.append(id)
+	)
+
+	var lifecycle := BattleLifecycle.new()
+	lifecycle.initialize("phase7_post_battle", bus)
+	lifecycle.start({"blue": winner, "red": loser})
+	var snap: FighterDeathSnapshot = FighterDeathSnapshot.create_from_fighter(loser, "phase7_post_battle", "red")
+	lifecycle.register_death_snapshot(snap, "red")
+
+	var post_battle_set: bool = (
+		lifecycle.get_state() == BattleLifecycle.State.ENDED
+		and winner.eca_runner_component.is_post_battle()
+	)
+	winner.linear_velocity = Vector2(520.0, 0.0)
+	winner.eca_runner_component.tick_timers(EcaBuiltInEvents.DEFAULT_TRAIL_INTERVAL_SECONDS + 0.005)
+	winner.collision_component.trigger_wall_contact(Vector2(300.0, 0.0), Vector2.LEFT, 320.0)
+
+	var effects_ok: bool = (
+		trails.size() >= 1
+		and trails[0].is_equal_approx(blue_profile.fighter_color)
+		and wall_glows.size() == 1
+		and wall_glows[0].is_equal_approx(blue_profile.fighter_color)
+		and sfx == [BattleSfxHost.SFX_COLLISION]
+		and rule_logs.is_empty()
+	)
+
+	var blocked_ctx := EcaContext.for_fighter(winner, EcaEvent.EventType.COLLISION, "phase7_post_battle", bus, Callable(), loser)
+	blocked_ctx.is_post_battle = true
+	blocked_ctx.last_damage_dealt = 25
+	blocked_ctx.last_knockback_applied = 200.0
+	var dmg_act := EcaDamageAction.new()
+	var hs_act := EcaHitstopAction.new()
+	var combat_blocked: bool = not dmg_act.execute(blocked_ctx) and not hs_act.execute(blocked_ctx) and hitstops.is_empty()
+
+	lifecycle.cleanup()
+	var cleaned_ok: bool = not winner.eca_runner_component.is_post_battle()
+	bus.clear_all_connections()
+	lifecycle.free()
+	winner.free()
+	loser.free()
+
+	var ok: bool = post_battle_set and effects_ok and combat_blocked and cleaned_ok
+	return _result(
+		"phase7_post_battle_effects",
+		"Post-battle trail & wall glow",
+		ok,
+		"Trail, wall glow and bounce SFX persisted after victory while combat/hitstop/logs stopped" if ok else "Post-battle effects check failed"
 	)
 #endregion
 

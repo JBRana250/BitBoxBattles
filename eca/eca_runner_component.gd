@@ -14,6 +14,7 @@ var _events: Array[EcaEvent] = []
 var _timer_events: Array[EcaEvent] = []
 var _timer_accumulators: Array[float] = []
 var _active: bool = false
+var _post_battle: bool = false
 var _initialized: bool = false
 var _death_dispatched: bool = false
 var _connected_collision: FighterCollisionComponent
@@ -47,6 +48,7 @@ func initialize(
 	_rebuild_timer_entries()
 	_connect_fighter_signals()
 	_active = true
+	_post_battle = false
 	_initialized = true
 	return true
 
@@ -58,6 +60,16 @@ func set_battle_services(event_bus: BattleEventBus, roster_provider: Callable) -
 
 func set_active(active: bool) -> void:
 	_active = active
+	if not active:
+		_post_battle = false
+
+
+func set_post_battle(enabled: bool) -> void:
+	_post_battle = enabled
+
+
+func is_post_battle() -> bool:
+	return _post_battle
 
 
 func cleanup() -> void:
@@ -69,6 +81,7 @@ func cleanup() -> void:
 	_roster_provider = Callable()
 	_fighter = null
 	_active = false
+	_post_battle = false
 	_initialized = false
 
 
@@ -174,6 +187,7 @@ func _dispatch_single_timer_event(event: EcaEvent, delta_seconds: float) -> void
 		null,
 		delta_seconds
 	)
+	context.is_post_battle = _post_battle
 	EcaExecutor.execute_single_event(event, context, _on_event_executed)
 
 
@@ -198,6 +212,7 @@ func _on_contact_occurred(
 	context.has_contact_point = true
 	context.impact_speed = impact_speed
 	context.is_wall_contact = false
+	context.is_post_battle = _post_battle
 	EcaExecutor.execute_event_type(_events, context, _on_event_executed)
 
 
@@ -220,6 +235,7 @@ func _on_wall_contact_detected(
 	context.has_contact_point = true
 	context.impact_speed = impact_speed
 	context.is_wall_contact = true
+	context.is_post_battle = _post_battle
 	EcaExecutor.execute_event_type(_events, context, _on_event_executed)
 
 
@@ -236,6 +252,7 @@ func _on_damaged(amount: int, _current_health: int, _max_health: int) -> void:
 		0.0,
 		amount
 	)
+	context.is_post_battle = _post_battle
 	EcaExecutor.execute_event_type(_events, context, _on_event_executed)
 
 
@@ -253,7 +270,7 @@ func _on_event_executed(event: EcaEvent) -> void:
 	if event == null:
 		return
 	event_executed.emit(event.event_id, event.get_event_type())
-	if _event_bus != null and event.get_event_type() != EcaEvent.EventType.REPEATING_TIMER:
+	if _event_bus != null and not _post_battle and event.get_event_type() != EcaEvent.EventType.REPEATING_TIMER:
 		_event_bus.eca_rule_executed.emit(
 			String(_fighter.name) if is_instance_valid(_fighter) else "",
 			event.get_event_label(),

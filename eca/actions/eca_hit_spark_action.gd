@@ -62,6 +62,10 @@ func allows_post_death() -> bool:
 	return false
 
 
+func allows_post_battle() -> bool:
+	return true
+
+
 func _validate_action() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if scale_multiplier <= 0.0:

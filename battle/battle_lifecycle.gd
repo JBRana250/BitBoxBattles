@@ -191,7 +191,7 @@ func _evaluate_outcome() -> void:
 			_eliminated_snapshots,
 			_elapsed_seconds
 		)
-	_set_active_runners_enabled(false)
+	_set_active_runners_post_battle(true)
 	_event_bus.battle_ended.emit(_last_result)
 #endregion
 
@@ -237,11 +237,12 @@ func _disconnect_all_fighters() -> void:
 	_death_listeners.clear()
 
 
-func _set_active_runners_enabled(enabled: bool) -> void:
+func _set_active_runners_post_battle(enabled: bool) -> void:
 	for fighter_id: String in _active_fighters.keys():
 		var fighter: Fighter = _active_fighters[fighter_id]
 		if is_instance_valid(fighter) and is_instance_valid(fighter.eca_runner_component):
-			fighter.eca_runner_component.set_active(enabled)
+			fighter.eca_runner_component.set_post_battle(enabled)
+			fighter.eca_runner_component.set_active(true)
 
 
 func get_alive_enemies_for(requesting_fighter: Fighter) -> Array[Fighter]:

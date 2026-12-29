@@ -19,6 +19,8 @@ func execute(context: EcaContext) -> bool:
 			"Skipped live-only action '%s' in post-death context" % action_id
 		)
 		return false
+	if context.is_post_battle and not allows_post_battle():
+		return false
 	if not evaluate_conditions(context):
 		return false
 	return _perform(context)
@@ -40,6 +42,10 @@ func _perform(_context: EcaContext) -> bool:
 
 
 func allows_post_death() -> bool:
+	return false
+
+
+func allows_post_battle() -> bool:
 	return false
 #endregion
 

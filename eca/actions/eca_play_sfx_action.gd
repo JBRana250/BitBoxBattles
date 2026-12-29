@@ -48,6 +48,10 @@ func allows_post_death() -> bool:
 	return true
 
 
+func allows_post_battle() -> bool:
+	return true
+
+
 func _validate_action() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if sfx_id.strip_edges().is_empty():
