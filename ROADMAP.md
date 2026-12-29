@@ -60,7 +60,8 @@ Rebuild incrementally in a new project, using the original as a reference. Prese
 
 ## 7\. Presentation and polish
 
-* Add health displays, damage feedback, audio, effects and animation.
+* Add damage feedback, audio, effects and animation.
+* Fighter sprites and hitbox in-game editor
 * Build navigation, battle results and clear validation feedback.
 * Migrate original assets incrementally as needed.
 
