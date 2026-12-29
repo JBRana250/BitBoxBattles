@@ -15,7 +15,7 @@ signal finished(effect: HitSparkEffect)
 @export var sheet_rows: int = 4
 @export_range(1.0, 120.0, 1.0) var fps: float = 38.0
 @export_range(0.02, 2.0, 0.01) var base_scale: float = 0.22
-@export var spark_color: Color = Color(1.0, 0.2, 0.2, 1.0):
+@export var spark_color: Color = Color(1.0, 0.2, 0.2, 0.5):
 	set(value):
 		spark_color = value
 		if is_instance_valid(spark_sprite):
@@ -33,7 +33,7 @@ var _active: bool = false
 func initialize(
 	world_position: Vector2,
 	normal: Vector2 = Vector2.RIGHT,
-	override_color: Color = Color(1.0, 0.2, 0.2, 1.0),
+	override_color: Color = Color(1.0, 0.2, 0.2, 0.5),
 	scale_multiplier: float = 1.0,
 	variant_index: int = -1
 ) -> bool:

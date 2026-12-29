@@ -21,13 +21,16 @@ const KIND_ACTION_DAMAGE: String = "action_damage"
 const KIND_ACTION_HEAL: String = "action_heal"
 const KIND_ACTION_IMPULSE: String = "action_impulse"
 const KIND_ACTION_HIT_SPARK: String = "action_hit_spark"
-const KIND_ACTION_WALL_DUST: String = "action_wall_dust"
+const KIND_ACTION_WALL_GLOW: String = "action_wall_glow"
+const KIND_ACTION_SPEED_TRAIL: String = "action_speed_trail"
+const KIND_ACTION_HITSTOP: String = "action_hitstop"
 const KIND_ACTION_PLAY_SFX: String = "action_play_sfx"
 const KIND_ACTION_POST_DEATH_PULSE: String = "action_post_death_pulse"
 const KIND_ACTION_QUEUE_DELETE: String = "action_queue_delete"
 
 const KIND_COND_STATE: String = "cond_state"
 const KIND_COND_HEALTH: String = "cond_health"
+const KIND_COND_SPEED: String = "cond_speed"
 #endregion
 
 #region Catalog Listings
@@ -51,7 +54,9 @@ static func get_action_entries() -> Array[Dictionary]:
 		{"kind": KIND_ACTION_HEAL, "label": "Heal"},
 		{"kind": KIND_ACTION_IMPULSE, "label": "Impulse"},
 		{"kind": KIND_ACTION_HIT_SPARK, "label": "Hit Spark VFX"},
-		{"kind": KIND_ACTION_WALL_DUST, "label": "Wall Dust VFX"},
+		{"kind": KIND_ACTION_WALL_GLOW, "label": "Wall Glow VFX"},
+		{"kind": KIND_ACTION_SPEED_TRAIL, "label": "Speed Trail VFX"},
+		{"kind": KIND_ACTION_HITSTOP, "label": "Hitstop"},
 		{"kind": KIND_ACTION_PLAY_SFX, "label": "Play SFX"},
 		{"kind": KIND_ACTION_POST_DEATH_PULSE, "label": "Post-Death Pulse"},
 		{"kind": KIND_ACTION_QUEUE_DELETE, "label": "Queue Delete"},
@@ -62,6 +67,7 @@ static func get_condition_entries() -> Array[Dictionary]:
 	return [
 		{"kind": KIND_COND_STATE, "label": "Fighter State"},
 		{"kind": KIND_COND_HEALTH, "label": "Health Check"},
+		{"kind": KIND_COND_SPEED, "label": "Speed Check"},
 	]
 
 
@@ -147,9 +153,17 @@ static func create_default_resource(kind: String, suggested_id: String = "") -> 
 			var act := EcaHitSparkAction.new()
 			act.action_id = suggested_id if not suggested_id.is_empty() else "hit_spark"
 			return act
-		KIND_ACTION_WALL_DUST:
-			var act := EcaWallDustAction.new()
-			act.action_id = suggested_id if not suggested_id.is_empty() else "wall_dust"
+		KIND_ACTION_WALL_GLOW:
+			var act := EcaWallGlowAction.new()
+			act.action_id = suggested_id if not suggested_id.is_empty() else "wall_glow"
+			return act
+		KIND_ACTION_SPEED_TRAIL:
+			var act := EcaSpeedTrailAction.new()
+			act.action_id = suggested_id if not suggested_id.is_empty() else "speed_trail"
+			return act
+		KIND_ACTION_HITSTOP:
+			var act := EcaHitstopAction.new()
+			act.action_id = suggested_id if not suggested_id.is_empty() else "hitstop"
 			return act
 		KIND_ACTION_PLAY_SFX:
 			var act := EcaPlaySfxAction.new()
@@ -167,6 +181,8 @@ static func create_default_resource(kind: String, suggested_id: String = "") -> 
 			return EcaStateCondition.new()
 		KIND_COND_HEALTH:
 			return EcaHealthCondition.new()
+		KIND_COND_SPEED:
+			return EcaSpeedCondition.new()
 	ProjectLog.error("EcaNodeCatalog", "Unknown ECA node kind: '%s'" % kind)
 	return null
 
@@ -201,8 +217,12 @@ static func infer_kind(resource: Resource) -> String:
 		return KIND_ACTION_IMPULSE
 	if resource is EcaHitSparkAction:
 		return KIND_ACTION_HIT_SPARK
-	if resource is EcaWallDustAction:
-		return KIND_ACTION_WALL_DUST
+	if resource is EcaWallGlowAction:
+		return KIND_ACTION_WALL_GLOW
+	if resource is EcaSpeedTrailAction:
+		return KIND_ACTION_SPEED_TRAIL
+	if resource is EcaHitstopAction:
+		return KIND_ACTION_HITSTOP
 	if resource is EcaPlaySfxAction:
 		return KIND_ACTION_PLAY_SFX
 	if resource is EcaPostDeathPulseAction:
@@ -213,5 +233,7 @@ static func infer_kind(resource: Resource) -> String:
 		return KIND_COND_STATE
 	if resource is EcaHealthCondition:
 		return KIND_COND_HEALTH
+	if resource is EcaSpeedCondition:
+		return KIND_COND_SPEED
 	return ""
 #endregion

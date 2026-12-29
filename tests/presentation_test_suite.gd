@@ -1,13 +1,16 @@
 class_name PresentationTestSuite
 extends RefCounted
 ## Deterministic test suite for Phase 7 presentation and polish systems:
-## white hit sparks, squash & stretch, ECA-driven VFX/SFX, wall dust and JSON round trips.
+## white hit sparks, squash & stretch, ECA-driven VFX/SFX, wall glow and JSON round trips.
 
 #region Constants
 const BASE_FIGHTER_PATH: String = "res://fighter/fighter.tscn"
 const HIT_SPARK_SCENE_PATH: String = "res://battle/effects/hit_spark_effect.tscn"
-const WALL_DUST_SCENE_PATH: String = "res://battle/effects/wall_dust_effect.tscn"
+const WALL_GLOW_SCENE_PATH: String = "res://battle/effects/wall_glow_effect.tscn"
+const SPEED_TRAIL_SCENE_PATH: String = "res://battle/effects/speed_trail_effect.tscn"
+const DEATH_PULSE_SCENE_PATH: String = "res://battle/effects/post_death_pulse_effect.tscn"
 const BLUE_PROFILE_PATH: String = "res://fighter/profiles/test/blue_fighter.tres"
+const RED_PROFILE_PATH: String = "res://fighter/profiles/test/red_fighter.tres"
 const WHITE_SPARK_1_PATH: String = "res://assets/vfx/hit_white_spark.png"
 const WHITE_SPARK_2_PATH: String = "res://assets/vfx/hit_white_spark2.png"
 #endregion
@@ -19,7 +22,11 @@ static func run_all() -> Array[Dictionary]:
 		_test_eca_hit_spark_requires_damage_and_uses_contact_point(),
 		_test_squash_stretch_follows_collision_normal_and_recovers(),
 		_test_eca_sfx_routing_for_collision_hit_and_big_hit(),
-		_test_wall_collision_triggers_dust_and_collision_sfx(),
+		_test_wall_collision_triggers_glow_and_collision_sfx(),
+		_test_death_pulse_uses_killer_fighter_color(),
+		_test_eca_speed_trail_thresholds_and_scales_with_speed(),
+		_test_eca_hitstop_scales_with_damage_and_knockback(),
+		_test_damage_variance_randomizes_within_bounds(),
 		_test_ui_sfx_player_binds_and_cleans_up(),
 		_test_phase_7_eca_json_round_trip(),
 	]
@@ -30,10 +37,11 @@ static func _test_hit_spark_animation_and_modulate() -> Dictionary:
 	var spark_scene: PackedScene = load(HIT_SPARK_SCENE_PATH) as PackedScene
 	var has_white_tex: bool = ResourceLoader.exists(WHITE_SPARK_1_PATH) and ResourceLoader.exists(WHITE_SPARK_2_PATH)
 	var spark := spark_scene.instantiate() as HitSparkEffect
-	var init_ok: bool = spark != null and spark.initialize(Vector2(40.0, -20.0), Vector2.RIGHT, Color(1.0, 0.2, 0.2, 1.0), 1.0, 0)
-	var red_ok: bool = spark != null and spark.spark_sprite.modulate.is_equal_approx(Color(1.0, 0.2, 0.2, 1.0))
+	var default_alpha_ok: bool = spark != null and is_equal_approx(spark.spark_color.a, 0.5)
+	var init_ok: bool = spark != null and spark.initialize(Vector2(40.0, -20.0), Vector2.RIGHT, Color(1.0, 0.2, 0.2, 0.5), 1.0, 0)
+	var tint_ok: bool = spark != null and spark.spark_sprite.modulate.is_equal_approx(Color(1.0, 0.2, 0.2, 0.5))
 	var start_frame_ok: bool = spark != null and spark.get_current_frame() == 2
-	var custom_col := Color(0.2, 0.85, 1.0, 1.0)
+	var custom_col := Color(0.2, 0.85, 1.0, 0.5)
 	if spark != null:
 		spark.set_modulate_color(custom_col)
 	var recolor_ok: bool = spark != null and spark.spark_sprite.modulate.is_equal_approx(custom_col)
@@ -42,12 +50,12 @@ static func _test_hit_spark_animation_and_modulate() -> Dictionary:
 	var advanced_ok: bool = spark != null and spark.get_current_frame() == 3
 	if spark != null:
 		spark.free()
-	var ok: bool = has_white_tex and init_ok and red_ok and start_frame_ok and recolor_ok and advanced_ok
+	var ok: bool = has_white_tex and default_alpha_ok and init_ok and tint_ok and start_frame_ok and recolor_ok and advanced_ok
 	return _result(
 		"phase7_hit_spark",
 		"Hit spark VFX & modulate",
 		ok,
-		"Loaded white spark sheets, started on frame 2, tinted red & recolored, and advanced frames" if ok else "Hit spark init, tint, or frame advance failed"
+		"Loaded white spark sheets, defaulted to 50% alpha, started on frame 2, recolored, and advanced frames" if ok else "Hit spark init, tint, alpha, or frame advance failed"
 	)
 
 
@@ -58,34 +66,59 @@ static func _test_eca_hit_spark_requires_damage_and_uses_contact_point() -> Dict
 		captured.append({"pos": pos, "normal": normal, "color": color, "scale": scale_m})
 	)
 
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
+	var fighter := fighter_scene.instantiate() as Fighter
+	fighter.initialize(profile)
+	var expected_rgb: Color = profile.fighter_color
+	var expected_color := Color(expected_rgb.r, expected_rgb.g, expected_rgb.b, 0.5)
+
 	var spark_action := EcaHitSparkAction.new()
-	spark_action.spark_color = Color(1.0, 0.2, 0.2, 1.0)
+	spark_action.use_owner_fighter_color = true
+	spark_action.opacity = 0.5
+	spark_action.scale_with_damage = true
 	spark_action.require_damage_dealt = true
 
 	var no_dmg_ctx := EcaContext.new()
+	no_dmg_ctx.owner_fighter = fighter
 	no_dmg_ctx.event_bus = bus
 	no_dmg_ctx.contact_point = Vector2(55.0, -30.0)
 	no_dmg_ctx.has_contact_point = true
 	no_dmg_ctx.last_damage_dealt = 0
 	var skipped_ok: bool = not spark_action.execute(no_dmg_ctx) and captured.is_empty()
 
-	var dmg_ctx := EcaContext.new()
-	dmg_ctx.event_bus = bus
-	dmg_ctx.contact_point = Vector2(55.0, -30.0)
-	dmg_ctx.contact_normal = Vector2(-1.0, 0.0)
-	dmg_ctx.has_contact_point = true
-	dmg_ctx.last_damage_dealt = 12
-	var fired_ok: bool = spark_action.execute(dmg_ctx) and captured.size() == 1
-	var pos_ok: bool = fired_ok and (captured[0]["pos"] as Vector2).is_equal_approx(Vector2(55.0, -30.0))
-	var color_ok: bool = fired_ok and (captured[0]["color"] as Color).is_equal_approx(Color(1.0, 0.2, 0.2, 1.0))
+	var low_dmg_ctx := EcaContext.new()
+	low_dmg_ctx.owner_fighter = fighter
+	low_dmg_ctx.event_bus = bus
+	low_dmg_ctx.contact_point = Vector2(55.0, -30.0)
+	low_dmg_ctx.contact_normal = Vector2(-1.0, 0.0)
+	low_dmg_ctx.has_contact_point = true
+	low_dmg_ctx.last_damage_dealt = 6
+	var low_ok: bool = spark_action.execute(low_dmg_ctx) and captured.size() == 1
+
+	var high_dmg_ctx := EcaContext.new()
+	high_dmg_ctx.owner_fighter = fighter
+	high_dmg_ctx.event_bus = bus
+	high_dmg_ctx.contact_point = Vector2(55.0, -30.0)
+	high_dmg_ctx.contact_normal = Vector2(-1.0, 0.0)
+	high_dmg_ctx.has_contact_point = true
+	high_dmg_ctx.last_damage_dealt = 38
+	var high_ok: bool = spark_action.execute(high_dmg_ctx) and captured.size() == 2
+
+	var pos_ok: bool = low_ok and (captured[0]["pos"] as Vector2).is_equal_approx(Vector2(55.0, -30.0))
+	var color_ok: bool = low_ok and (captured[0]["color"] as Color).is_equal_approx(expected_color)
+	var scale_ok: bool = high_ok and float(captured[1]["scale"]) > float(captured[0]["scale"])
 
 	bus.clear_all_connections()
-	var ok: bool = skipped_ok and fired_ok and pos_ok and color_ok
+	fighter.cleanup_battle_services()
+	fighter.eca_runner_component.cleanup()
+	fighter.free()
+	var ok: bool = skipped_ok and low_ok and high_ok and pos_ok and color_ok and scale_ok
 	return _result(
 		"phase7_eca_spark",
-		"ECA hit spark at contact point",
+		"ECA hit spark tint & damage scale",
 		ok,
-		"Skipped on 0 damage and emitted red spark at exact contact point on damage" if ok else "ECA hit spark gating or position failed"
+		"Matched owner health bar color at 50% alpha, spawned at contact point, and scaled up with damage" if ok else "ECA hit spark gating, color, alpha, or damage scaling failed"
 	)
 
 
@@ -122,7 +155,7 @@ static func _test_squash_stretch_follows_collision_normal_and_recovers() -> Dict
 	)
 #endregion
 
-#region SFX, Wall Dust & Persistence Tests
+#region SFX, Wall Glow & Persistence Tests
 static func _test_eca_sfx_routing_for_collision_hit_and_big_hit() -> Dictionary:
 	var bus: BattleEventBus = BattleEventBus.create_for_battle("phase7_sfx_bus")
 	var host := BattleSfxHost.new()
@@ -172,30 +205,36 @@ static func _test_eca_sfx_routing_for_collision_hit_and_big_hit() -> Dictionary:
 	)
 
 
-static func _test_wall_collision_triggers_dust_and_collision_sfx() -> Dictionary:
-	var dust_scene: PackedScene = load(WALL_DUST_SCENE_PATH) as PackedScene
-	var dust := dust_scene.instantiate() as WallDustEffect
-	var dust_ok: bool = dust != null and dust.initialize(Vector2(0.0, -300.0), Vector2.DOWN, 1.0)
-	if dust != null:
-		dust.free()
+static func _test_wall_collision_triggers_glow_and_collision_sfx() -> Dictionary:
+	var profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
+	var glow_scene: PackedScene = load(WALL_GLOW_SCENE_PATH) as PackedScene
+	var glow := glow_scene.instantiate() as WallGlowEffect
+	var glow_ok: bool = glow != null and glow.initialize(Vector2(0.0, -300.0), Vector2.DOWN, profile.fighter_color, 1.0)
+	var glow_color_ok: bool = glow_ok and glow.get_glow_color().is_equal_approx(profile.fighter_color)
+	var glow_rot_ok: bool = glow_ok and is_equal_approx(glow.rotation, Vector2.DOWN.angle() - PI * 0.5)
+	if glow != null:
+		glow.free()
 
 	var bus: BattleEventBus = BattleEventBus.create_for_battle("phase7_wall_bus")
-	var dust_events: Array[Vector2] = []
+	var glow_events: Array[Dictionary] = []
 	var sfx_events: Array[String] = []
-	bus.wall_dust_requested.connect(func(pos: Vector2, _normal: Vector2, _intensity: float) -> void: dust_events.append(pos))
+	bus.wall_glow_requested.connect(func(pos: Vector2, normal: Vector2, color: Color, _intensity: float) -> void:
+		glow_events.append({"pos": pos, "normal": normal, "color": color})
+	)
 	bus.sfx_requested.connect(func(sfx_id: String, _v: float, _p: float) -> void: sfx_events.append(sfx_id))
 
 	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
-	var profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
 	var fighter := fighter_scene.instantiate() as Fighter
 	fighter.initialize(profile)
 	fighter.set_battle_services(bus, Callable())
 	fighter.collision_component.trigger_wall_contact(Vector2(300.0, 0.0), Vector2.LEFT, 260.0)
 
 	var ok: bool = (
-		dust_ok
-		and dust_events.size() == 1
-		and dust_events[0].is_equal_approx(Vector2(300.0, 0.0))
+		glow_color_ok
+		and glow_rot_ok
+		and glow_events.size() == 1
+		and (glow_events[0]["pos"] as Vector2).is_equal_approx(Vector2(300.0, 0.0))
+		and (glow_events[0]["color"] as Color).is_equal_approx(profile.fighter_color)
 		and sfx_events == ["collision"]
 		and fighter.squash_stretch_component != null
 		and fighter.squash_stretch_component.get_current_factor().x < 1.0
@@ -206,9 +245,9 @@ static func _test_wall_collision_triggers_dust_and_collision_sfx() -> Dictionary
 	fighter.free()
 	return _result(
 		"phase7_wall_collision",
-		"ECA wall dust, SFX & squash",
+		"ECA wall glow, SFX & squash",
 		ok,
-		"Wall contact emitted dust at impact point, played collision SFX, and squashed sprite" if ok else "Wall collision ECA dispatch failed"
+		"Wall contact lit up contacted segment in fighter color, played collision SFX, and squashed sprite" if ok else "Wall collision ECA dispatch failed"
 	)
 
 
@@ -236,34 +275,208 @@ static func _test_ui_sfx_player_binds_and_cleans_up() -> Dictionary:
 	)
 
 
+static func _test_death_pulse_uses_killer_fighter_color() -> Dictionary:
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var blue_profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
+	var red_profile: FighterProfile = load(RED_PROFILE_PATH) as FighterProfile
+	var killer := fighter_scene.instantiate() as Fighter
+	var victim := fighter_scene.instantiate() as Fighter
+	killer.name = "KillerBlue"
+	victim.name = "VictimRed"
+	killer.initialize(blue_profile)
+	victim.initialize(red_profile)
+	victim.health_component.take_damage(victim.runtime_state.max_health + 50, killer.runtime_state.fighter_color, String(killer.name))
+	var snap: FighterDeathSnapshot = FighterDeathSnapshot.create_from_fighter(victim, "pulse_test", String(victim.name))
+	var pulse_scene: PackedScene = load(DEATH_PULSE_SCENE_PATH) as PackedScene
+	var pulse := pulse_scene.instantiate() as PostDeathPulseEffect
+	var init_ok: bool = pulse != null and pulse.initialize_from_snapshot(snap)
+	var color_ok: bool = init_ok and snap.has_killer_color and pulse.get_pulse_color().is_equal_approx(blue_profile.fighter_color)
+	if pulse != null:
+		pulse.free()
+	killer.free()
+	victim.free()
+	return _result(
+		"phase7_killer_pulse",
+		"Death pulse uses killer color",
+		color_ok,
+		"Post-death pulse modulated to the finishing attacker's fighter_color" if color_ok else "Death pulse did not adopt killer fighter_color"
+	)
+
+
+static func _test_eca_speed_trail_thresholds_and_scales_with_speed() -> Dictionary:
+	var bus: BattleEventBus = BattleEventBus.create_for_battle("phase7_trail_bus")
+	var trails: Array[Dictionary] = []
+	bus.speed_trail_requested.connect(func(pos: Vector2, rot: float, tex: Texture2D, scale_v: Vector2, col: Color, opacity: float, dur: float) -> void:
+		trails.append({"pos": pos, "rot": rot, "tex": tex, "scale": scale_v, "color": col, "opacity": opacity, "duration": dur})
+	)
+
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var profile: FighterProfile = load(BLUE_PROFILE_PATH) as FighterProfile
+	var fighter := fighter_scene.instantiate() as Fighter
+	fighter.initialize(profile)
+	fighter.set_battle_services(bus, Callable())
+
+	var trail_ev: EcaEvent = EcaBuiltInEvents.create_speed_trail_event()
+	fighter.linear_velocity = Vector2(100.0, 0.0)
+	EcaExecutor.execute_single_event(trail_ev, EcaContext.for_fighter(fighter, EcaEvent.EventType.REPEATING_TIMER, "phase7_trail_bus", bus))
+	var skipped_slow: bool = trails.is_empty()
+
+	fighter.linear_velocity = Vector2(300.0, 0.0)
+	EcaExecutor.execute_single_event(trail_ev, EcaContext.for_fighter(fighter, EcaEvent.EventType.REPEATING_TIMER, "phase7_trail_bus", bus))
+	fighter.linear_velocity = Vector2(850.0, 0.0)
+	EcaExecutor.execute_single_event(trail_ev, EcaContext.for_fighter(fighter, EcaEvent.EventType.REPEATING_TIMER, "phase7_trail_bus", bus))
+
+	var spawned_ok: bool = trails.size() == 2
+	var scaled_ok: bool = spawned_ok and float(trails[1]["opacity"]) > float(trails[0]["opacity"]) and float(trails[1]["duration"]) > float(trails[0]["duration"])
+	var color_ok: bool = spawned_ok and (trails[0]["color"] as Color).is_equal_approx(profile.fighter_color)
+	var effect_scene: PackedScene = load(SPEED_TRAIL_SCENE_PATH) as PackedScene
+	var effect := effect_scene.instantiate() as SpeedTrailEffect
+	var effect_ok: bool = spawned_ok and effect != null and effect.initialize(
+		trails[1]["pos"] as Vector2,
+		float(trails[1]["rot"]),
+		trails[1]["tex"] as Texture2D,
+		trails[1]["scale"] as Vector2,
+		trails[1]["color"] as Color,
+		float(trails[1]["opacity"]),
+		float(trails[1]["duration"])
+	)
+	if effect != null:
+		effect.free()
+	bus.clear_all_connections()
+	fighter.cleanup_battle_services()
+	fighter.eca_runner_component.cleanup()
+	fighter.free()
+	var ok: bool = skipped_slow and spawned_ok and scaled_ok and color_ok and effect_ok
+	return _result(
+		"phase7_speed_trail",
+		"ECA speed trail & scaling",
+		ok,
+		"Skipped below threshold, tinted to fighter_color, and scaled opacity/duration with speed" if ok else "ECA speed trail check failed"
+	)
+
+
+static func _test_eca_hitstop_scales_with_damage_and_knockback() -> Dictionary:
+	var bus: BattleEventBus = BattleEventBus.create_for_battle("phase7_hitstop_bus")
+	var host := BattleHitstopHost.new()
+	var init_ok: bool = host.initialize(bus)
+	var durations: Array[float] = []
+	bus.hitstop_requested.connect(func(dur: float, _scale: float) -> void: durations.append(dur))
+
+	var hs_action := EcaHitstopAction.new()
+	hs_action.require_damage_dealt = true
+
+	var no_dmg := EcaContext.new()
+	no_dmg.event_bus = bus
+	no_dmg.last_damage_dealt = 0
+	var skipped_zero: bool = not hs_action.execute(no_dmg) and durations.is_empty()
+
+	var light := EcaContext.new()
+	light.event_bus = bus
+	light.last_damage_dealt = 6
+	light.last_knockback_applied = 100.0
+	var light_ok: bool = hs_action.execute(light) and host.is_hitstop_active() and Engine.time_scale < 1.0
+
+	var heavy := EcaContext.new()
+	heavy.event_bus = bus
+	heavy.last_damage_dealt = 38
+	heavy.last_knockback_applied = 240.0
+	var heavy_ok: bool = hs_action.execute(heavy) and durations.size() == 2 and durations[1] > durations[0]
+
+	host.cleanup()
+	var restored_ok: bool = not host.is_hitstop_active() and is_equal_approx(Engine.time_scale, 1.0)
+	bus.clear_all_connections()
+	host.free()
+	var ok: bool = init_ok and skipped_zero and light_ok and heavy_ok and restored_ok
+	return _result(
+		"phase7_hitstop",
+		"ECA hitstop scaling & cleanup",
+		ok,
+		"Scaled duration with damage & knockback and restored Engine.time_scale to 1.0 on cleanup" if ok else "ECA hitstop scaling or restoration failed"
+	)
+
+
+static func _test_damage_variance_randomizes_within_bounds() -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 424242
+	var base: int = 40
+	var variance: float = 0.2
+	var min_expected: int = maxi(1, int(round(float(base) * (1.0 - variance))))
+	var max_expected: int = maxi(1, int(round(float(base) * (1.0 + variance))))
+	var distinct: Dictionary[int, bool] = {}
+	var in_bounds: bool = true
+	for _i: int in range(30):
+		var rolled: int = FighterCollisionComponent.roll_damage(base, variance, rng)
+		distinct[rolled] = true
+		if rolled < min_expected or rolled > max_expected:
+			in_bounds = false
+	var zero_var_exact: bool = FighterCollisionComponent.roll_damage(base, 0.0, rng) == base
+	var ok: bool = in_bounds and distinct.size() >= 3 and zero_var_exact
+	return _result(
+		"phase7_damage_variance",
+		"Damage randomness bounds",
+		ok,
+		"Rolled %d distinct values in [%d, %d] and stayed exact at 0 variance" % [distinct.size(), min_expected, max_expected] if ok else "Damage variance out of bounds or constant"
+	)
+
+
 static func _test_phase_7_eca_json_round_trip() -> Dictionary:
 	var wall_ev: EcaEvent = EcaBuiltInEvents.create_wall_collision_event()
 	var spark_act := EcaHitSparkAction.new()
 	spark_act.action_id = "custom_spark"
-	spark_act.spark_color = Color(0.25, 0.9, 1.0, 0.95)
+	spark_act.use_owner_fighter_color = false
+	spark_act.spark_color = Color(0.25, 0.9, 1.0, 0.5)
+	spark_act.opacity = 0.5
 	spark_act.scale_multiplier = 1.35
+	spark_act.scale_with_damage = true
+	spark_act.reference_damage = 20.0
+	spark_act.min_damage_scale = 0.5
+	spark_act.max_damage_scale = 2.5
 	spark_act.require_damage_dealt = false
 	wall_ev.actions.append(spark_act)
 
-	var encoded: Array[Dictionary] = EcaJsonSerializer.events_to_array([wall_ev])
+	var trail_ev: EcaEvent = EcaBuiltInEvents.create_speed_trail_event()
+	var hitstop_act := EcaHitstopAction.new()
+	hitstop_act.action_id = "custom_hitstop"
+	hitstop_act.base_duration = 0.03
+	hitstop_act.damage_duration_scale = 0.0025
+	hitstop_act.knockback_duration_scale = 0.0002
+	wall_ev.actions.append(hitstop_act)
+
+	var encoded: Array[Dictionary] = EcaJsonSerializer.events_to_array([wall_ev, trail_ev])
 	var decoded: EcaJsonSerializer.DecodeResult = EcaJsonSerializer.events_from_array(encoded)
-	var ok: bool = decoded.is_valid() and decoded.events.size() == 1
+	var ok: bool = decoded.is_valid() and decoded.events.size() == 2
 	if ok:
 		var round_ev: EcaEvent = decoded.events[0]
+		var round_trail_ev: EcaEvent = decoded.events[1]
+		var round_spark: EcaHitSparkAction = round_ev.actions[2] as EcaHitSparkAction if round_ev.actions.size() == 4 else null
+		var round_hs: EcaHitstopAction = round_ev.actions[3] as EcaHitstopAction if round_ev.actions.size() == 4 else null
+		var round_trail: EcaSpeedTrailAction = round_trail_ev.actions[0] as EcaSpeedTrailAction if round_trail_ev.actions.size() == 1 else null
 		ok = (
 			round_ev.get_event_type() == EcaEvent.EventType.WALL_COLLISION
-			and round_ev.actions.size() == 3
-			and round_ev.actions[0] is EcaWallDustAction
+			and round_ev.actions.size() == 4
+			and round_ev.actions[0] is EcaWallGlowAction
+			and (round_ev.actions[0] as EcaWallGlowAction).use_owner_fighter_color
 			and round_ev.actions[1] is EcaPlaySfxAction
-			and round_ev.actions[2] is EcaHitSparkAction
-			and (round_ev.actions[2] as EcaHitSparkAction).spark_color.is_equal_approx(Color(0.25, 0.9, 1.0, 0.95))
-			and is_equal_approx((round_ev.actions[2] as EcaHitSparkAction).scale_multiplier, 1.35)
+			and round_spark != null
+			and not round_spark.use_owner_fighter_color
+			and round_spark.spark_color.is_equal_approx(Color(0.25, 0.9, 1.0, 0.5))
+			and is_equal_approx(round_spark.opacity, 0.5)
+			and is_equal_approx(round_spark.scale_multiplier, 1.35)
+			and round_spark.scale_with_damage
+			and is_equal_approx(round_spark.reference_damage, 20.0)
+			and is_equal_approx(round_spark.min_damage_scale, 0.5)
+			and is_equal_approx(round_spark.max_damage_scale, 2.5)
+			and round_hs != null
+			and is_equal_approx(round_hs.base_duration, 0.03)
+			and round_trail != null
+			and round_trail.conditions.size() == 1
+			and round_trail.conditions[0] is EcaSpeedCondition
 		)
 	return _result(
 		"phase7_eca_json",
 		"Phase 7 ECA JSON round trip",
 		ok,
-		"Serialized WALL_COLLISION, wall dust, play SFX and tinted hit spark cleanly" if ok else "Phase 7 ECA JSON round trip failed"
+		"Serialized wall glow, hit spark, hitstop, speed trail and speed condition cleanly" if ok else "Phase 7 ECA JSON round trip failed"
 	)
 #endregion
 

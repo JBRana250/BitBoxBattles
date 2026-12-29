@@ -18,13 +18,16 @@ const TYPE_ACTION_DAMAGE: String = "damage"
 const TYPE_ACTION_HEAL: String = "heal"
 const TYPE_ACTION_IMPULSE: String = "impulse"
 const TYPE_ACTION_HIT_SPARK: String = "hit_spark"
-const TYPE_ACTION_WALL_DUST: String = "wall_dust"
+const TYPE_ACTION_WALL_GLOW: String = "wall_glow"
+const TYPE_ACTION_SPEED_TRAIL: String = "speed_trail"
+const TYPE_ACTION_HITSTOP: String = "hitstop"
 const TYPE_ACTION_PLAY_SFX: String = "play_sfx"
 const TYPE_ACTION_POST_DEATH_PULSE: String = "post_death_pulse"
 const TYPE_ACTION_QUEUE_DELETE: String = "queue_delete"
 
 const TYPE_COND_STATE: String = "state"
 const TYPE_COND_HEALTH: String = "health"
+const TYPE_COND_SPEED: String = "speed"
 #endregion
 
 #region Types
@@ -189,6 +192,7 @@ static func action_to_dict(action: EcaAction) -> Dictionary:
 		data["type"] = TYPE_ACTION_DAMAGE
 		data["target_mode"] = "self" if a.target_mode == EcaDamageAction.TargetMode.SELF else "target"
 		data["amount"] = a.amount
+		data["damage_variance"] = a.damage_variance
 	elif action is EcaHealAction:
 		var a: EcaHealAction = action as EcaHealAction
 		data["type"] = TYPE_ACTION_HEAL
@@ -203,14 +207,41 @@ static func action_to_dict(action: EcaAction) -> Dictionary:
 	elif action is EcaHitSparkAction:
 		var a: EcaHitSparkAction = action as EcaHitSparkAction
 		data["type"] = TYPE_ACTION_HIT_SPARK
+		data["use_owner_fighter_color"] = a.use_owner_fighter_color
 		data["spark_color"] = color_to_dict(a.spark_color)
+		data["opacity"] = a.opacity
 		data["scale_multiplier"] = a.scale_multiplier
+		data["scale_with_damage"] = a.scale_with_damage
+		data["reference_damage"] = a.reference_damage
+		data["min_damage_scale"] = a.min_damage_scale
+		data["max_damage_scale"] = a.max_damage_scale
 		data["require_damage_dealt"] = a.require_damage_dealt
-	elif action is EcaWallDustAction:
-		var a: EcaWallDustAction = action as EcaWallDustAction
-		data["type"] = TYPE_ACTION_WALL_DUST
+	elif action is EcaWallGlowAction:
+		var a: EcaWallGlowAction = action as EcaWallGlowAction
+		data["type"] = TYPE_ACTION_WALL_GLOW
+		data["use_owner_fighter_color"] = a.use_owner_fighter_color
+		data["glow_color"] = color_to_dict(a.glow_color)
 		data["intensity_multiplier"] = a.intensity_multiplier
 		data["reference_speed"] = a.reference_speed
+	elif action is EcaSpeedTrailAction:
+		var a: EcaSpeedTrailAction = action as EcaSpeedTrailAction
+		data["type"] = TYPE_ACTION_SPEED_TRAIL
+		data["min_speed"] = a.min_speed
+		data["max_speed"] = a.max_speed
+		data["use_owner_fighter_color"] = a.use_owner_fighter_color
+		data["trail_color"] = color_to_dict(a.trail_color)
+		data["base_opacity"] = a.base_opacity
+		data["base_duration"] = a.base_duration
+		data["scale_multiplier"] = a.scale_multiplier
+	elif action is EcaHitstopAction:
+		var a: EcaHitstopAction = action as EcaHitstopAction
+		data["type"] = TYPE_ACTION_HITSTOP
+		data["base_duration"] = a.base_duration
+		data["damage_duration_scale"] = a.damage_duration_scale
+		data["knockback_duration_scale"] = a.knockback_duration_scale
+		data["max_duration"] = a.max_duration
+		data["time_scale"] = a.time_scale
+		data["require_damage_dealt"] = a.require_damage_dealt
 	elif action is EcaPlaySfxAction:
 		var a: EcaPlaySfxAction = action as EcaPlaySfxAction
 		data["type"] = TYPE_ACTION_PLAY_SFX
@@ -260,6 +291,7 @@ static func action_from_dict(data: Dictionary) -> DecodeResult:
 			else:
 				result.errors.append("invalid damage target_mode '%s'" % mode_str)
 			a.amount = _read_int(data, "amount", 10, result.errors)
+			a.damage_variance = clampf(_read_finite_float(data, "damage_variance", 0.0, result.errors), 0.0, 0.9)
 			action = a
 		TYPE_ACTION_HEAL:
 			var a := EcaHealAction.new()
@@ -286,14 +318,43 @@ static func action_from_dict(data: Dictionary) -> DecodeResult:
 			action = a
 		TYPE_ACTION_HIT_SPARK:
 			var a := EcaHitSparkAction.new()
-			a.spark_color = _read_color(data, "spark_color", Color(1.0, 0.2, 0.2, 1.0), result.errors)
+			var spark_color_key: String = "use_owner_fighter_color" if data.has("use_owner_fighter_color") else "use_owner_health_bar_color"
+			a.use_owner_fighter_color = _read_bool(data, spark_color_key, true, result.errors)
+			a.spark_color = _read_color(data, "spark_color", Color(1.0, 0.2, 0.2, 0.5), result.errors)
+			a.opacity = _read_finite_float(data, "opacity", 0.5, result.errors)
 			a.scale_multiplier = _read_finite_float(data, "scale_multiplier", 1.0, result.errors)
+			a.scale_with_damage = _read_bool(data, "scale_with_damage", true, result.errors)
+			a.reference_damage = _read_finite_float(data, "reference_damage", 15.0, result.errors)
+			a.min_damage_scale = _read_finite_float(data, "min_damage_scale", 0.65, result.errors)
+			a.max_damage_scale = _read_finite_float(data, "max_damage_scale", 2.25, result.errors)
 			a.require_damage_dealt = _read_bool(data, "require_damage_dealt", true, result.errors)
 			action = a
-		TYPE_ACTION_WALL_DUST:
-			var a := EcaWallDustAction.new()
+		TYPE_ACTION_WALL_GLOW:
+			var a := EcaWallGlowAction.new()
+			var glow_color_key: String = "use_owner_fighter_color" if data.has("use_owner_fighter_color") else "use_owner_health_bar_color"
+			a.use_owner_fighter_color = _read_bool(data, glow_color_key, true, result.errors)
+			a.glow_color = _read_color(data, "glow_color", Color(0.56, 0.77, 1.0, 1.0), result.errors)
 			a.intensity_multiplier = _read_finite_float(data, "intensity_multiplier", 1.0, result.errors)
 			a.reference_speed = _read_finite_float(data, "reference_speed", 320.0, result.errors)
+			action = a
+		TYPE_ACTION_SPEED_TRAIL:
+			var a := EcaSpeedTrailAction.new()
+			a.min_speed = _read_finite_float(data, "min_speed", 220.0, result.errors)
+			a.max_speed = _read_finite_float(data, "max_speed", 900.0, result.errors)
+			a.use_owner_fighter_color = _read_bool(data, "use_owner_fighter_color", true, result.errors)
+			a.trail_color = _read_color(data, "trail_color", Color(0.56, 0.77, 1.0, 1.0), result.errors)
+			a.base_opacity = _read_finite_float(data, "base_opacity", 0.32, result.errors)
+			a.base_duration = _read_finite_float(data, "base_duration", 0.22, result.errors)
+			a.scale_multiplier = _read_finite_float(data, "scale_multiplier", 1.0, result.errors)
+			action = a
+		TYPE_ACTION_HITSTOP:
+			var a := EcaHitstopAction.new()
+			a.base_duration = _read_finite_float(data, "base_duration", 0.025, result.errors)
+			a.damage_duration_scale = _read_finite_float(data, "damage_duration_scale", 0.0022, result.errors)
+			a.knockback_duration_scale = _read_finite_float(data, "knockback_duration_scale", 0.00018, result.errors)
+			a.max_duration = _read_finite_float(data, "max_duration", 0.14, result.errors)
+			a.time_scale = _read_finite_float(data, "time_scale", 0.05, result.errors)
+			a.require_damage_dealt = _read_bool(data, "require_damage_dealt", true, result.errors)
 			action = a
 		TYPE_ACTION_PLAY_SFX:
 			var a := EcaPlaySfxAction.new()
@@ -355,6 +416,13 @@ static func condition_to_dict(condition: EcaCondition) -> Dictionary:
 			"threshold": c.threshold,
 			"use_ratio": c.use_ratio,
 		}
+	if condition is EcaSpeedCondition:
+		var c: EcaSpeedCondition = condition as EcaSpeedCondition
+		return {
+			"type": TYPE_COND_SPEED,
+			"comparison": _speed_comparison_to_string(c.comparison),
+			"threshold": c.threshold,
+		}
 	ProjectLog.error("EcaJsonSerializer", "Unsupported condition type")
 	return {"type": "unknown"}
 
@@ -387,6 +455,19 @@ static func condition_from_dict(data: Dictionary) -> DecodeResult:
 				c.comparison = parsed_cmp as EcaHealthCondition.Comparison
 			c.threshold = _read_finite_float(data, "threshold", 0.5, result.errors)
 			c.use_ratio = _read_bool(data, "use_ratio", true, result.errors)
+			for err: String in c.validate():
+				result.errors.append(err)
+			if result.errors.is_empty():
+				result.resource = c
+		TYPE_COND_SPEED:
+			var c := EcaSpeedCondition.new()
+			var cmp_str: String = _read_string(data, "comparison", "greater_or_equal", result.errors, false)
+			var parsed_cmp: int = _string_to_speed_comparison(cmp_str)
+			if parsed_cmp < 0:
+				result.errors.append("invalid speed comparison '%s'" % cmp_str)
+			else:
+				c.comparison = parsed_cmp as EcaSpeedCondition.Comparison
+			c.threshold = _read_finite_float(data, "threshold", 220.0, result.errors)
 			for err: String in c.validate():
 				result.errors.append(err)
 			if result.errors.is_empty():
@@ -512,6 +593,32 @@ static func _string_to_comparison(raw: String) -> int:
 			return EcaHealthCondition.Comparison.GREATER_OR_EQUAL
 		"equal":
 			return EcaHealthCondition.Comparison.EQUAL
+	return -1
+
+
+static func _speed_comparison_to_string(cmp: EcaSpeedCondition.Comparison) -> String:
+	match cmp:
+		EcaSpeedCondition.Comparison.GREATER_OR_EQUAL:
+			return "greater_or_equal"
+		EcaSpeedCondition.Comparison.GREATER_THAN:
+			return "greater_than"
+		EcaSpeedCondition.Comparison.LESS_OR_EQUAL:
+			return "less_or_equal"
+		EcaSpeedCondition.Comparison.LESS_THAN:
+			return "less_than"
+	return "greater_or_equal"
+
+
+static func _string_to_speed_comparison(raw: String) -> int:
+	match raw.strip_edges().to_lower():
+		"greater_or_equal":
+			return EcaSpeedCondition.Comparison.GREATER_OR_EQUAL
+		"greater_than":
+			return EcaSpeedCondition.Comparison.GREATER_THAN
+		"less_or_equal":
+			return EcaSpeedCondition.Comparison.LESS_OR_EQUAL
+		"less_than":
+			return EcaSpeedCondition.Comparison.LESS_THAN
 	return -1
 
 

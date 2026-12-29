@@ -29,6 +29,7 @@ var _manual_cooldown_active: bool = false
 var _contact_cache: Dictionary[int, ContactInfo] = {}
 var _last_wall_contact_msec: int = -1000
 var _last_damage_dealt: int = 0
+var _last_knockback_applied: float = 0.0
 #endregion
 
 #region Initialization & Cleanup
@@ -53,6 +54,7 @@ func initialize_properties(fighter: Fighter) -> void:
 	_contact_cache.clear()
 	_last_wall_contact_msec = -1000
 	_last_damage_dealt = 0
+	_last_knockback_applied = 0.0
 	if not contact_cooldown_timer.timeout.is_connected(_on_cooldown_timeout):
 		contact_cooldown_timer.timeout.connect(_on_cooldown_timeout)
 	_initialized = true
@@ -66,6 +68,7 @@ func cleanup() -> void:
 	_manual_cooldown_active = false
 	_contact_cache.clear()
 	_last_damage_dealt = 0
+	_last_knockback_applied = 0.0
 
 
 func _exit_tree() -> void:
@@ -183,8 +186,23 @@ func apply_contact_to(target: Fighter) -> bool:
 	return apply_contact_to_with_damage(target) > 0
 
 
+static func roll_damage(base_damage: int, variance: float, rng: RandomNumberGenerator = null) -> int:
+	if base_damage <= 0:
+		return 0
+	var clamped_variance: float = clampf(variance, 0.0, 0.9)
+	if clamped_variance <= 0.0:
+		return base_damage
+	var factor: float = (
+		rng.randf_range(1.0 - clamped_variance, 1.0 + clamped_variance)
+		if rng != null
+		else randf_range(1.0 - clamped_variance, 1.0 + clamped_variance)
+	)
+	return maxi(1, int(round(float(base_damage) * factor)))
+
+
 func apply_contact_to_with_damage(target: Fighter) -> int:
 	_last_damage_dealt = 0
+	_last_knockback_applied = 0.0
 	if not _initialized or not is_instance_valid(_fighter) or _fighter.runtime_state == null or not _fighter.runtime_state.is_alive:
 		return 0
 	if target == null or target == _fighter or not is_instance_valid(target):
@@ -194,21 +212,35 @@ func apply_contact_to_with_damage(target: Fighter) -> int:
 	if is_on_cooldown():
 		return 0
 
-	var applied_damage: int = target.health_component.take_damage(_fighter.runtime_state.contact_damage)
+	var rolled_damage: int = roll_damage(
+		_fighter.runtime_state.contact_damage,
+		_fighter.runtime_state.damage_variance
+	)
+	var applied_damage: int = target.health_component.take_damage(
+		rolled_damage,
+		_fighter.runtime_state.fighter_color,
+		String(_fighter.name)
+	)
 	_last_damage_dealt = applied_damage
-	if target.runtime_state.is_alive and _fighter.runtime_state.contact_knockback > 0.0:
-		var direction: Vector2 = target.global_position - _fighter.global_position
-		if direction.is_zero_approx():
-			direction = Vector2.RIGHT.rotated(_fighter.global_rotation)
-		else:
-			direction = direction.normalized()
-		target.apply_central_impulse(direction * _fighter.runtime_state.contact_knockback)
+	if _fighter.runtime_state.contact_knockback > 0.0:
+		_last_knockback_applied = _fighter.runtime_state.contact_knockback
+		if target.runtime_state.is_alive:
+			var direction: Vector2 = target.global_position - _fighter.global_position
+			if direction.is_zero_approx():
+				direction = Vector2.RIGHT.rotated(_fighter.global_rotation)
+			else:
+				direction = direction.normalized()
+			target.apply_central_impulse(direction * _fighter.runtime_state.contact_knockback)
 	start_cooldown()
 	return applied_damage
 
 
 func get_last_damage_dealt() -> int:
 	return _last_damage_dealt
+
+
+func get_last_knockback_applied() -> float:
+	return _last_knockback_applied
 
 
 func has_cooldown() -> bool:

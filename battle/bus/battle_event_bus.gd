@@ -17,7 +17,9 @@ signal post_death_effect_finished(fighter_id: String, battle_id: String)
 signal battle_ended(result: BattleResult)
 signal battle_cleaned_up(battle_id: String)
 signal hit_spark_requested(world_position: Vector2, normal: Vector2, color: Color, scale_multiplier: float)
-signal wall_dust_requested(world_position: Vector2, normal: Vector2, intensity: float)
+signal wall_glow_requested(world_position: Vector2, normal: Vector2, color: Color, intensity: float)
+signal speed_trail_requested(world_position: Vector2, world_rotation: float, texture: Texture2D, sprite_scale: Vector2, color: Color, opacity: float, duration_seconds: float)
+signal hitstop_requested(duration_seconds: float, slow_time_scale: float)
 signal sfx_requested(sfx_id: String, volume_db: float, pitch_scale: float)
 #endregion
 
@@ -67,7 +69,9 @@ func _all_signal_names() -> Array[StringName]:
 		&"battle_ended",
 		&"battle_cleaned_up",
 		&"hit_spark_requested",
-		&"wall_dust_requested",
+		&"wall_glow_requested",
+		&"speed_trail_requested",
+		&"hitstop_requested",
 		&"sfx_requested",
 	]
 #endregion

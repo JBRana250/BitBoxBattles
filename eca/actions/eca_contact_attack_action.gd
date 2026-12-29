@@ -13,6 +13,7 @@ func _perform(context: EcaContext) -> bool:
 	var applied: int = collision.apply_contact_to_with_damage(context.target_fighter)
 	if applied > 0:
 		context.last_damage_dealt += applied
+		context.last_knockback_applied += collision.get_last_knockback_applied()
 	return applied > 0
 
 

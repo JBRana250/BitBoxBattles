@@ -246,6 +246,10 @@ func _build_action_controls(body: VBoxContainer, act: EcaAction) -> void:
 			dmg.amount = val
 			_emit_changed()
 		)
+		_add_float_spin(body, "Variance", dmg.damage_variance, 0.0, 0.9, 0.05, func(val: float) -> void:
+			dmg.damage_variance = val
+			_emit_changed()
+		)
 	elif act is EcaHealAction:
 		var heal: EcaHealAction = act as EcaHealAction
 		_add_enum(body, "Target", ["Self", "Target"], int(heal.target_mode), func(idx: int) -> void:
@@ -272,26 +276,114 @@ func _build_action_controls(body: VBoxContainer, act: EcaAction) -> void:
 		)
 	elif act is EcaHitSparkAction:
 		var spark: EcaHitSparkAction = act as EcaHitSparkAction
+		_add_check(body, "Use Fighter Color", spark.use_owner_fighter_color, func(val: bool) -> void:
+			spark.use_owner_fighter_color = val
+			_emit_changed()
+		)
 		_add_color(body, "Color", spark.spark_color, func(val: Color) -> void:
 			spark.spark_color = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Opacity", spark.opacity, 0.0, 1.0, 0.05, func(val: float) -> void:
+			spark.opacity = val
 			_emit_changed()
 		)
 		_add_float_spin(body, "Scale", spark.scale_multiplier, 0.1, 5.0, 0.05, func(val: float) -> void:
 			spark.scale_multiplier = val
 			_emit_changed()
 		)
+		_add_check(body, "Scale w/ Damage", spark.scale_with_damage, func(val: bool) -> void:
+			spark.scale_with_damage = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Ref Damage", spark.reference_damage, 1.0, 500.0, 1.0, func(val: float) -> void:
+			spark.reference_damage = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Min Scale", spark.min_damage_scale, 0.1, 2.0, 0.05, func(val: float) -> void:
+			spark.min_damage_scale = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Max Scale", spark.max_damage_scale, 0.5, 5.0, 0.05, func(val: float) -> void:
+			spark.max_damage_scale = val
+			_emit_changed()
+		)
 		_add_check(body, "Require Damage", spark.require_damage_dealt, func(val: bool) -> void:
 			spark.require_damage_dealt = val
 			_emit_changed()
 		)
-	elif act is EcaWallDustAction:
-		var dust: EcaWallDustAction = act as EcaWallDustAction
-		_add_float_spin(body, "Intensity", dust.intensity_multiplier, 0.1, 3.0, 0.05, func(val: float) -> void:
-			dust.intensity_multiplier = val
+	elif act is EcaWallGlowAction:
+		var glow: EcaWallGlowAction = act as EcaWallGlowAction
+		_add_check(body, "Use Fighter Color", glow.use_owner_fighter_color, func(val: bool) -> void:
+			glow.use_owner_fighter_color = val
 			_emit_changed()
 		)
-		_add_float_spin(body, "Ref Speed", dust.reference_speed, 50.0, 1500.0, 10.0, func(val: float) -> void:
-			dust.reference_speed = val
+		_add_color(body, "Color", glow.glow_color, func(val: Color) -> void:
+			glow.glow_color = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Intensity", glow.intensity_multiplier, 0.1, 3.0, 0.05, func(val: float) -> void:
+			glow.intensity_multiplier = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Ref Speed", glow.reference_speed, 50.0, 1500.0, 10.0, func(val: float) -> void:
+			glow.reference_speed = val
+			_emit_changed()
+		)
+	elif act is EcaSpeedTrailAction:
+		var trail: EcaSpeedTrailAction = act as EcaSpeedTrailAction
+		_add_float_spin(body, "Min Speed", trail.min_speed, 0.0, 3000.0, 10.0, func(val: float) -> void:
+			trail.min_speed = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Max Speed", trail.max_speed, 10.0, 3000.0, 10.0, func(val: float) -> void:
+			trail.max_speed = val
+			_emit_changed()
+		)
+		_add_check(body, "Use Fighter Color", trail.use_owner_fighter_color, func(val: bool) -> void:
+			trail.use_owner_fighter_color = val
+			_emit_changed()
+		)
+		_add_color(body, "Color", trail.trail_color, func(val: Color) -> void:
+			trail.trail_color = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Opacity", trail.base_opacity, 0.05, 1.0, 0.05, func(val: float) -> void:
+			trail.base_opacity = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Duration", trail.base_duration, 0.05, 1.0, 0.02, func(val: float) -> void:
+			trail.base_duration = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Scale", trail.scale_multiplier, 0.25, 2.5, 0.05, func(val: float) -> void:
+			trail.scale_multiplier = val
+			_emit_changed()
+		)
+	elif act is EcaHitstopAction:
+		var hs: EcaHitstopAction = act as EcaHitstopAction
+		_add_float_spin(body, "Base (s)", hs.base_duration, 0.0, 0.5, 0.005, func(val: float) -> void:
+			hs.base_duration = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Dmg Scale", hs.damage_duration_scale, 0.0, 0.05, 0.0005, func(val: float) -> void:
+			hs.damage_duration_scale = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "KB Scale", hs.knockback_duration_scale, 0.0, 0.01, 0.00005, func(val: float) -> void:
+			hs.knockback_duration_scale = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Max (s)", hs.max_duration, 0.01, 0.5, 0.01, func(val: float) -> void:
+			hs.max_duration = val
+			_emit_changed()
+		)
+		_add_float_spin(body, "Time Scale", hs.time_scale, 0.01, 0.5, 0.01, func(val: float) -> void:
+			hs.time_scale = val
+			_emit_changed()
+		)
+		_add_check(body, "Require Damage", hs.require_damage_dealt, func(val: bool) -> void:
+			hs.require_damage_dealt = val
 			_emit_changed()
 		)
 	elif act is EcaPlaySfxAction:
@@ -346,6 +438,16 @@ func _build_condition_controls(body: VBoxContainer, cond: EcaCondition) -> void:
 			_emit_changed()
 		)
 		_add_hint(body, "Post-death safe")
+	elif cond is EcaSpeedCondition:
+		var spc: EcaSpeedCondition = cond as EcaSpeedCondition
+		_add_enum(body, "Compare", [">=", ">", "<=", "<"], int(spc.comparison), func(idx: int) -> void:
+			spc.comparison = idx as EcaSpeedCondition.Comparison
+			_emit_changed()
+		)
+		_add_float_spin(body, "Speed", spc.threshold, 0.0, 5000.0, 10.0, func(val: float) -> void:
+			spc.threshold = val
+			_emit_changed()
+		)
 #endregion
 
 #region Control Helpers

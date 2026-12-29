@@ -31,7 +31,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.173, 0.2, 0.259, 1)
 
-[node name="FighterProfileInspector" type="PanelContainer" node_paths=PackedStringArray("profile_id_edit", "display_name_edit", "max_health_spin", "mass_spin", "contact_damage_spin", "contact_knockback_spin", "contact_cooldown_spin", "accent_color_picker", "health_bar_color_picker", "idle_texture_option", "idle_browse_button", "idle_preview", "inactive_texture_option", "inactive_browse_button", "inactive_preview", "file_dialog")]
+[node name="FighterProfileInspector" type="PanelContainer" node_paths=PackedStringArray("profile_id_edit", "display_name_edit", "max_health_spin", "mass_spin", "contact_damage_spin", "damage_variance_spin", "contact_knockback_spin", "contact_cooldown_spin", "accent_color_picker", "fighter_color_picker", "idle_texture_option", "idle_browse_button", "idle_preview", "inactive_texture_option", "inactive_browse_button", "inactive_preview", "file_dialog")]
 custom_minimum_size = Vector2(280, 0)
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -41,10 +41,11 @@ display_name_edit = NodePath("VBox/Scroll/Margin/Form/NameRow/DisplayNameEdit")
 max_health_spin = NodePath("VBox/Scroll/Margin/Form/HpRow/MaxHealthSpin")
 mass_spin = NodePath("VBox/Scroll/Margin/Form/MassRow/MassSpin")
 contact_damage_spin = NodePath("VBox/Scroll/Margin/Form/DamageRow/DamageSpin")
+damage_variance_spin = NodePath("VBox/Scroll/Margin/Form/DamageVarianceRow/DamageVarianceSpin")
 contact_knockback_spin = NodePath("VBox/Scroll/Margin/Form/KnockbackRow/KnockbackSpin")
 contact_cooldown_spin = NodePath("VBox/Scroll/Margin/Form/CooldownRow/CooldownSpin")
 accent_color_picker = NodePath("VBox/Scroll/Margin/Form/AccentRow/AccentColorPicker")
-health_bar_color_picker = NodePath("VBox/Scroll/Margin/Form/BarColorRow/BarColorPicker")
+fighter_color_picker = NodePath("VBox/Scroll/Margin/Form/BarColorRow/BarColorPicker")
 idle_texture_option = NodePath("VBox/Scroll/Margin/Form/IdleTexRow/IdleTextureOption")
 idle_browse_button = NodePath("VBox/Scroll/Margin/Form/IdleTexRow/IdleBrowseButton")
 idle_preview = NodePath("VBox/Scroll/Margin/Form/PreviewRow/IdlePreviewBox/IdlePreview")
@@ -184,6 +185,24 @@ size_flags_horizontal = 3
 max_value = 100000.0
 value = 15.0
 
+[node name="DamageVarianceRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="VBox/Scroll/Margin/Form/DamageVarianceRow"]
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Dmg Variance %"
+
+[node name="DamageVarianceSpin" type="SpinBox" parent="VBox/Scroll/Margin/Form/DamageVarianceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 90.0
+step = 1.0
+value = 15.0
+
 [node name="KnockbackRow" type="HBoxContainer" parent="VBox/Scroll/Margin/Form"]
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -252,7 +271,7 @@ custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.79, 0.85, 1)
 theme_override_font_sizes/font_size = 11
-text = "HP Bar Color"
+text = "Fighter Color"
 
 [node name="BarColorPicker" type="ColorPickerButton" parent="VBox/Scroll/Margin/Form/BarColorRow"]
 custom_minimum_size = Vector2(0, 24)

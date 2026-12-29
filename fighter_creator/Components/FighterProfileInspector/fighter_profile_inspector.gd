@@ -15,10 +15,11 @@ signal assets_imported()
 @export var max_health_spin: SpinBox
 @export var mass_spin: SpinBox
 @export var contact_damage_spin: SpinBox
+@export var damage_variance_spin: SpinBox
 @export var contact_knockback_spin: SpinBox
 @export var contact_cooldown_spin: SpinBox
 @export var accent_color_picker: ColorPickerButton
-@export var health_bar_color_picker: ColorPickerButton
+@export var fighter_color_picker: ColorPickerButton
 @export var idle_texture_option: OptionButton
 @export var idle_browse_button: Button
 @export var idle_preview: TextureRect
@@ -62,10 +63,12 @@ func initialize(asset_repository: UserAssetRepository = null) -> bool:
 	max_health_spin.value_changed.connect(_on_max_health_changed)
 	mass_spin.value_changed.connect(_on_mass_changed)
 	contact_damage_spin.value_changed.connect(_on_contact_damage_changed)
+	if is_instance_valid(damage_variance_spin):
+		damage_variance_spin.value_changed.connect(_on_damage_variance_changed)
 	contact_knockback_spin.value_changed.connect(_on_contact_knockback_changed)
 	contact_cooldown_spin.value_changed.connect(_on_contact_cooldown_changed)
 	accent_color_picker.color_changed.connect(_on_accent_color_changed)
-	health_bar_color_picker.color_changed.connect(_on_health_bar_color_changed)
+	fighter_color_picker.color_changed.connect(_on_fighter_color_changed)
 	idle_texture_option.item_selected.connect(_on_idle_texture_selected)
 	inactive_texture_option.item_selected.connect(_on_inactive_texture_selected)
 	idle_browse_button.pressed.connect(_on_browse_idle_pressed)
@@ -86,7 +89,7 @@ func _validate_dependencies() -> bool:
 		and RequiredDependency.validate(contact_knockback_spin, "FighterProfileInspector", "contact_knockback_spin")
 		and RequiredDependency.validate(contact_cooldown_spin, "FighterProfileInspector", "contact_cooldown_spin")
 		and RequiredDependency.validate(accent_color_picker, "FighterProfileInspector", "accent_color_picker")
-		and RequiredDependency.validate(health_bar_color_picker, "FighterProfileInspector", "health_bar_color_picker")
+		and RequiredDependency.validate(fighter_color_picker, "FighterProfileInspector", "fighter_color_picker")
 		and RequiredDependency.validate(idle_texture_option, "FighterProfileInspector", "idle_texture_option")
 		and RequiredDependency.validate(idle_browse_button, "FighterProfileInspector", "idle_browse_button")
 		and RequiredDependency.validate(idle_preview, "FighterProfileInspector", "idle_preview")
@@ -108,14 +111,16 @@ func _exit_tree() -> void:
 		mass_spin.value_changed.disconnect(_on_mass_changed)
 	if is_instance_valid(contact_damage_spin) and contact_damage_spin.value_changed.is_connected(_on_contact_damage_changed):
 		contact_damage_spin.value_changed.disconnect(_on_contact_damage_changed)
+	if is_instance_valid(damage_variance_spin) and damage_variance_spin.value_changed.is_connected(_on_damage_variance_changed):
+		damage_variance_spin.value_changed.disconnect(_on_damage_variance_changed)
 	if is_instance_valid(contact_knockback_spin) and contact_knockback_spin.value_changed.is_connected(_on_contact_knockback_changed):
 		contact_knockback_spin.value_changed.disconnect(_on_contact_knockback_changed)
 	if is_instance_valid(contact_cooldown_spin) and contact_cooldown_spin.value_changed.is_connected(_on_contact_cooldown_changed):
 		contact_cooldown_spin.value_changed.disconnect(_on_contact_cooldown_changed)
 	if is_instance_valid(accent_color_picker) and accent_color_picker.color_changed.is_connected(_on_accent_color_changed):
 		accent_color_picker.color_changed.disconnect(_on_accent_color_changed)
-	if is_instance_valid(health_bar_color_picker) and health_bar_color_picker.color_changed.is_connected(_on_health_bar_color_changed):
-		health_bar_color_picker.color_changed.disconnect(_on_health_bar_color_changed)
+	if is_instance_valid(fighter_color_picker) and fighter_color_picker.color_changed.is_connected(_on_fighter_color_changed):
+		fighter_color_picker.color_changed.disconnect(_on_fighter_color_changed)
 	if is_instance_valid(idle_texture_option) and idle_texture_option.item_selected.is_connected(_on_idle_texture_selected):
 		idle_texture_option.item_selected.disconnect(_on_idle_texture_selected)
 	if is_instance_valid(inactive_texture_option) and inactive_texture_option.item_selected.is_connected(_on_inactive_texture_selected):
@@ -152,10 +157,12 @@ func bind_profile(profile: FighterProfile) -> void:
 		max_health_spin.value = float(_profile.max_health)
 		mass_spin.value = _profile.mass
 		contact_damage_spin.value = float(_profile.contact_damage)
+		if is_instance_valid(damage_variance_spin):
+			damage_variance_spin.value = _profile.damage_variance * 100.0
 		contact_knockback_spin.value = _profile.contact_knockback
 		contact_cooldown_spin.value = _profile.contact_cooldown
 		accent_color_picker.color = _profile.accent_color
-		health_bar_color_picker.color = _profile.health_bar_color
+		fighter_color_picker.color = _profile.fighter_color
 		_sync_texture_selection(idle_texture_option, _profile.appearance_texture, _profile.appearance_asset_id, false)
 		_sync_texture_selection(inactive_texture_option, _profile.inactive_texture, _profile.inactive_asset_id, true)
 		idle_preview.texture = _profile.appearance_texture
@@ -275,10 +282,17 @@ func _on_accent_color_changed(color: Color) -> void:
 	profile_changed.emit()
 
 
-func _on_health_bar_color_changed(color: Color) -> void:
+func _on_damage_variance_changed(value: float) -> void:
 	if _loading or _profile == null:
 		return
-	_profile.health_bar_color = color
+	_profile.damage_variance = clampf(value / 100.0, 0.0, 0.9)
+	profile_changed.emit()
+
+
+func _on_fighter_color_changed(color: Color) -> void:
+	if _loading or _profile == null:
+		return
+	_profile.fighter_color = color
 	profile_changed.emit()
 
 

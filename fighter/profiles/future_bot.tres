@@ -48,5 +48,5 @@ contact_cooldown = 4.0
 appearance_texture = ExtResource("1_idle")
 inactive_texture = ExtResource("2_thinking")
 accent_color = Color(0.678, 0.788, 0.941, 1)
-health_bar_color = Color(0.388, 0.569, 0.788, 1)
+fighter_color = Color(0.388, 0.569, 0.788, 1)
 eca_events = Array[ExtResource("4_event_base")]([SubResource("Event_tactical_timer")])

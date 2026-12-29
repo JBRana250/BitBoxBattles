@@ -109,5 +109,5 @@ theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "Quit"
 
-[node name="UiSfxPlayer" type="Node" parent="." unique_id=411306000]
+[node name="UiSfxPlayer" type="Node" parent="." unique_id=1914170682]
 script = ExtResource("2_ui_sfx")

@@ -24,6 +24,8 @@ func _perform(context: EcaContext) -> bool:
 		return false
 	var impulse_dir: Vector2 = _resolve_direction(context, recipient)
 	recipient.apply_central_impulse(impulse_dir * impulse_magnitude)
+	if target_mode == TargetMode.TARGET:
+		context.last_knockback_applied += absf(impulse_magnitude)
 	return true
 
 

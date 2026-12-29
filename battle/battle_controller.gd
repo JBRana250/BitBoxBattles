@@ -13,6 +13,7 @@ extends Node
 @export var arena: BattleArena
 @export var effect_host: BattleEffectHost
 @export var sfx_host: BattleSfxHost
+@export var hitstop_host: BattleHitstopHost
 @export var lifecycle: BattleLifecycle
 @export var left_fighter_hud: FighterSideHud
 @export var right_fighter_hud: FighterSideHud
@@ -49,6 +50,8 @@ func initialize() -> bool:
 		return false
 	if is_instance_valid(sfx_host):
 		sfx_host.initialize(event_bus)
+	if is_instance_valid(hitstop_host):
+		hitstop_host.initialize(event_bus)
 
 	_preview_fighter_huds()
 	_initialized = true
@@ -76,6 +79,8 @@ func start_battle() -> bool:
 		return false
 	if is_instance_valid(sfx_host):
 		sfx_host.initialize(event_bus)
+	if is_instance_valid(hitstop_host):
+		hitstop_host.initialize(event_bus)
 
 	var spawned: Dictionary[String, Fighter] = _spawner.spawn_all(spawn_entries)
 	if spawned.is_empty():
@@ -87,6 +92,8 @@ func start_battle() -> bool:
 
 func set_paused(paused: bool) -> void:
 	_paused = paused
+	if paused and is_instance_valid(hitstop_host):
+		hitstop_host.cancel_hitstop()
 	if lifecycle != null:
 		lifecycle.set_paused(paused)
 	if arena != null and is_instance_valid(arena.fighters_container):
@@ -112,6 +119,8 @@ func reset_battle() -> void:
 		effect_host.cleanup()
 	if is_instance_valid(sfx_host):
 		sfx_host.cleanup()
+	if is_instance_valid(hitstop_host):
+		hitstop_host.cleanup()
 	if arena != null:
 		arena.clear_containers()
 

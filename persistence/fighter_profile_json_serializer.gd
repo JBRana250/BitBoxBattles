@@ -33,12 +33,13 @@ static func to_dict(profile: FighterProfile) -> Dictionary:
 			"max_health": profile.max_health,
 			"mass": profile.mass,
 			"contact_damage": profile.contact_damage,
+			"damage_variance": profile.damage_variance,
 			"contact_knockback": profile.contact_knockback,
 			"contact_cooldown": profile.contact_cooldown,
 		},
 		"appearance": {
 			"accent_color": _color_to_dict(profile.accent_color),
-			"health_bar_color": _color_to_dict(profile.health_bar_color),
+			"fighter_color": _color_to_dict(profile.fighter_color),
 			"idle_texture": _texture_ref_to_dict(profile.appearance_texture, profile.appearance_asset_id),
 			"inactive_texture": _texture_ref_to_dict(profile.inactive_texture, profile.inactive_asset_id),
 		},
@@ -106,6 +107,7 @@ static func from_dict(
 		profile.max_health = _read_int(stats, "max_health", 100, result.errors)
 		profile.mass = _read_finite_float(stats, "mass", 1.0, result.errors)
 		profile.contact_damage = _read_int(stats, "contact_damage", 10, result.errors)
+		profile.damage_variance = clampf(_read_finite_float(stats, "damage_variance", 0.15, result.errors), 0.0, 0.9)
 		profile.contact_knockback = _read_finite_float(stats, "contact_knockback", 100.0, result.errors)
 		profile.contact_cooldown = _read_finite_float(stats, "contact_cooldown", 0.5, result.errors)
 
@@ -115,7 +117,8 @@ static func from_dict(
 	else:
 		var appearance: Dictionary = appearance_variant as Dictionary
 		profile.accent_color = _read_color(appearance, "accent_color", Color(0.56, 0.77, 1.0, 1.0), result.errors)
-		profile.health_bar_color = _read_color(appearance, "health_bar_color", Color(0.23, 0.53, 0.91, 1.0), result.errors)
+		var color_key: String = "fighter_color" if appearance.has("fighter_color") else "health_bar_color"
+		profile.fighter_color = _read_color(appearance, color_key, Color(0.23, 0.53, 0.91, 1.0), result.errors)
 
 		var idle_resolved: Dictionary = _resolve_texture_ref(
 			appearance.get("idle_texture", null),

@@ -14,6 +14,7 @@ var event_type: int = 0
 var delta_seconds: float = 0.0
 var damage_amount: int = 0
 var last_damage_dealt: int = 0
+var last_knockback_applied: float = 0.0
 var contact_point: Vector2 = Vector2.ZERO
 var contact_normal: Vector2 = Vector2.UP
 var has_contact_point: bool = false

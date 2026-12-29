@@ -14,6 +14,10 @@ var death_rotation: float
 var max_health: int
 var final_health: int
 var accent_color: Color
+var fighter_color: Color = Color(-1.0, -1.0, -1.0, 1.0)
+var killer_color: Color = Color(-1.0, -1.0, -1.0, 1.0)
+var has_killer_color: bool = false
+var killer_fighter_id: String = ""
 #endregion
 
 #region Creation
@@ -21,7 +25,8 @@ static func create_from_fighter(
 	fighter: Fighter,
 	p_battle_id: String = "",
 	p_fighter_id: String = "",
-	p_accent_color: Color = Color(-1.0, -1.0, -1.0, 1.0)
+	p_accent_color: Color = Color(-1.0, -1.0, -1.0, 1.0),
+	p_killer_color: Color = Color(-1.0, -1.0, -1.0, 1.0)
 ) -> FighterDeathSnapshot:
 	if not is_instance_valid(fighter):
 		ProjectLog.error("FighterDeathSnapshot", "Cannot capture snapshot from an invalid fighter instance")
@@ -40,17 +45,31 @@ static func create_from_fighter(
 		snapshot.max_health = fighter.runtime_state.max_health
 		snapshot.final_health = fighter.runtime_state.current_health
 		snapshot.accent_color = fighter.runtime_state.accent_color if p_accent_color.r < 0.0 else p_accent_color
+		snapshot.fighter_color = fighter.runtime_state.fighter_color
 	elif fighter.profile != null:
 		snapshot.profile_id = fighter.profile.profile_id
 		snapshot.display_name = fighter.profile.display_name
 		snapshot.max_health = fighter.profile.max_health
 		snapshot.final_health = 0
 		snapshot.accent_color = fighter.profile.accent_color if p_accent_color.r < 0.0 else p_accent_color
+		snapshot.fighter_color = fighter.profile.fighter_color
 	else:
 		snapshot.profile_id = "unknown"
 		snapshot.display_name = fighter.name
 		snapshot.max_health = 0
 		snapshot.final_health = 0
 		snapshot.accent_color = Color(0.85, 0.9, 1.0, 1.0) if p_accent_color.r < 0.0 else p_accent_color
+		snapshot.fighter_color = snapshot.accent_color
+
+	if p_killer_color.r >= 0.0:
+		snapshot.killer_color = Color(p_killer_color.r, p_killer_color.g, p_killer_color.b, 1.0)
+		snapshot.has_killer_color = true
+	elif is_instance_valid(fighter.health_component) and fighter.health_component.has_last_attacker_color():
+		snapshot.killer_color = fighter.health_component.get_last_attacker_color()
+		snapshot.killer_fighter_id = fighter.health_component.get_last_attacker_id()
+		snapshot.has_killer_color = true
+	else:
+		snapshot.killer_color = snapshot.fighter_color
+		snapshot.has_killer_color = false
 	return snapshot
 #endregion

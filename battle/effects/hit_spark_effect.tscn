@@ -10,10 +10,10 @@ script = ExtResource("1_spark")
 spark_sprite = NodePath("SparkSprite")
 variant_textures = Array[Texture2D]([ExtResource("2_spark_tex_1"), ExtResource("3_spark_tex_2")])
 variant_start_frames = PackedInt32Array(2, 1)
-spark_color = Color(1, 0.2, 0.2, 1)
+spark_color = Color(1, 0.2, 0.2, 0.5)
 
 [node name="SparkSprite" type="Sprite2D" parent="."]
-modulate = Color(1, 0.2, 0.2, 1)
+modulate = Color(1, 0.2, 0.2, 0.5)
 texture = ExtResource("2_spark_tex_1")
 hframes = 4
 vframes = 4

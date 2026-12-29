@@ -10,12 +10,13 @@ var max_health: int
 var current_health: int
 var mass: float
 var contact_damage: int
+var damage_variance: float = 0.15
 var contact_knockback: float
 var contact_cooldown: float
 var appearance_texture: Texture2D
 var inactive_texture: Texture2D
 var accent_color: Color = Color(0.56, 0.77, 1.0, 1.0)
-var health_bar_color: Color = Color(0.23, 0.53, 0.91, 1.0)
+var fighter_color: Color = Color(0.23, 0.53, 0.91, 1.0)
 var eca_events: Array[EcaEvent] = []
 var is_alive: bool = true
 #endregion
@@ -37,12 +38,13 @@ static func create_from_profile(profile: FighterProfile) -> FighterRuntimeState:
 	state.current_health = profile.max_health
 	state.mass = profile.mass
 	state.contact_damage = profile.contact_damage
+	state.damage_variance = profile.damage_variance
 	state.contact_knockback = profile.contact_knockback
 	state.contact_cooldown = profile.contact_cooldown
 	state.appearance_texture = profile.appearance_texture
 	state.inactive_texture = profile.inactive_texture if profile.inactive_texture != null else profile.appearance_texture
 	state.accent_color = profile.accent_color
-	state.health_bar_color = profile.health_bar_color
+	state.fighter_color = profile.fighter_color
 	state.eca_events = profile.eca_events.duplicate()
 	return state
 #endregion

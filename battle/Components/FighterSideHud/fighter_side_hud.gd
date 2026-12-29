@@ -151,7 +151,7 @@ func _apply_profile_display(fighter_profile: FighterProfile) -> void:
 	if cooldown_value_label != null:
 		cooldown_value_label.text = "%.2fs" % fighter_profile.contact_cooldown
 
-	_apply_bar_style(fighter_profile.health_bar_color)
+	_apply_bar_style(fighter_profile.fighter_color)
 	_update_health_display(fighter_profile.max_health, fighter_profile.max_health, false)
 
 

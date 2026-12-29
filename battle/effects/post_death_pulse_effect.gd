@@ -29,7 +29,12 @@ func initialize_from_snapshot(snapshot: FighterDeathSnapshot) -> bool:
 		return false
 	_battle_id = snapshot.battle_id
 	_fighter_id = snapshot.fighter_id
-	_color = snapshot.accent_color
+	if snapshot.has_killer_color or snapshot.killer_color.r >= 0.0:
+		_color = snapshot.killer_color
+	elif snapshot.fighter_color.r >= 0.0:
+		_color = snapshot.fighter_color
+	else:
+		_color = snapshot.accent_color
 	global_position = snapshot.death_position
 	_elapsed = 0.0
 	_active = true
@@ -59,4 +64,8 @@ func _apply_frame(progress: float) -> void:
 	var sprite_scale: float = target_radius / safe_base
 	pulse_sprite.scale = Vector2(sprite_scale, sprite_scale)
 	pulse_sprite.modulate = Color(_color.r, _color.g, _color.b, (1.0 - progress) * 0.9)
+
+
+func get_pulse_color() -> Color:
+	return _color
 #endregion

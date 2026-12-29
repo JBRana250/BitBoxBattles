@@ -34,12 +34,13 @@ static func _test_profile_json_round_trip() -> Dictionary:
 	profile.max_health = 240
 	profile.mass = 1.75
 	profile.contact_damage = 19
+	profile.damage_variance = 0.22
 	profile.contact_knockback = 215.5
 	profile.contact_cooldown = 1.25
 	profile.appearance_texture = ResourceLoader.load("res://assets/fighters/past_bot/past_bot_idle.png") as Texture2D
 	profile.inactive_texture = ResourceLoader.load("res://assets/fighters/past_bot/past_bot_thinking.png") as Texture2D
 	profile.accent_color = Color(0.25, 0.55, 0.9, 1.0)
-	profile.health_bar_color = Color(0.8, 0.3, 0.25, 1.0)
+	profile.fighter_color = Color(0.8, 0.3, 0.25, 1.0)
 
 	var timer_ev := EcaRepeatingTimerEvent.new()
 	timer_ev.event_id = "timer_main"
@@ -89,11 +90,13 @@ static func _test_profile_json_round_trip() -> Dictionary:
 			and loaded.max_health == 240
 			and is_equal_approx(loaded.mass, 1.75)
 			and loaded.contact_damage == 19
+			and is_equal_approx(loaded.damage_variance, 0.22)
 			and is_equal_approx(loaded.contact_knockback, 215.5)
 			and is_equal_approx(loaded.contact_cooldown, 1.25)
 			and loaded.appearance_texture != null
 			and loaded.inactive_texture != null
 			and loaded.accent_color.is_equal_approx(profile.accent_color)
+			and loaded.fighter_color.is_equal_approx(profile.fighter_color)
 			and loaded.eca_events.size() == 2
 			and ev0 != null
 			and is_equal_approx(ev0.interval_seconds, 0.65)

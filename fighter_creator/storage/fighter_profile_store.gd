@@ -123,6 +123,7 @@ static func create_default_profile() -> FighterProfile:
 	profile.max_health = 100
 	profile.mass = 1.0
 	profile.contact_damage = 15
+	profile.damage_variance = 0.15
 	profile.contact_knockback = 140.0
 	profile.contact_cooldown = 0.75
 	profile.appearance_texture = ResourceLoader.load("res://assets/fighters/test/fighter_blue.svg") as Texture2D
@@ -130,7 +131,7 @@ static func create_default_profile() -> FighterProfile:
 	profile.appearance_asset_id = ""
 	profile.inactive_asset_id = ""
 	profile.accent_color = Color(0.561, 0.773, 1.0, 1.0)
-	profile.health_bar_color = Color(0.227, 0.525, 0.91, 1.0)
+	profile.fighter_color = Color(0.227, 0.525, 0.91, 1.0)
 	return profile
 #endregion
 

@@ -20,6 +20,7 @@ fighters_container = NodePath("Fighters")
 effects_container = NodePath("Effects")
 
 [node name="FloorSprite" type="Sprite2D" parent="." unique_id=736185999]
+z_index = -5
 texture = ExtResource("2_floor_tex")
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=954584841 groups=["arena_walls"]]
