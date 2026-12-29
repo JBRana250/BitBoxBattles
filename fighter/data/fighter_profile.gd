@@ -12,6 +12,8 @@ extends Resource
 @export_range(0.0, 60.0, 0.01) var contact_cooldown: float = 0.5
 @export var appearance_texture: Texture2D
 @export var inactive_texture: Texture2D
+@export var appearance_asset_id: String = ""
+@export var inactive_asset_id: String = ""
 @export var accent_color: Color = Color(0.56, 0.77, 1.0, 1.0)
 @export var health_bar_color: Color = Color(0.23, 0.53, 0.91, 1.0)
 @export var eca_events: Array[EcaEvent] = []

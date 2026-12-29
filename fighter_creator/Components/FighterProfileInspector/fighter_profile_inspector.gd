@@ -5,6 +5,7 @@ extends PanelContainer
 
 #region Signals
 signal profile_changed()
+signal assets_imported()
 #endregion
 
 #region Properties
@@ -26,8 +27,14 @@ signal profile_changed()
 @export var inactive_preview: TextureRect
 @export var file_dialog: FileDialog
 
+class _TextureChoice extends RefCounted:
+	var label: String = ""
+	var is_user_asset: bool = false
+	var key: String = ""
+
 var _profile: FighterProfile
-var _texture_paths: Array[String] = []
+var _asset_repository: UserAssetRepository
+var _texture_choices: Array[_TextureChoice] = []
 var _picking_inactive: bool = false
 var _loading: bool = false
 var _initialized: bool = false
@@ -40,12 +47,15 @@ func _ready() -> void:
 	initialize()
 
 
-func initialize() -> bool:
+func initialize(asset_repository: UserAssetRepository = null) -> bool:
 	if _initialized:
+		if asset_repository != null:
+			_asset_repository = asset_repository
 		return true
 	if not _validate_dependencies():
 		return false
 
+	_asset_repository = asset_repository if asset_repository != null else UserAssetRepository.new()
 	_populate_texture_options()
 	profile_id_edit.text_changed.connect(_on_profile_id_changed)
 	display_name_edit.text_changed.connect(_on_display_name_changed)
@@ -120,6 +130,17 @@ func _exit_tree() -> void:
 #endregion
 
 #region Profile Binding
+func refresh_asset_options() -> void:
+	if _asset_repository != null:
+		_asset_repository.reload()
+	_loading = true
+	_populate_texture_options()
+	if _profile != null:
+		_sync_texture_selection(idle_texture_option, _profile.appearance_texture, _profile.appearance_asset_id, false)
+		_sync_texture_selection(inactive_texture_option, _profile.inactive_texture, _profile.inactive_asset_id, true)
+	_loading = false
+
+
 func bind_profile(profile: FighterProfile) -> void:
 	if not _initialized and not initialize():
 		return
@@ -135,36 +156,63 @@ func bind_profile(profile: FighterProfile) -> void:
 		contact_cooldown_spin.value = _profile.contact_cooldown
 		accent_color_picker.color = _profile.accent_color
 		health_bar_color_picker.color = _profile.health_bar_color
-		_sync_texture_selection(idle_texture_option, _profile.appearance_texture, false)
-		_sync_texture_selection(inactive_texture_option, _profile.inactive_texture, true)
+		_sync_texture_selection(idle_texture_option, _profile.appearance_texture, _profile.appearance_asset_id, false)
+		_sync_texture_selection(inactive_texture_option, _profile.inactive_texture, _profile.inactive_asset_id, true)
 		idle_preview.texture = _profile.appearance_texture
 		inactive_preview.texture = _profile.inactive_texture if _profile.inactive_texture != null else _profile.appearance_texture
 	_loading = false
 
 
 func _populate_texture_options() -> void:
-	_texture_paths.clear()
+	_texture_choices.clear()
 	idle_texture_option.clear()
 	inactive_texture_option.clear()
 	inactive_texture_option.add_item("None (reuse idle)", 0)
 
-	var entries: Array[Dictionary] = FighterProfileStore.list_built_in_textures()
-	for i: int in range(entries.size()):
-		var entry: Dictionary = entries[i]
-		var label: String = str(entry["label"])
-		var path: String = str(entry["path"])
-		_texture_paths.append(path)
-		idle_texture_option.add_item(label, i)
-		inactive_texture_option.add_item(label, i + 1)
+	var built_ins: Array[Dictionary] = FighterProfileStore.list_built_in_textures()
+	for entry: Dictionary in built_ins:
+		var choice := _TextureChoice.new()
+		choice.label = str(entry["label"])
+		choice.is_user_asset = false
+		choice.key = str(entry["path"])
+		_texture_choices.append(choice)
+
+	if _asset_repository != null:
+		var user_images: Array[UserAssetRecord] = _asset_repository.list_assets(UserAssetRecord.AssetKind.IMAGE)
+		for record: UserAssetRecord in user_images:
+			var choice := _TextureChoice.new()
+			choice.label = "%s [User]" % record.display_name
+			choice.is_user_asset = true
+			choice.key = record.asset_id
+			_texture_choices.append(choice)
+
+	for i: int in range(_texture_choices.size()):
+		var c: _TextureChoice = _texture_choices[i]
+		idle_texture_option.add_item(c.label, i)
+		inactive_texture_option.add_item(c.label, i + 1)
 
 
-func _sync_texture_selection(option: OptionButton, texture: Texture2D, has_none_option: bool) -> void:
+func _sync_texture_selection(
+	option: OptionButton,
+	texture: Texture2D,
+	asset_id: String,
+	has_none_option: bool
+) -> void:
+	if not asset_id.strip_edges().is_empty():
+		for i: int in range(_texture_choices.size()):
+			var c: _TextureChoice = _texture_choices[i]
+			if c.is_user_asset and c.key == asset_id:
+				option.selected = i + (1 if has_none_option else 0)
+				return
+		option.selected = -1
+		return
 	if texture == null:
 		option.selected = 0 if has_none_option else -1
 		return
 	var tex_path: String = texture.resource_path
-	for i: int in range(_texture_paths.size()):
-		if _texture_paths[i] == tex_path:
+	for i: int in range(_texture_choices.size()):
+		var c: _TextureChoice = _texture_choices[i]
+		if not c.is_user_asset and c.key == tex_path:
 			option.selected = i + (1 if has_none_option else 0)
 			return
 	option.selected = -1
@@ -237,9 +285,13 @@ func _on_health_bar_color_changed(color: Color) -> void:
 func _on_idle_texture_selected(index: int) -> void:
 	if _loading or _profile == null:
 		return
-	if index >= 0 and index < _texture_paths.size():
-		var tex: Texture2D = ResourceLoader.load(_texture_paths[index]) as Texture2D
+	if index >= 0 and index < _texture_choices.size():
+		var choice: _TextureChoice = _texture_choices[index]
+		var tex: Texture2D = _load_choice_texture(choice)
+		if tex == null:
+			return
 		_profile.appearance_texture = tex
+		_profile.appearance_asset_id = choice.key if choice.is_user_asset else ""
 		idle_preview.texture = tex
 		if _profile.inactive_texture == null:
 			inactive_preview.texture = tex
@@ -251,15 +303,26 @@ func _on_inactive_texture_selected(index: int) -> void:
 		return
 	if index == 0:
 		_profile.inactive_texture = null
+		_profile.inactive_asset_id = ""
 		inactive_preview.texture = _profile.appearance_texture
 		profile_changed.emit()
 		return
 	var tex_idx: int = index - 1
-	if tex_idx >= 0 and tex_idx < _texture_paths.size():
-		var tex: Texture2D = ResourceLoader.load(_texture_paths[tex_idx]) as Texture2D
+	if tex_idx >= 0 and tex_idx < _texture_choices.size():
+		var choice: _TextureChoice = _texture_choices[tex_idx]
+		var tex: Texture2D = _load_choice_texture(choice)
+		if tex == null:
+			return
 		_profile.inactive_texture = tex
+		_profile.inactive_asset_id = choice.key if choice.is_user_asset else ""
 		inactive_preview.texture = tex
 		profile_changed.emit()
+
+
+func _load_choice_texture(choice: _TextureChoice) -> Texture2D:
+	if choice.is_user_asset:
+		return _asset_repository.load_texture(choice.key) if _asset_repository != null else null
+	return ResourceLoader.load(choice.key) as Texture2D
 
 
 func _on_browse_idle_pressed() -> void:
@@ -273,20 +336,29 @@ func _on_browse_inactive_pressed() -> void:
 
 
 func _on_image_file_selected(file_path: String) -> void:
-	if _profile == null:
+	if _profile == null or _asset_repository == null:
 		return
-	var tex: Texture2D = FighterProfileStore.load_external_texture(file_path)
+	var import_res: UserAssetRepository.ImportResult = _asset_repository.import_asset(
+		file_path,
+		UserAssetRecord.AssetKind.IMAGE
+	)
+	if not import_res.ok or import_res.record == null:
+		ProjectLog.error("FighterProfileInspector", "Image import failed: %s" % import_res.error)
+		return
+	var tex: Texture2D = _asset_repository.load_texture(import_res.record.asset_id)
 	if tex == null:
 		return
 	if _picking_inactive:
 		_profile.inactive_texture = tex
+		_profile.inactive_asset_id = import_res.record.asset_id
 		inactive_preview.texture = tex
-		inactive_texture_option.selected = -1
 	else:
 		_profile.appearance_texture = tex
+		_profile.appearance_asset_id = import_res.record.asset_id
 		idle_preview.texture = tex
-		idle_texture_option.selected = -1
 		if _profile.inactive_texture == null:
 			inactive_preview.texture = tex
+	refresh_asset_options()
+	assets_imported.emit()
 	profile_changed.emit()
 #endregion

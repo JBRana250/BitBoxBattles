@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://fighter_creator/Components/FighterProfileInspector/fighter_profile_inspector.tscn" id="2_inspector"]
 [ext_resource type="PackedScene" path="res://fighter_creator/Components/EcaGraphWorkspace/eca_graph_workspace.tscn" id="3_workspace"]
 [ext_resource type="PackedScene" uid="uid://dmkt8q14wbons" path="res://battle/ui/battle_panel.tscn" id="4_battle_panel"]
+[ext_resource type="PackedScene" path="res://fighter_creator/Components/AssetGalleryPanel/asset_gallery_panel.tscn" id="5_gallery"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 content_margin_left = 12.0
@@ -50,7 +51,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.361, 0.188, 0.188, 1)
 
-[node name="FighterCreator" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "profile_option", "new_button", "save_button", "delete_button", "preview_button", "feedback_label", "inspector", "graph_workspace", "preview_container", "preview_battle_panel")]
+[node name="FighterCreator" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "profile_option", "new_button", "save_button", "delete_button", "assets_button", "preview_button", "feedback_label", "inspector", "graph_workspace", "preview_container", "preview_battle_panel", "asset_gallery_overlay", "close_gallery_button", "asset_gallery_panel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,12 +65,16 @@ profile_option = NodePath("RootVBox/Header/Row/ProfileOption")
 new_button = NodePath("RootVBox/Header/Row/NewButton")
 save_button = NodePath("RootVBox/Header/Row/SaveButton")
 delete_button = NodePath("RootVBox/Header/Row/DeleteButton")
+assets_button = NodePath("RootVBox/Header/Row/AssetsButton")
 preview_button = NodePath("RootVBox/Header/Row/PreviewButton")
 feedback_label = NodePath("RootVBox/Header/Row/FeedbackLabel")
 inspector = NodePath("RootVBox/BodyMargin/BodySplit/FighterProfileInspector")
 graph_workspace = NodePath("RootVBox/BodyMargin/BodySplit/RightStack/EcaGraphWorkspace")
 preview_container = NodePath("RootVBox/BodyMargin/BodySplit/RightStack/PreviewContainer")
 preview_battle_panel = NodePath("RootVBox/BodyMargin/BodySplit/RightStack/PreviewContainer/PreviewBattlePanel")
+asset_gallery_overlay = NodePath("AssetGalleryOverlay")
+close_gallery_button = NodePath("AssetGalleryOverlay/Center/Modal/VBox/Header/Row/CloseGalleryButton")
+asset_gallery_panel = NodePath("AssetGalleryOverlay/Center/Modal/VBox/AssetGalleryPanel")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -138,6 +143,13 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_danger")
 text = "Delete"
 
+[node name="AssetsButton" type="Button" parent="RootVBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Assets"
+
 [node name="PreviewButton" type="Button" parent="RootVBox/Header/Row"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
@@ -192,3 +204,54 @@ grow_vertical = 2
 battle_id = "creator_preview_battle"
 panel_title = "PREVIEW BATTLE"
 auto_start_on_ready = false
+
+[node name="AssetGalleryOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.043, 0.059, 0.78)
+
+[node name="Center" type="CenterContainer" parent="AssetGalleryOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Modal" type="PanelContainer" parent="AssetGalleryOverlay/Center"]
+custom_minimum_size = Vector2(820, 520)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="VBox" type="VBoxContainer" parent="AssetGalleryOverlay/Center/Modal"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="PanelContainer" parent="AssetGalleryOverlay/Center/Modal/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="Row" type="HBoxContainer" parent="AssetGalleryOverlay/Center/Modal/VBox/Header"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="AssetGalleryOverlay/Center/Modal/VBox/Header/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 12
+text = "USER ASSET GALLERY"
+
+[node name="CloseGalleryButton" type="Button" parent="AssetGalleryOverlay/Center/Modal/VBox/Header/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Close"
+
+[node name="AssetGalleryPanel" parent="AssetGalleryOverlay/Center/Modal/VBox" instance=ExtResource("5_gallery")]
+layout_mode = 2

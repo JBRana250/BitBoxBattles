@@ -1,12 +1,13 @@
 class_name FighterProfileStore
 extends RefCounted
-## Discovers built-in and player-saved FighterProfiles and persists custom profiles safely.
-## Stores companion EcaGraphData layouts separately so FighterProfile stays runtime-clean.
+## Discovers built-in profiles from res://fighter/profiles/ and custom JSON profiles from user://fighters/.
+## Delegates JSON serialization, path validation and atomic replacement to persistence helpers.
 
 #region Constants
+const BUILT_IN_PROFILES_DIR: String = "res://fighter/profiles"
 const DEFAULT_CUSTOM_DIR: String = "user://fighters"
 const GRAPHS_SUBDIR: String = "graphs"
-const TEXTURES_SUBDIR: String = "textures"
+const PROFILE_EXTENSION: String = ".json"
 
 const BUILT_IN_PROFILE_PATHS: Array[String] = [
 	"res://fighter/profiles/past_bot.tres",
@@ -32,57 +33,87 @@ class ProfileEntry extends RefCounted:
 	var path: String = ""
 	var is_custom: bool = false
 	var profile: FighterProfile
+	var warnings: PackedStringArray = PackedStringArray()
+	var missing_asset_ids: PackedStringArray = PackedStringArray()
 #endregion
 
-#region Listing & Assets
-static func list_profiles(custom_dir: String = DEFAULT_CUSTOM_DIR) -> Array[ProfileEntry]:
+#region Listing & Defaults
+static func list_profiles(
+	custom_dir: String = DEFAULT_CUSTOM_DIR,
+	asset_repository: UserAssetRepository = null
+) -> Array[ProfileEntry]:
 	var entries: Array[ProfileEntry] = []
-	for path: String in BUILT_IN_PROFILE_PATHS:
-		var built_in: FighterProfile = ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_REUSE) as FighterProfile
+	var built_in_keys: Dictionary[String, bool] = {}
+
+	var repo: UserAssetRepository = asset_repository if asset_repository != null else UserAssetRepository.new()
+	for path: String in _discover_built_in_profile_paths():
+		var built_in: FighterProfile = _load_built_in_profile(path, repo)
 		if built_in == null:
 			continue
+		_register_built_in_keys(built_in_keys, built_in, path)
 		entries.append(_make_entry(built_in, path, false))
 
-	var dir: DirAccess = DirAccess.open(custom_dir)
-	if dir != null:
-		var filenames: PackedStringArray = PackedStringArray()
-		dir.list_dir_begin()
-		var filename: String = dir.get_next()
-		while not filename.is_empty():
-			if not dir.current_is_dir() and filename.ends_with(".tres") and not filename.ends_with(".tmp.tres"):
-				filenames.append(filename)
-			filename = dir.get_next()
-		dir.list_dir_end()
-		filenames.sort()
+	if not SafeFileIo.validate_storage_dir(custom_dir).is_empty():
+		ProjectLog.error("FighterProfileStore", "Invalid custom profile directory: '%s'" % custom_dir)
+		return entries
 
-		for file_name: String in filenames:
-			var full_path: String = custom_dir.path_join(file_name)
-			var custom_profile: FighterProfile = ResourceLoader.load(
-				full_path,
-				"Resource",
-				ResourceLoader.CACHE_MODE_REPLACE
-			) as FighterProfile
-			if custom_profile == null:
-				ProjectLog.warning("FighterProfileStore", "Skipped unreadable profile: %s" % full_path)
-				continue
-			entries.append(_make_entry(custom_profile, full_path, true))
+	var dir: DirAccess = DirAccess.open(custom_dir)
+	if dir == null:
+		return entries
+
+	var filenames: PackedStringArray = PackedStringArray()
+	dir.list_dir_begin()
+	var filename: String = dir.get_next()
+	while not filename.is_empty():
+		if (
+			not dir.current_is_dir()
+			and filename.ends_with(PROFILE_EXTENSION)
+			and not filename.ends_with(".tmp")
+			and not filename.ends_with(".bak")
+		):
+			filenames.append(filename)
+		filename = dir.get_next()
+	dir.list_dir_end()
+	filenames.sort()
+
+	for file_name: String in filenames:
+		var base_key: String = sanitize_id(file_name.get_basename())
+		if built_in_keys.has(base_key):
+			continue
+		var full_path: String = custom_dir.path_join(file_name)
+		var load_res: FighterProfileJsonSerializer.LoadResult = _load_profile_from_file(full_path, repo)
+		if not load_res.is_valid():
+			ProjectLog.warning(
+				"FighterProfileStore",
+				"Skipped invalid profile '%s': %s" % [full_path, "; ".join(load_res.errors)]
+			)
+			continue
+		if built_in_keys.has(sanitize_id(load_res.profile.profile_id)):
+			continue
+		var entry: ProfileEntry = _make_entry(load_res.profile, full_path, true)
+		entry.warnings = load_res.warnings
+		entry.missing_asset_ids = load_res.missing_asset_ids
+		entries.append(entry)
 	return entries
+
+
+static func is_built_in_id(raw_id: String) -> bool:
+	var key: String = sanitize_id(raw_id)
+	if key.is_empty():
+		return false
+	for path: String in _discover_built_in_profile_paths():
+		var built_in: FighterProfile = _load_built_in_profile(path, null)
+		if built_in == null:
+			continue
+		if sanitize_id(built_in.profile_id) == key or sanitize_id(built_in.display_name) == key:
+			return true
+		if sanitize_id(path.get_file().get_basename()) == key:
+			return true
+	return false
 
 
 static func list_built_in_textures() -> Array[Dictionary]:
 	return BUILT_IN_TEXTURE_ENTRIES.duplicate(true)
-
-
-static func load_external_texture(file_path: String) -> Texture2D:
-	if file_path.strip_edges().is_empty():
-		return null
-	if file_path.begins_with("res://"):
-		return ResourceLoader.load(file_path) as Texture2D
-	var image: Image = Image.load_from_file(file_path)
-	if image == null or image.is_empty():
-		ProjectLog.error("FighterProfileStore", "Failed to load image file: %s" % file_path)
-		return null
-	return ImageTexture.create_from_image(image)
 
 
 static func create_default_profile() -> FighterProfile:
@@ -96,6 +127,8 @@ static func create_default_profile() -> FighterProfile:
 	profile.contact_cooldown = 0.75
 	profile.appearance_texture = ResourceLoader.load("res://assets/fighters/test/fighter_blue.svg") as Texture2D
 	profile.inactive_texture = null
+	profile.appearance_asset_id = ""
+	profile.inactive_asset_id = ""
 	profile.accent_color = Color(0.561, 0.773, 1.0, 1.0)
 	profile.health_bar_color = Color(0.227, 0.525, 0.91, 1.0)
 	return profile
@@ -103,24 +136,15 @@ static func create_default_profile() -> FighterProfile:
 
 #region Save, Load & Delete
 static func sanitize_id(raw_id: String) -> String:
-	var clean: String = raw_id.strip_edges().to_lower()
-	var out: String = ""
-	for i: int in range(clean.length()):
-		var ch: String = clean[i]
-		var is_alnum: bool = (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9")
-		if is_alnum or ch == "_" or ch == "-":
-			out += ch
-		elif ch == " ":
-			out += "_"
-	return out.strip_edges()
+	return SafeFileIo.sanitize_id(raw_id)
 
 
 static func get_profile_path(profile_id: String, custom_dir: String = DEFAULT_CUSTOM_DIR) -> String:
-	return custom_dir.path_join("%s.tres" % sanitize_id(profile_id))
+	return custom_dir.path_join("%s%s" % [sanitize_id(profile_id), PROFILE_EXTENSION])
 
 
 static func get_graph_path(profile_id: String, custom_dir: String = DEFAULT_CUSTOM_DIR) -> String:
-	return custom_dir.path_join(GRAPHS_SUBDIR).path_join("%s.tres" % sanitize_id(profile_id))
+	return custom_dir.path_join(GRAPHS_SUBDIR).path_join("%s%s" % [sanitize_id(profile_id), PROFILE_EXTENSION])
 
 
 static func save_custom_profile(
@@ -130,47 +154,87 @@ static func save_custom_profile(
 ) -> String:
 	if profile == null:
 		return "Profile is null"
+	var dir_err: String = SafeFileIo.validate_storage_dir(custom_dir)
+	if not dir_err.is_empty():
+		return "Invalid save directory: %s" % dir_err
+
 	var safe_id: String = sanitize_id(profile.profile_id)
 	if safe_id.is_empty():
 		return "profile_id must contain letters or numbers"
+	if is_built_in_id(safe_id):
+		return "profile_id '%s' is reserved for a built-in fighter; choose a different ID" % safe_id
 	profile.profile_id = safe_id
 
 	var errors: PackedStringArray = profile.validate()
 	if not errors.is_empty():
 		return "; ".join(errors)
 
-	var make_err: Error = DirAccess.make_dir_recursive_absolute(custom_dir)
-	if make_err != OK:
-		return "Could not create profile directory (error %d)" % make_err
+	var profile_json: String = FighterProfileJsonSerializer.to_json_string(profile)
+	var verify_res: FighterProfileJsonSerializer.LoadResult = FighterProfileJsonSerializer.from_json_string(profile_json)
+	if not verify_res.is_valid():
+		return "Profile serialization check failed: %s" % "; ".join(verify_res.errors)
 
 	var target_path: String = get_profile_path(safe_id, custom_dir)
-	var profile_to_save: FighterProfile = profile.duplicate(true) as FighterProfile
-	var save_err: Error = _save_resource_safely(profile_to_save, target_path)
-	if save_err != OK:
-		return "Failed to save profile (error %d)" % save_err
+	var write_res: SafeFileIo.WriteResult = SafeFileIo.write_text_safely(target_path, profile_json)
+	if not write_res.ok:
+		return "Failed to save profile: %s" % write_res.error
 
 	if graph_data != null:
-		var graph_dir: String = custom_dir.path_join(GRAPHS_SUBDIR)
-		var g_dir_err: Error = DirAccess.make_dir_recursive_absolute(graph_dir)
-		if g_dir_err == OK:
-			var graph_path: String = get_graph_path(safe_id, custom_dir)
-			var g_save_err: Error = _save_resource_safely(graph_data.duplicate_isolated(), graph_path)
-			if g_save_err != OK:
-				ProjectLog.warning("FighterProfileStore", "Saved profile but failed to save graph layout (error %d)" % g_save_err)
-		else:
-			ProjectLog.warning("FighterProfileStore", "Could not create graph layout directory (error %d)" % g_dir_err)
-
+		var graph_path: String = get_graph_path(safe_id, custom_dir)
+		var graph_json: String = EcaGraphJsonSerializer.to_json_string(graph_data)
+		var graph_write_res: SafeFileIo.WriteResult = SafeFileIo.write_text_safely(graph_path, graph_json)
+		if not graph_write_res.ok:
+			ProjectLog.warning(
+				"FighterProfileStore",
+				"Saved profile '%s' but failed saving graph layout: %s" % [safe_id, graph_write_res.error]
+			)
 	return ""
 
 
+static func load_custom_profile(
+	profile_id: String,
+	custom_dir: String = DEFAULT_CUSTOM_DIR,
+	asset_repository: UserAssetRepository = null
+) -> FighterProfileJsonSerializer.LoadResult:
+	var result := FighterProfileJsonSerializer.LoadResult.new()
+	var dir_err: String = SafeFileIo.validate_storage_dir(custom_dir)
+	if not dir_err.is_empty():
+		result.errors.append(dir_err)
+		return result
+	var safe_id: String = sanitize_id(profile_id)
+	if safe_id.is_empty():
+		result.errors.append("profile_id must not be empty")
+		return result
+	var repo: UserAssetRepository = asset_repository if asset_repository != null else UserAssetRepository.new()
+	return _load_profile_from_file(get_profile_path(safe_id, custom_dir), repo)
+
+
 static func load_custom_graph(profile_id: String, custom_dir: String = DEFAULT_CUSTOM_DIR) -> EcaGraphData:
-	var path: String = get_graph_path(profile_id, custom_dir)
-	if not FileAccess.file_exists(path):
+	if not SafeFileIo.validate_storage_dir(custom_dir).is_empty():
 		return null
-	return ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_REPLACE) as EcaGraphData
+	var safe_id: String = sanitize_id(profile_id)
+	if safe_id.is_empty():
+		return null
+	var path: String = get_graph_path(safe_id, custom_dir)
+	var read_res: SafeFileIo.ReadTextResult = SafeFileIo.read_text_safely(path)
+	if read_res.file_missing:
+		return null
+	if not read_res.ok:
+		ProjectLog.warning("FighterProfileStore", "Failed reading graph '%s': %s" % [path, read_res.error])
+		return null
+	var decode_res: EcaGraphJsonSerializer.LoadResult = EcaGraphJsonSerializer.from_json_string(read_res.text)
+	if not decode_res.is_valid():
+		ProjectLog.warning(
+			"FighterProfileStore",
+			"Invalid graph JSON '%s': %s" % [path, "; ".join(decode_res.errors)]
+		)
+		return null
+	return decode_res.graph
 
 
 static func delete_custom_profile(profile_id: String, custom_dir: String = DEFAULT_CUSTOM_DIR) -> bool:
+	if not SafeFileIo.validate_storage_dir(custom_dir).is_empty():
+		return false
 	var safe_id: String = sanitize_id(profile_id)
 	if safe_id.is_empty():
 		return false
@@ -184,27 +248,75 @@ static func delete_custom_profile(profile_id: String, custom_dir: String = DEFAU
 	return removed
 
 
-static func _save_resource_safely(resource: Resource, target_path: String) -> Error:
-	var extension: String = target_path.get_extension()
-	var temp_path: String = (
-		"%s.tmp.%s" % [target_path.get_basename(), extension]
-		if not extension.is_empty()
-		else "%s.tmp" % target_path
-	)
-	var err: Error = ResourceSaver.save(resource, temp_path)
-	if err != OK:
-		if FileAccess.file_exists(temp_path):
-			DirAccess.remove_absolute(temp_path)
-		return err
-	var rename_err: Error = DirAccess.rename_absolute(temp_path, target_path)
-	if rename_err != OK:
-		if FileAccess.file_exists(target_path):
-			DirAccess.remove_absolute(target_path)
-			rename_err = DirAccess.rename_absolute(temp_path, target_path)
-		if rename_err != OK and FileAccess.file_exists(temp_path):
-			DirAccess.remove_absolute(temp_path)
-		return rename_err
-	return OK
+static func _discover_built_in_profile_paths() -> Array[String]:
+	var found: Array[String] = []
+	var seen: Dictionary[String, bool] = {}
+	for path: String in BUILT_IN_PROFILE_PATHS:
+		if not seen.has(path):
+			seen[path] = true
+			found.append(path)
+	var scanned: Array[String] = []
+	_scan_built_in_dir(BUILT_IN_PROFILES_DIR, scanned)
+	scanned.sort()
+	for path: String in scanned:
+		if not seen.has(path):
+			seen[path] = true
+			found.append(path)
+	return found
+
+
+static func _scan_built_in_dir(dir_path: String, out_paths: Array[String]) -> void:
+	var dir: DirAccess = DirAccess.open(dir_path)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var name: String = dir.get_next()
+	while not name.is_empty():
+		if name != "." and name != "..":
+			var full_path: String = dir_path.path_join(name)
+			if dir.current_is_dir():
+				_scan_built_in_dir(full_path, out_paths)
+			else:
+				var normalized: String = name.trim_suffix(".remap")
+				if normalized.ends_with(".tres") or normalized.ends_with(PROFILE_EXTENSION):
+					out_paths.append(dir_path.path_join(normalized))
+		name = dir.get_next()
+	dir.list_dir_end()
+
+
+static func _load_built_in_profile(path: String, asset_repository: UserAssetRepository) -> FighterProfile:
+	if path.ends_with(PROFILE_EXTENSION):
+		var load_res: FighterProfileJsonSerializer.LoadResult = _load_profile_from_file(path, asset_repository)
+		return load_res.profile if load_res.is_valid() else null
+	return ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_REUSE) as FighterProfile
+
+
+static func _register_built_in_keys(
+	keys: Dictionary[String, bool],
+	profile: FighterProfile,
+	path: String
+) -> void:
+	var id_key: String = sanitize_id(profile.profile_id)
+	var name_key: String = sanitize_id(profile.display_name)
+	var file_key: String = sanitize_id(path.get_file().get_basename())
+	if not id_key.is_empty():
+		keys[id_key] = true
+	if not name_key.is_empty():
+		keys[name_key] = true
+	if not file_key.is_empty():
+		keys[file_key] = true
+
+
+static func _load_profile_from_file(
+	full_path: String,
+	asset_repository: UserAssetRepository
+) -> FighterProfileJsonSerializer.LoadResult:
+	var read_res: SafeFileIo.ReadTextResult = SafeFileIo.read_text_safely(full_path)
+	if not read_res.ok:
+		var err_res := FighterProfileJsonSerializer.LoadResult.new()
+		err_res.errors.append(read_res.error)
+		return err_res
+	return FighterProfileJsonSerializer.from_json_string(read_res.text, asset_repository)
 
 
 static func _make_entry(profile: FighterProfile, path: String, is_custom: bool) -> ProfileEntry:

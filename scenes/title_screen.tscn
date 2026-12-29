@@ -26,7 +26,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.2, 0.235, 0.306, 1)
 
-[node name="TitleScreen" type="Control" unique_id=188126886 node_paths=PackedStringArray("sandbox_button", "fighter_creator_button", "quit_button")]
+[node name="TitleScreen" type="Control" unique_id=188126886 node_paths=PackedStringArray("sandbox_button", "fighter_creator_button", "asset_gallery_button", "quit_button")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,6 +36,7 @@ grow_vertical = 2
 script = ExtResource("1_title")
 sandbox_button = NodePath("Center/Menu/SandboxButton")
 fighter_creator_button = NodePath("Center/Menu/FighterCreatorButton")
+asset_gallery_button = NodePath("Center/Menu/AssetGalleryButton")
 quit_button = NodePath("Center/Menu/QuitButton")
 
 [node name="Background" type="ColorRect" parent="." unique_id=512739806]
@@ -92,6 +93,13 @@ theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "Fighter Creator"
+
+[node name="AssetGalleryButton" type="Button" parent="Center/Menu" unique_id=301933512]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Asset Gallery"
 
 [node name="QuitButton" type="Button" parent="Center/Menu" unique_id=371349498]
 layout_mode = 2

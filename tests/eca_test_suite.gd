@@ -221,54 +221,57 @@ static func _test_eca_validation_rejects_invalid_graphs() -> Dictionary:
 
 
 static func _test_eca_ordering_builtin_before_custom() -> Dictionary:
-	var log: Array[String] = []
+	var exec_log: Array[String] = []
 	var custom_low := EcaTriggerEvent.new()
 	custom_low.event_id = "custom_low"
 	custom_low.origin = EcaEvent.Origin.CUSTOM
 	custom_low.priority = 5
 	custom_low.trigger_kind = EcaTriggerEvent.TriggerKind.BATTLE_START
-	custom_low.actions = [_RecordAction.new(log, "custom_low")]
+	custom_low.actions = [_RecordAction.new(exec_log, "custom_low")]
 
 	var custom_high := EcaTriggerEvent.new()
 	custom_high.event_id = "custom_high"
 	custom_high.origin = EcaEvent.Origin.CUSTOM
 	custom_high.priority = 50
 	custom_high.trigger_kind = EcaTriggerEvent.TriggerKind.BATTLE_START
-	custom_high.actions = [_RecordAction.new(log, "custom_high_a"), _RecordAction.new(log, "custom_high_b")]
+	custom_high.actions = [_RecordAction.new(exec_log, "custom_high_a"), _RecordAction.new(exec_log, "custom_high_b")]
 
 	var built_in := EcaTriggerEvent.new()
 	built_in.event_id = "built_in"
 	built_in.origin = EcaEvent.Origin.BUILT_IN
 	built_in.priority = 1
 	built_in.trigger_kind = EcaTriggerEvent.TriggerKind.BATTLE_START
-	built_in.actions = [_RecordAction.new(log, "built_in")]
+	built_in.actions = [_RecordAction.new(exec_log, "built_in")]
 
 	var context := EcaContext.new()
 	context.event_type = EcaEvent.EventType.BATTLE_START
 	EcaExecutor.execute_event_type([custom_low, custom_high, built_in], context)
-	var ok: bool = log == ["built_in", "custom_high_a", "custom_high_b", "custom_low"]
+	var ok: bool = exec_log == ["built_in", "custom_high_a", "custom_high_b", "custom_low"]
 	return _result(
 		"eca_ordering",
 		"ECA origin & priority ordering",
 		ok,
-		"BUILT_IN ran before CUSTOM, then descending priority and action order" if ok else "Unexpected execution order: %s" % [str(log)]
+		"BUILT_IN ran before CUSTOM, then descending priority and action order" if ok else "Unexpected execution order: %s" % [str(exec_log)]
 	)
 
 
 static func _test_eca_reentrancy_guard() -> Dictionary:
-	var log: Array[String] = []
+	var exec_log: Array[String] = []
 	var event := EcaTriggerEvent.new()
 	event.event_id = "reentrant"
-	event.actions = [_RecordAction.new(log, "ran")]
+	event.actions = [_RecordAction.new(exec_log, "ran")]
 	var blocked_ctx := EcaContext.new()
 	blocked_ctx.event_type = EcaEvent.EventType.BATTLE_START
 	blocked_ctx.execution_depth = EcaExecutor.MAX_EXECUTION_DEPTH
+	ProjectLog.begin_muted()
 	var executed_blocked: int = EcaExecutor.execute_event_type([event], blocked_ctx)
+	var blocked_warned: bool = not ProjectLog.get_suppressed_warnings().is_empty()
+	ProjectLog.end_muted()
 	var allowed_ctx := EcaContext.new()
 	allowed_ctx.event_type = EcaEvent.EventType.BATTLE_START
 	allowed_ctx.execution_depth = EcaExecutor.MAX_EXECUTION_DEPTH - 1
 	var executed_allowed: int = EcaExecutor.execute_event_type([event], allowed_ctx)
-	var ok: bool = executed_blocked == 0 and executed_allowed == 1 and log.size() == 1
+	var ok: bool = executed_blocked == 0 and blocked_warned and executed_allowed == 1 and exec_log.size() == 1
 	return _result(
 		"eca_reentrancy",
 		"ECA reentrancy depth guard",
@@ -287,16 +290,18 @@ static func _test_eca_post_death_snapshot_survival() -> Dictionary:
 	var bus: BattleEventBus = BattleEventBus.create_for_battle("eca_battle")
 	var bus_events: Array[String] = []
 	bus.eca_rule_executed.connect(func(_id: String, _ev: String, rule_id: String) -> void: bus_events.append(rule_id))
-	var log: Array[String] = []
-	var live_only := _RecordAction.new(log, "live_only", false)
-	var safe_post := _RecordAction.new(log, "safe_post", true)
+	var exec_log: Array[String] = []
+	var live_only := _RecordAction.new(exec_log, "live_only", false)
+	var safe_post := _RecordAction.new(exec_log, "safe_post", true)
 	var death_event: EcaEvent = EcaBuiltInEvents.create_post_death_pulse_event()
 	death_event.actions.append(live_only)
 	death_event.actions.append(safe_post)
 	var context: EcaContext = EcaContext.for_death_snapshot(snap, bus)
+	ProjectLog.begin_muted()
 	EcaExecutor.execute_event_type([death_event], context)
+	ProjectLog.end_muted()
 	bus.clear_all_connections()
-	var ok: bool = not is_instance_valid(fighter) and log == ["safe_post"] and not bus_events.is_empty()
+	var ok: bool = not is_instance_valid(fighter) and exec_log == ["safe_post"] and not bus_events.is_empty()
 	return _result(
 		"eca_post_death",
 		"ECA post-death snapshot safety",

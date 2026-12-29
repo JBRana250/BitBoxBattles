@@ -332,4 +332,4 @@ stretch_mode = 5
 title = "Select Fighter Image"
 file_mode = 0
 access = 2
-filters = PackedStringArray("*.png, *.svg, *.webp, *.jpg ; Image Files")
+filters = PackedStringArray("*.png, *.svg, *.webp, *.jpg, *.jpeg ; Image Files")

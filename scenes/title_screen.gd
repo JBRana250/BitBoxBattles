@@ -5,12 +5,14 @@ extends Control
 #region Constants
 const SANDBOX_SCENE_PATH: String = "res://scenes/sandbox.tscn"
 const FIGHTER_CREATOR_SCENE_PATH: String = "res://scenes/fighter_creator.tscn"
+const ASSET_GALLERY_SCENE_PATH: String = "res://scenes/asset_gallery.tscn"
 #endregion
 
 #region Properties
 @export_group("Scene References")
 @export var sandbox_button: Button
 @export var fighter_creator_button: Button
+@export var asset_gallery_button: Button
 @export var quit_button: Button
 #endregion
 
@@ -20,6 +22,7 @@ func _ready() -> void:
 		return
 	sandbox_button.pressed.connect(_on_sandbox_pressed)
 	fighter_creator_button.pressed.connect(_on_fighter_creator_pressed)
+	asset_gallery_button.pressed.connect(_on_asset_gallery_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 
 
@@ -27,6 +30,7 @@ func _validate_dependencies() -> bool:
 	return (
 		RequiredDependency.validate(sandbox_button, "TitleScreen", "sandbox_button")
 		and RequiredDependency.validate(fighter_creator_button, "TitleScreen", "fighter_creator_button")
+		and RequiredDependency.validate(asset_gallery_button, "TitleScreen", "asset_gallery_button")
 		and RequiredDependency.validate(quit_button, "TitleScreen", "quit_button")
 	)
 
@@ -36,6 +40,8 @@ func _exit_tree() -> void:
 		sandbox_button.pressed.disconnect(_on_sandbox_pressed)
 	if is_instance_valid(fighter_creator_button) and fighter_creator_button.pressed.is_connected(_on_fighter_creator_pressed):
 		fighter_creator_button.pressed.disconnect(_on_fighter_creator_pressed)
+	if is_instance_valid(asset_gallery_button) and asset_gallery_button.pressed.is_connected(_on_asset_gallery_pressed):
+		asset_gallery_button.pressed.disconnect(_on_asset_gallery_pressed)
 	if is_instance_valid(quit_button) and quit_button.pressed.is_connected(_on_quit_pressed):
 		quit_button.pressed.disconnect(_on_quit_pressed)
 #endregion
@@ -47,6 +53,10 @@ func _on_sandbox_pressed() -> void:
 
 func _on_fighter_creator_pressed() -> void:
 	get_tree().change_scene_to_file(FIGHTER_CREATOR_SCENE_PATH)
+
+
+func _on_asset_gallery_pressed() -> void:
+	get_tree().change_scene_to_file(ASSET_GALLERY_SCENE_PATH)
 
 
 func _on_quit_pressed() -> void:

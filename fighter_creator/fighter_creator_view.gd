@@ -17,13 +17,18 @@ const DEFAULT_OPPONENT_PATH: String = "res://fighter/profiles/past_bot.tres"
 @export var new_button: Button
 @export var save_button: Button
 @export var delete_button: Button
+@export var assets_button: Button
 @export var preview_button: Button
 @export var feedback_label: Label
 @export var inspector: FighterProfileInspector
 @export var graph_workspace: EcaGraphWorkspace
 @export var preview_container: Control
 @export var preview_battle_panel: BattlePanel
+@export var asset_gallery_overlay: Control
+@export var close_gallery_button: Button
+@export var asset_gallery_panel: AssetGalleryPanel
 
+var _asset_repository: UserAssetRepository
 var _entries: Array[FighterProfileStore.ProfileEntry] = []
 var _current_profile: FighterProfile
 var _current_is_custom: bool = false
@@ -41,12 +46,20 @@ func _ready() -> void:
 	new_button.pressed.connect(_on_new_pressed)
 	save_button.pressed.connect(_on_save_pressed)
 	delete_button.pressed.connect(_on_delete_pressed)
+	assets_button.pressed.connect(_on_assets_pressed)
+	close_gallery_button.pressed.connect(_on_close_gallery_pressed)
 	preview_button.pressed.connect(_on_preview_toggled)
 	inspector.profile_changed.connect(_on_profile_changed)
+	inspector.assets_imported.connect(_on_inspector_assets_imported)
 	graph_workspace.graph_changed.connect(_on_graph_changed)
+	asset_gallery_panel.assets_changed.connect(_on_gallery_assets_changed)
 
+	_asset_repository = UserAssetRepository.new()
 	preview_container.visible = false
-	inspector.initialize()
+	asset_gallery_overlay.visible = false
+	inspector.initialize(_asset_repository)
+	asset_gallery_panel.set_picker_mode(false, AssetGalleryPanel.FILTER_ALL)
+	asset_gallery_panel.initialize(_asset_repository)
 	graph_workspace.initialize()
 	_refresh_profile_list("")
 	if not _entries.is_empty():
@@ -63,12 +76,16 @@ func _validate_dependencies() -> bool:
 		and RequiredDependency.validate(new_button, "FighterCreatorView", "new_button")
 		and RequiredDependency.validate(save_button, "FighterCreatorView", "save_button")
 		and RequiredDependency.validate(delete_button, "FighterCreatorView", "delete_button")
+		and RequiredDependency.validate(assets_button, "FighterCreatorView", "assets_button")
 		and RequiredDependency.validate(preview_button, "FighterCreatorView", "preview_button")
 		and RequiredDependency.validate(feedback_label, "FighterCreatorView", "feedback_label")
 		and RequiredDependency.validate(inspector, "FighterCreatorView", "inspector")
 		and RequiredDependency.validate(graph_workspace, "FighterCreatorView", "graph_workspace")
 		and RequiredDependency.validate(preview_container, "FighterCreatorView", "preview_container")
 		and RequiredDependency.validate(preview_battle_panel, "FighterCreatorView", "preview_battle_panel")
+		and RequiredDependency.validate(asset_gallery_overlay, "FighterCreatorView", "asset_gallery_overlay")
+		and RequiredDependency.validate(close_gallery_button, "FighterCreatorView", "close_gallery_button")
+		and RequiredDependency.validate(asset_gallery_panel, "FighterCreatorView", "asset_gallery_panel")
 	)
 
 
@@ -85,17 +102,25 @@ func _exit_tree() -> void:
 		save_button.pressed.disconnect(_on_save_pressed)
 	if is_instance_valid(delete_button) and delete_button.pressed.is_connected(_on_delete_pressed):
 		delete_button.pressed.disconnect(_on_delete_pressed)
+	if is_instance_valid(assets_button) and assets_button.pressed.is_connected(_on_assets_pressed):
+		assets_button.pressed.disconnect(_on_assets_pressed)
+	if is_instance_valid(close_gallery_button) and close_gallery_button.pressed.is_connected(_on_close_gallery_pressed):
+		close_gallery_button.pressed.disconnect(_on_close_gallery_pressed)
 	if is_instance_valid(preview_button) and preview_button.pressed.is_connected(_on_preview_toggled):
 		preview_button.pressed.disconnect(_on_preview_toggled)
 	if is_instance_valid(inspector) and inspector.profile_changed.is_connected(_on_profile_changed):
 		inspector.profile_changed.disconnect(_on_profile_changed)
+	if is_instance_valid(inspector) and inspector.assets_imported.is_connected(_on_inspector_assets_imported):
+		inspector.assets_imported.disconnect(_on_inspector_assets_imported)
 	if is_instance_valid(graph_workspace) and graph_workspace.graph_changed.is_connected(_on_graph_changed):
 		graph_workspace.graph_changed.disconnect(_on_graph_changed)
+	if is_instance_valid(asset_gallery_panel) and asset_gallery_panel.assets_changed.is_connected(_on_gallery_assets_changed):
+		asset_gallery_panel.assets_changed.disconnect(_on_gallery_assets_changed)
 #endregion
 
 #region Profile Management
 func _refresh_profile_list(select_id: String) -> void:
-	_entries = FighterProfileStore.list_profiles()
+	_entries = FighterProfileStore.list_profiles(FighterProfileStore.DEFAULT_CUSTOM_DIR, _asset_repository)
 	profile_option.clear()
 	var selected_idx: int = -1
 	for i: int in range(_entries.size()):
@@ -124,7 +149,10 @@ func _load_entry(entry: FighterProfileStore.ProfileEntry) -> void:
 	inspector.bind_profile(_current_profile)
 	graph_workspace.load_graph_data(graph)
 	delete_button.disabled = not _current_is_custom
-	_set_feedback("Loaded '%s'" % _current_profile.display_name, false)
+	if not entry.warnings.is_empty():
+		_set_feedback("Loaded '%s' (%s)" % [_current_profile.display_name, entry.warnings[0]], true)
+	else:
+		_set_feedback("Loaded '%s'" % _current_profile.display_name, false)
 
 
 func _on_profile_selected(index: int) -> void:
@@ -182,6 +210,26 @@ func _on_profile_changed() -> void:
 
 func _on_graph_changed() -> void:
 	_set_feedback("Unsaved changes", false)
+
+
+func _on_assets_pressed() -> void:
+	if _asset_repository != null:
+		_asset_repository.reload()
+	asset_gallery_panel.refresh_gallery()
+	asset_gallery_overlay.visible = true
+
+
+func _on_close_gallery_pressed() -> void:
+	asset_gallery_panel.stop_audio_preview()
+	asset_gallery_overlay.visible = false
+
+
+func _on_gallery_assets_changed() -> void:
+	inspector.refresh_asset_options()
+
+
+func _on_inspector_assets_imported() -> void:
+	asset_gallery_panel.refresh_gallery()
 #endregion
 
 #region Battle Preview & Navigation
