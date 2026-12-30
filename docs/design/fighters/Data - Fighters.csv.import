@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://rw8lrp4btgr7"
+
+[deps]
+
+files=["res://docs/design/fighters/Data - Fighters.Name.translation", "res://docs/design/fighters/Data - Fighters.Tags.translation", "res://docs/design/fighters/Data - Fighters.Appearance.translation", "res://docs/design/fighters/Data - Fighters.Physics.translation", "res://docs/design/fighters/Data - Fighters.Ability.translation"]
+
+source_file="res://docs/design/fighters/Data - Fighters.csv"
+dest_files=["res://docs/design/fighters/Data - Fighters.Name.translation", "res://docs/design/fighters/Data - Fighters.Tags.translation", "res://docs/design/fighters/Data - Fighters.Appearance.translation", "res://docs/design/fighters/Data - Fighters.Physics.translation", "res://docs/design/fighters/Data - Fighters.Ability.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

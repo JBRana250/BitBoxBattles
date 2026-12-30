@@ -14,11 +14,13 @@ func _perform(context: EcaContext) -> bool:
 	if not context.has_live_owner():
 		return false
 	var fighter: Fighter = context.owner_fighter
+	var speed_mult: float = maxf(fighter.runtime_state.speed_multiplier, 0.1) if fighter.runtime_state != null else 1.0
 	var velocity: Vector2 = fighter.linear_velocity
 	var direction: Vector2 = velocity.normalized() if velocity.length_squared() > 0.0001 else _safe_fallback(fighter)
-	var updated_velocity: Vector2 = velocity + direction * dash_speed
-	if max_speed > 0.0 and updated_velocity.length() > max_speed:
-		updated_velocity = updated_velocity.normalized() * max_speed
+	var updated_velocity: Vector2 = velocity + direction * (dash_speed * speed_mult)
+	var scaled_max_speed: float = max_speed * speed_mult
+	if scaled_max_speed > 0.0 and updated_velocity.length() > scaled_max_speed:
+		updated_velocity = updated_velocity.normalized() * scaled_max_speed
 	fighter.linear_velocity = updated_velocity
 	return true
 

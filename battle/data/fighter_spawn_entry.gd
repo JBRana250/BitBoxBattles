@@ -9,6 +9,9 @@ extends Resource
 @export var spawn_position: Vector2 = Vector2.ZERO
 @export var spawn_rotation: float = 0.0
 @export var initial_velocity: Vector2 = Vector2.ZERO
+@export var team_id: String = ""
+@export var starting_health: int = -1
+@export_range(0.1, 10.0, 0.05) var speed_multiplier: float = 1.0
 #endregion
 
 #region Validation
@@ -22,5 +25,7 @@ func validate() -> PackedStringArray:
 		var profile_errors := profile.validate()
 		for err: String in profile_errors:
 			errors.append("profile: %s" % err)
+	if speed_multiplier <= 0.0 or is_nan(speed_multiplier) or is_inf(speed_multiplier):
+		errors.append("speed_multiplier must be finite and greater than zero")
 	return errors
 #endregion

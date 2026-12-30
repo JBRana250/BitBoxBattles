@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://barracks/Components/GladiatorChip/gladiator_chip.gd" id="1_chip"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 7.0
+content_margin_top = 6.0
+content_margin_right = 7.0
+content_margin_bottom = 6.0
+bg_color = Color(0.102, 0.122, 0.161, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.235, 0.306, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.055, 0.067, 0.086, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.235, 0.306, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.227, 0.525, 0.91, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.086, 0.106, 0.141, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.26, 0.34, 1)
+
+[node name="GladiatorChip" type="PanelContainer" node_paths=PackedStringArray("title_label", "meta_label", "status_label", "hp_bar", "hp_label", "speed_button", "power_button", "merge_button", "recall_button", "sell_button")]
+custom_minimum_size = Vector2(215, 0)
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+script = ExtResource("1_chip")
+title_label = NodePath("VBox/TopRow/TitleLabel")
+meta_label = NodePath("VBox/MetaLabel")
+status_label = NodePath("VBox/TopRow/StatusLabel")
+hp_bar = NodePath("VBox/HpBar")
+hp_label = NodePath("VBox/HpLabel")
+speed_button = NodePath("VBox/ButtonRow/SpeedButton")
+power_button = NodePath("VBox/ButtonRow/PowerButton")
+merge_button = NodePath("VBox/ActionRow/MergeButton")
+recall_button = NodePath("VBox/ActionRow/RecallButton")
+sell_button = NodePath("VBox/ActionRow/SellButton")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="TopRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 11
+text = "Penitent ★1"
+
+[node name="StatusLabel" type="Label" parent="VBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 0.7, 1)
+theme_override_font_sizes/font_size = 10
+text = "Idle"
+
+[node name="MetaLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 10
+text = "Barracks · Flayhollow · Anchor"
+
+[node name="HpBar" type="ProgressBar" parent="VBox"]
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 10
+text = "100/100 HP · DMG 15 · SPD 1.00x"
+
+[node name="ButtonRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SpeedButton" type="Button" parent="VBox/ButtonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "SPD+0 (20g)"
+
+[node name="PowerButton" type="Button" parent="VBox/ButtonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "PWR+0 (20g)"
+
+[node name="ActionRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MergeButton" type="Button" parent="VBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Merge"
+
+[node name="RecallButton" type="Button" parent="VBox/ActionRow"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Recall"
+
+[node name="SellButton" type="Button" parent="VBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Sell +17g"

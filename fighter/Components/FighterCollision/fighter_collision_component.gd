@@ -209,6 +209,8 @@ func apply_contact_to_with_damage(target: Fighter) -> int:
 		return 0
 	if target.runtime_state == null or not target.runtime_state.is_alive:
 		return 0
+	if not _fighter.runtime_state.is_enemy_of(target.runtime_state):
+		return 0
 	if is_on_cooldown():
 		return 0
 

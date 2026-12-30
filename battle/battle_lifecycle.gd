@@ -86,6 +86,29 @@ func start(spawned_fighters: Dictionary[String, Fighter]) -> bool:
 	return true
 
 
+func register_hot_drop_fighter(fighter_id: String, fighter: Fighter) -> bool:
+	if _state != State.RUNNING or _event_bus == null:
+		ProjectLog.warning("BattleLifecycle", "Cannot hot-drop '%s': battle '%s' is not running" % [fighter_id, _battle_id])
+		return false
+	if fighter_id.strip_edges().is_empty() or not is_instance_valid(fighter):
+		return false
+	if _active_fighters.has(fighter_id):
+		ProjectLog.warning("BattleLifecycle", "Duplicate hot-drop fighter_id '%s' blocked in battle '%s'" % [fighter_id, _battle_id])
+		return false
+
+	var roster_provider: Callable = Callable(self, "get_alive_enemies_for")
+	_active_fighters[fighter_id] = fighter
+	fighter.set_battle_services(_event_bus, roster_provider)
+	_connect_fighter(fighter_id, fighter)
+	var display_name: String = fighter_id
+	if fighter.runtime_state != null:
+		display_name = fighter.runtime_state.display_name
+	_event_bus.fighter_spawned.emit(fighter_id, display_name, fighter)
+	if is_instance_valid(fighter.eca_runner_component):
+		fighter.eca_runner_component.trigger_battle_start()
+	return true
+
+
 func set_paused(paused: bool) -> void:
 	_paused = paused
 
@@ -161,14 +184,43 @@ func _evaluate_outcome() -> void:
 		return
 
 	var surviving_ids := PackedStringArray()
+	var uses_teams: bool = true
+	var surviving_teams: Dictionary[String, bool] = {}
 	for fighter_id: String in _active_fighters.keys():
 		surviving_ids.append(fighter_id)
+		var fighter: Fighter = _active_fighters[fighter_id]
+		var team: String = fighter.runtime_state.team_id if is_instance_valid(fighter) and fighter.runtime_state != null else ""
+		if team.is_empty():
+			uses_teams = false
+		else:
+			surviving_teams[team] = true
 
-	if surviving_ids.size() > 1:
+	if uses_teams and not surviving_ids.is_empty():
+		if surviving_teams.size() > 1:
+			return
+	elif surviving_ids.size() > 1:
 		return
 
 	_state = State.ENDED
-	if surviving_ids.size() == 1:
+	if uses_teams and surviving_teams.size() == 1:
+		var winning_team: String = String(surviving_teams.keys()[0])
+		var rep_id: String = surviving_ids[0]
+		var rep_fighter: Fighter = _active_fighters[rep_id]
+		var rep_name: String = rep_id
+		if is_instance_valid(rep_fighter) and rep_fighter.runtime_state != null:
+			rep_name = rep_fighter.runtime_state.display_name
+		if surviving_ids.size() > 1:
+			rep_name = winning_team.capitalize()
+		_last_result = BattleResult.create(
+			_battle_id,
+			BattleResult.Outcome.VICTORY,
+			surviving_ids,
+			_eliminated_snapshots,
+			_elapsed_seconds,
+			rep_id,
+			rep_name
+		)
+	elif surviving_ids.size() == 1:
 		var winner_id: String = surviving_ids[0]
 		var winner: Fighter = _active_fighters[winner_id]
 		var winner_name: String = winner_id
@@ -247,14 +299,29 @@ func _set_active_runners_post_battle(enabled: bool) -> void:
 
 func get_alive_enemies_for(requesting_fighter: Fighter) -> Array[Fighter]:
 	var enemies: Array[Fighter] = []
+	var requester_state: FighterRuntimeState = requesting_fighter.runtime_state if is_instance_valid(requesting_fighter) else null
 	for fighter_id: String in _active_fighters.keys():
 		var candidate: Fighter = _active_fighters[fighter_id]
 		if candidate == requesting_fighter or not is_instance_valid(candidate):
 			continue
 		if candidate.runtime_state == null or not candidate.runtime_state.is_alive:
 			continue
+		if requester_state != null and not requester_state.is_enemy_of(candidate.runtime_state):
+			continue
 		enemies.append(candidate)
 	return enemies
+
+
+func get_active_fighter(fighter_id: String) -> Fighter:
+	var fighter: Fighter = _active_fighters.get(fighter_id, null)
+	return fighter if is_instance_valid(fighter) else null
+
+
+func get_active_fighter_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for fighter_id: String in _active_fighters.keys():
+		ids.append(fighter_id)
+	return ids
 
 
 func get_state() -> State:

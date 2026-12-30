@@ -16,11 +16,13 @@ func _perform(context: EcaContext) -> bool:
 	if enemy == null:
 		return false
 	var fighter: Fighter = context.owner_fighter
+	var speed_mult: float = maxf(fighter.runtime_state.speed_multiplier, 0.1) if fighter.runtime_state != null else 1.0
 	var to_enemy: Vector2 = enemy.global_position - fighter.global_position
 	var direction: Vector2 = to_enemy.normalized() if to_enemy.length_squared() > 0.0001 else Vector2.RIGHT.rotated(fighter.global_rotation)
-	var updated_velocity: Vector2 = fighter.linear_velocity + direction * dash_speed
-	if max_speed > 0.0 and updated_velocity.length() > max_speed:
-		updated_velocity = updated_velocity.normalized() * max_speed
+	var updated_velocity: Vector2 = fighter.linear_velocity + direction * (dash_speed * speed_mult)
+	var scaled_max_speed: float = max_speed * speed_mult
+	if scaled_max_speed > 0.0 and updated_velocity.length() > scaled_max_speed:
+		updated_velocity = updated_velocity.normalized() * scaled_max_speed
 	fighter.linear_velocity = updated_velocity
 	return true
 

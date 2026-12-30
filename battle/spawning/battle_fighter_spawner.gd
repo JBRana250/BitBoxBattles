@@ -53,6 +53,9 @@ func spawn_one(entry: FighterSpawnEntry) -> Fighter:
 	fighter.battle_id = _battle_id
 	fighter.profile = entry.profile
 	fighter.min_speed_floor = 140.0
+	fighter.initial_team_id = entry.team_id
+	fighter.initial_health = entry.starting_health
+	fighter.initial_speed_multiplier = entry.speed_multiplier
 	fighter.position = entry.spawn_position
 	fighter.rotation = entry.spawn_rotation
 	fighter.linear_velocity = entry.initial_velocity

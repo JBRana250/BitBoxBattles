@@ -1,0 +1,233 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://barracks/Components/BarracksArenaCard/barracks_arena_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://cly7dkk6641m2" path="res://battle/battle_controller.gd" id="2_controller"]
+[ext_resource type="PackedScene" uid="uid://fflplk0w0wtm" path="res://battle/battle_arena.tscn" id="3_arena"]
+[ext_resource type="Script" uid="uid://kwnxaj5hkt22" path="res://battle/effects/battle_effect_host.gd" id="4_effects"]
+[ext_resource type="Script" uid="uid://bdgi7cnq5hmmq" path="res://battle/battle_lifecycle.gd" id="5_lifecycle"]
+[ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="6_fighter"]
+[ext_resource type="PackedScene" path="res://battle/effects/post_death_pulse_effect.tscn" id="7_pulse_effect"]
+[ext_resource type="PackedScene" path="res://battle/effects/hit_spark_effect.tscn" id="8_hit_spark"]
+[ext_resource type="PackedScene" path="res://battle/effects/wall_glow_effect.tscn" id="9_wall_glow"]
+[ext_resource type="Script" path="res://battle/audio/battle_sfx_host.gd" id="10_sfx_host"]
+[ext_resource type="AudioStream" path="res://audio/sfx/collision.wav" id="11_sfx_collision"]
+[ext_resource type="AudioStream" path="res://audio/sfx/hit.wav" id="12_sfx_hit"]
+[ext_resource type="AudioStream" path="res://audio/sfx/big_hit.wav" id="13_sfx_big_hit"]
+[ext_resource type="PackedScene" path="res://battle/effects/speed_trail_effect.tscn" id="14_speed_trail"]
+[ext_resource type="PackedScene" path="res://battle/effects/fighter_death_explosion_effect.tscn" id="15_death_explosion"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 7.0
+content_margin_top = 3.0
+content_margin_right = 7.0
+content_margin_bottom = 3.0
+bg_color = Color(0.102, 0.122, 0.161, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.235, 0.306, 1)
+
+[node name="BarracksArenaCard" type="PanelContainer" node_paths=PackedStringArray("controller", "title_label", "tier_option", "wave_label", "synergy_label", "status_label", "assign_button", "wave_button", "assigned_container", "drop_overlay")]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_card")
+controller = NodePath("VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController")
+title_label = NodePath("VBox/Header/HeaderVBox/TopRow/TitleLabel")
+tier_option = NodePath("VBox/Header/HeaderVBox/TopRow/TierOption")
+wave_label = NodePath("VBox/Header/HeaderVBox/InfoRow/WaveLabel")
+synergy_label = NodePath("VBox/Header/HeaderVBox/InfoRow/SynergyLabel")
+status_label = NodePath("VBox/Header/HeaderVBox/StatusRow/StatusLabel")
+assign_button = NodePath("VBox/Header/HeaderVBox/StatusRow/AssignButton")
+wave_button = NodePath("VBox/Header/HeaderVBox/StatusRow/WaveButton")
+assigned_container = NodePath("VBox/FooterScroll/FooterMargin/AssignedContainer")
+drop_overlay = NodePath("VBox/ArenaMargin/ViewportFrame/DropOverlay")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HeaderVBox" type="VBoxContainer" parent="VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="TopRow" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="VBox/Header/HeaderVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 13
+text = "Arena 1"
+
+[node name="TierOption" type="OptionButton" parent="VBox/Header/HeaderVBox/TopRow"]
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+
+[node name="InfoRow" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="WaveLabel" type="Label" parent="VBox/Header/HeaderVBox/InfoRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
+theme_override_font_sizes/font_size = 10
+text = "Wave 1 · 0/1 slots"
+
+[node name="SynergyLabel" type="Label" parent="VBox/Header/HeaderVBox/InfoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.557, 0.596, 0.678, 1)
+theme_override_font_sizes/font_size = 10
+text = "No synergy"
+horizontal_alignment = 2
+
+[node name="StatusRow" type="HBoxContainer" parent="VBox/Header/HeaderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="StatusLabel" type="Label" parent="VBox/Header/HeaderVBox/StatusRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.74, 0.85, 1)
+theme_override_font_sizes/font_size = 10
+text = "Ready"
+clip_text = true
+
+[node name="AssignButton" type="Button" parent="VBox/Header/HeaderVBox/StatusRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Assign"
+
+[node name="WaveButton" type="Button" parent="VBox/Header/HeaderVBox/StatusRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Next Wave"
+
+[node name="ArenaMargin" type="MarginContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.65
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="ViewportFrame" type="Control" parent="VBox/ArenaMargin"]
+custom_minimum_size = Vector2(220, 210)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="VBox/ArenaMargin/ViewportFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(360, 240)
+render_target_update_mode = 4
+
+[node name="BgColor" type="CanvasLayer" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport"]
+layer = -10
+
+[node name="BgRect" type="ColorRect" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BgColor"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.102, 0.129, 1)
+
+[node name="Camera2D" type="Camera2D" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport"]
+zoom = Vector2(0.38, 0.38)
+
+[node name="BattleController" type="Node" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport" node_paths=PackedStringArray("arena", "effect_host", "sfx_host", "lifecycle")]
+script = ExtResource("2_controller")
+auto_start = false
+fighter_scene = ExtResource("6_fighter")
+arena = NodePath("BattleArena")
+effect_host = NodePath("BattleEffectHost")
+sfx_host = NodePath("BattleSfxHost")
+lifecycle = NodePath("BattleLifecycle")
+
+[node name="BattleArena" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController" instance=ExtResource("3_arena")]
+
+[node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController"]
+script = ExtResource("4_effects")
+pulse_effect_scene = ExtResource("7_pulse_effect")
+death_explosion_effect_scene = ExtResource("15_death_explosion")
+hit_spark_effect_scene = ExtResource("8_hit_spark")
+wall_glow_effect_scene = ExtResource("9_wall_glow")
+speed_trail_effect_scene = ExtResource("14_speed_trail")
+
+[node name="BattleSfxHost" type="Node" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController"]
+script = ExtResource("10_sfx_host")
+collision_sfx = ExtResource("11_sfx_collision")
+hit_sfx = ExtResource("12_sfx_hit")
+big_hit_sfx = ExtResource("13_sfx_big_hit")
+
+[node name="BattleLifecycle" type="Node" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController"]
+script = ExtResource("5_lifecycle")
+
+[node name="DropOverlay" type="ColorRect" parent="VBox/ArenaMargin/ViewportFrame"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.32, 0.62, 0.96, 0.16)
+
+[node name="FooterScroll" type="ScrollContainer" parent="VBox"]
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FooterMargin" type="MarginContainer" parent="VBox/FooterScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="AssignedContainer" type="VBoxContainer" parent="VBox/FooterScroll/FooterMargin"]
+layout_mode = 2
+theme_override_constants/separation = 5

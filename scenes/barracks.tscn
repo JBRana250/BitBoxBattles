@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://barracks/barracks_view.gd" id="1_barracks_view"]
+[ext_resource type="PackedScene" path="res://barracks/Components/BarracksArenaCard/barracks_arena_card.tscn" id="2_arena_card"]
+[ext_resource type="Script" path="res://barracks/barracks_drop_zone.gd" id="3_drop_zone"]
+[ext_resource type="Script" uid="uid://e02nd2an0d0r" path="res://audio/ui_sfx_player.gd" id="4_ui_sfx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 9.0
+content_margin_top = 4.0
+content_margin_right = 9.0
+content_margin_bottom = 4.0
+bg_color = Color(0.102, 0.122, 0.161, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.235, 0.306, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.118, 0.161, 0.231, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.278, 0.388, 0.561, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_strip"]
+content_margin_left = 10.0
+content_margin_top = 7.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+bg_color = Color(0.078, 0.09, 0.114, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.173, 0.2, 0.259, 1)
+
+[node name="Barracks" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "auto_wave_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1", "arena_card_2", "arena_card_3")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_barracks_view")
+back_button = NodePath("RootVBox/Header/HeaderRow/BackButton")
+sandbox_button = NodePath("RootVBox/Header/HeaderRow/SandboxButton")
+gold_label = NodePath("RootVBox/Header/HeaderRow/StatsRow/GoldLabel")
+slots_label = NodePath("RootVBox/Header/HeaderRow/StatsRow/SlotsLabel")
+roll_button = NodePath("RootVBox/Header/HeaderRow/ActionsRow/RollButton")
+upgrade_slots_button = NodePath("RootVBox/Header/HeaderRow/ActionsRow/UpgradeSlotsButton")
+auto_wave_button = NodePath("RootVBox/Header/HeaderRow/ActionsRow/AutoWaveButton")
+message_label = NodePath("RootVBox/BarracksSection/BarracksDropZone/VBox/HeaderRow/MessageLabel")
+barracks_drop_zone = NodePath("RootVBox/BarracksSection/BarracksDropZone")
+barracks_roster_container = NodePath("RootVBox/BarracksSection/BarracksDropZone/VBox/RosterScroll/RosterRow")
+arena_card_1 = NodePath("RootVBox/ArenasMargin/ArenasRow/ArenaCard1")
+arena_card_2 = NodePath("RootVBox/ArenasMargin/ArenasRow/ArenaCard2")
+arena_card_3 = NodePath("RootVBox/ArenasMargin/ArenasRow/ArenaCard3")
+
+[node name="UiSfxPlayer" type="Node" parent="."]
+script = ExtResource("4_ui_sfx")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.102, 0.129, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="HeaderRow" type="HBoxContainer" parent="RootVBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BackButton" type="Button" parent="RootVBox/Header/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "< Title"
+
+[node name="SandboxButton" type="Button" parent="RootVBox/Header/HeaderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Sandbox"
+
+[node name="TitleLabel" type="Label" parent="RootVBox/Header/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 14
+text = "BARRACKS"
+
+[node name="StatsRow" type="HBoxContainer" parent="RootVBox/Header/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="GoldLabel" type="Label" parent="RootVBox/Header/HeaderRow/StatsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "GOLD: 120"
+
+[node name="SlotsLabel" type="Label" parent="RootVBox/Header/HeaderRow/StatsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 0.7, 1)
+theme_override_font_sizes/font_size = 12
+text = "BARRACKS: 1/6"
+
+[node name="ActionsRow" type="HBoxContainer" parent="RootVBox/Header/HeaderRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="RollButton" type="Button" parent="RootVBox/Header/HeaderRow/ActionsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+text = "Roll (25g · Partner)"
+
+[node name="UpgradeSlotsButton" type="Button" parent="RootVBox/Header/HeaderRow/ActionsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "+2 Slots (40g)"
+
+[node name="AutoWaveButton" type="Button" parent="RootVBox/Header/HeaderRow/ActionsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "Auto-Waves: ON"
+
+[node name="ArenasMargin" type="MarginContainer" parent="RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="ArenasRow" type="HBoxContainer" parent="RootVBox/ArenasMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ArenaCard1" parent="RootVBox/ArenasMargin/ArenasRow" instance=ExtResource("2_arena_card")]
+layout_mode = 2
+
+[node name="ArenaCard2" parent="RootVBox/ArenasMargin/ArenasRow" instance=ExtResource("2_arena_card")]
+layout_mode = 2
+
+[node name="ArenaCard3" parent="RootVBox/ArenasMargin/ArenasRow" instance=ExtResource("2_arena_card")]
+layout_mode = 2
+
+[node name="BarracksSection" type="MarginContainer" parent="RootVBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="BarracksDropZone" type="PanelContainer" parent="RootVBox/BarracksSection"]
+custom_minimum_size = Vector2(0, 148)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_strip")
+script = ExtResource("3_drop_zone")
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/BarracksSection/BarracksDropZone"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="RootVBox/BarracksSection/BarracksDropZone/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StripTitle" type="Label" parent="RootVBox/BarracksSection/BarracksDropZone/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
+theme_override_font_sizes/font_size = 11
+text = "BARRACKS ROSTER (High Regen · Drag to Arena or press 1/2/3 · B Recall · R Roll)"
+
+[node name="MessageLabel" type="Label" parent="RootVBox/BarracksSection/BarracksDropZone/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.76, 0.88, 1)
+theme_override_font_sizes/font_size = 11
+text = "Ready"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="RosterScroll" type="ScrollContainer" parent="RootVBox/BarracksSection/BarracksDropZone/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="RosterRow" type="HBoxContainer" parent="RootVBox/BarracksSection/BarracksDropZone/VBox/RosterScroll"]
+layout_mode = 2
+theme_override_constants/separation = 8

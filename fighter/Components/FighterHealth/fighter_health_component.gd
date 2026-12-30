@@ -75,4 +75,10 @@ func heal(amount: int) -> int:
 	if applied_healing > 0:
 		health_changed.emit(runtime_state.current_health, runtime_state.max_health)
 	return applied_healing
+
+
+func emit_health_snapshot() -> void:
+	if runtime_state == null:
+		return
+	health_changed.emit(runtime_state.current_health, runtime_state.max_health)
 #endregion

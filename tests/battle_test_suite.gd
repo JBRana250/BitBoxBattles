@@ -26,6 +26,7 @@ static func run_all() -> Array[Dictionary]:
 	results.append_array(FighterCreatorTestSuite.run_all())
 	results.append_array(PersistenceTestSuite.run_all())
 	results.append_array(PresentationTestSuite.run_all())
+	results.append_array(BarracksTestSuite.run_all())
 	return results
 #endregion
 

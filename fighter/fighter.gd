@@ -7,6 +7,9 @@ extends RigidBody2D
 @export_group("Configuration")
 @export var profile: FighterProfile
 @export var min_speed_floor: float = 0.0
+@export var initial_team_id: String = ""
+@export var initial_health: int = -1
+@export var initial_speed_multiplier: float = 1.0
 
 @export_group("Components")
 @export var collision_shape: CollisionShape2D
@@ -63,6 +66,7 @@ func _initialize_sub_components(fighter_profile: FighterProfile) -> bool:
 	runtime_state = FighterRuntimeState.create_from_profile(fighter_profile)
 	if runtime_state == null:
 		return false
+	runtime_state.apply_spawn_overrides(initial_team_id, initial_health, initial_speed_multiplier)
 	if not health_component.initialize(runtime_state):
 		return false
 	if not collision_component.initialize(self):
@@ -97,6 +101,22 @@ func _initialize_properties(fighter_profile: FighterProfile) -> void:
 		collision_component.contact_cooldown_timer.wait_time = runtime_state.contact_cooldown
 	if not is_instance_valid(appearance_component):
 		fighter_sprite.texture = runtime_state.appearance_texture
+
+
+func apply_live_stat_modifiers(
+	new_max_health: int,
+	new_contact_damage: int,
+	new_speed_multiplier: float
+) -> void:
+	if runtime_state == null:
+		return
+	var prev_speed_mult: float = maxf(runtime_state.speed_multiplier, 0.1)
+	runtime_state.apply_live_stat_modifiers(new_max_health, new_contact_damage, new_speed_multiplier)
+	var ratio: float = runtime_state.speed_multiplier / prev_speed_mult
+	if not is_equal_approx(ratio, 1.0) and linear_velocity.length_squared() > 0.01:
+		linear_velocity *= ratio
+	if is_instance_valid(health_component):
+		health_component.emit_health_snapshot()
 
 
 func set_battle_services(event_bus: BattleEventBus, roster_provider: Callable) -> void:
@@ -150,9 +170,10 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 			)
 	if min_speed_floor <= 0.0 or not _initialized or runtime_state == null or not runtime_state.is_alive:
 		return
+	var effective_floor: float = min_speed_floor * maxf(runtime_state.speed_multiplier, 0.1)
 	var speed: float = state.linear_velocity.length()
-	if speed > 0.01 and speed < min_speed_floor:
-		state.linear_velocity = state.linear_velocity.normalized() * min_speed_floor
+	if speed > 0.01 and speed < effective_floor:
+		state.linear_velocity = state.linear_velocity.normalized() * effective_floor
 
 
 func _disable_fighter() -> void:

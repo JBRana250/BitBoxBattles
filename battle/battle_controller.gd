@@ -90,6 +90,35 @@ func start_battle() -> bool:
 	return lifecycle.start(spawned)
 
 
+func hot_drop_fighter(entry: FighterSpawnEntry) -> Fighter:
+	if not _initialized or lifecycle == null or _spawner == null:
+		return null
+	if lifecycle.get_state() != BattleLifecycle.State.RUNNING:
+		return null
+	if entry == null:
+		return null
+	var fighter: Fighter = _spawner.spawn_one(entry)
+	if fighter == null:
+		return null
+	if not lifecycle.register_hot_drop_fighter(entry.fighter_id, fighter):
+		if is_instance_valid(fighter):
+			if fighter.get_parent() != null:
+				fighter.get_parent().remove_child(fighter)
+			fighter.queue_free()
+		return null
+	return fighter
+
+
+func is_running() -> bool:
+	return lifecycle != null and lifecycle.get_state() == BattleLifecycle.State.RUNNING
+
+
+func get_active_fighter(fighter_id: String) -> Fighter:
+	if lifecycle == null:
+		return null
+	return lifecycle.get_active_fighter(fighter_id)
+
+
 func set_paused(paused: bool) -> void:
 	_paused = paused
 	if paused and is_instance_valid(hitstop_host):
