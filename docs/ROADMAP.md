@@ -4,7 +4,7 @@
 
 \## Vision
 
-Hybrid incremental \*\*Barracks\*\* management game + physics-based auto-battler roguelike (\*\*Simulation Mode\*\*).
+Hybrid incremental \*\*Barracks\*\* management game + physics-based auto-battler roguelike (\*\*Expedition Mode\*\*).
 
 
 
@@ -26,7 +26,7 @@ Hybrid incremental \*\*Barracks\*\* management game + physics-based auto-battler
 
 &#x20; - Exact-copy merging (takes higher upgrade level, snaps result to Barracks, teaches M2 merge loop) + selling (% refund of total cumulative acquisition + upgrade cost).
 
-\- \*\*M2 — Simulation Mode \& Completion Marks\*\*
+\- \*\*M2 — Expedition Mode \& Completion Marks\*\*
 
 &#x20; - Shared merge rules across Barracks and runs.
 

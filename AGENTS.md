@@ -1,12 +1,18 @@
 # BitBoxBattles — Agent Guidelines
 
+## Documentation
+
+* Always consult the documentation in `docs/` before designing or implementing features.
+* In particular, adhere closely to `docs/ROADMAP.md` for project scope, vision, milestone definitions, core gameplay loops, and design constraints.
+* When adding or updating system specifications and architectural plans, keep `docs/` synchronized and up-to-date.
+
 ## Project direction
 
-* Build a new Godot project incrementally, using the original BitBoxBattles as a reference, not as a mandatory template.
-* Preserve useful gameplay and assets; migrate only what each module needs. Backward compatibility is not required.
-* Follow ROADMAP.md. Discuss significant architectural changes before implementation; modify dependent systems when necessary, but avoid unrelated refactors.
-* Deliver small, testable modules. Do not implement future phases speculatively.
-* Don't create any additional files other than what is asked, for example do not create any files for a web preview
+* Build BitBoxBattles around the hybrid vision outlined in `docs/ROADMAP.md`: an incremental Barracks management loop combined with a physics-based auto-battler roguelike (Simulation Mode).
+* Focus implementation strictly on active milestone goals (M1: Barracks & Incremental Base, followed by M2 and M3). Deliver small, testable modules without speculative early implementation of later phases.
+* Preserve and migrate useful gameplay, systems, and assets from the original BitBoxBattles as needed; backward compatibility is not required.
+* Discuss significant architectural changes before implementation; modify dependent systems when necessary, but avoid unrelated refactors.
+* Do not create any additional files other than what is asked (for example, do not create files for a web preview).
 
 ## Architecture
 
