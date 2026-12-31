@@ -50,7 +50,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.173, 0.2, 0.259, 1)
 
-[node name="Incremental" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "auto_wave_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1")]
+[node name="Incremental" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,7 +64,6 @@ gold_label = NodePath("RootVBox/Header/HeaderRow/StatsRow/GoldLabel")
 slots_label = NodePath("RootVBox/Header/HeaderRow/StatsRow/SlotsLabel")
 roll_button = NodePath("RootVBox/Header/HeaderRow/ActionsRow/RollButton")
 upgrade_slots_button = NodePath("RootVBox/Header/HeaderRow/ActionsRow/UpgradeSlotsButton")
-auto_wave_button = NodePath("RootVBox/Header/HeaderRow/ActionsRow/AutoWaveButton")
 message_label = NodePath("RootVBox/BarracksSection/BarracksDropZone/VBox/HeaderRow/MessageLabel")
 barracks_drop_zone = NodePath("RootVBox/BarracksSection/BarracksDropZone")
 barracks_roster_container = NodePath("RootVBox/BarracksSection/BarracksDropZone/VBox/RosterScroll/RosterRow")
@@ -144,12 +143,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "+2 Slots (40g)"
-
-[node name="AutoWaveButton" type="Button" parent="RootVBox/Header/HeaderRow/ActionsRow"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Auto-Waves: ON"
 
 [node name="ArenasMargin" type="MarginContainer" parent="RootVBox"]
 layout_mode = 2

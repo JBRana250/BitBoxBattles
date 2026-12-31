@@ -115,12 +115,6 @@ static func get_by_id(archetype_id: String) -> GladiatorArchetype:
 		if archetype.archetype_id == archetype_id:
 			return archetype
 	return null
-
-
-static func get_enemy_archetype_for_wave(wave_number: int, slot_index: int) -> GladiatorArchetype:
-	var pool: Array[GladiatorArchetype] = get_all_archetypes()
-	var idx: int = (maxi(wave_number - 1, 0) + maxi(slot_index, 0)) % pool.size()
-	return pool[idx]
 #endregion
 
 #region Profile Cloning & Scaling
@@ -163,13 +157,18 @@ static func create_runtime_profile(
 	return cloned
 
 
-static func create_enemy_profile(archetype: GladiatorArchetype, wave_number: int) -> FighterProfile:
+static func create_fixed_enemy_profile(
+	archetype_id: String = BarracksConfig.STARTING_ARENA_ENEMY_ARCHETYPE_ID
+) -> FighterProfile:
+	var archetype: GladiatorArchetype = get_by_id(archetype_id)
+	if archetype == null:
+		ProjectLog.error("GladiatorCatalog", "Unknown fixed enemy archetype '%s'" % archetype_id)
+		return null
 	var base_stats: Dictionary = build_base_stats_for(archetype)
-	var wave_idx: int = maxi(wave_number - 1, 0)
-	var hp_mult: float = 0.72 + float(wave_idx) * BarracksConfig.WAVE_ENEMY_HP_SCALE_PER_WAVE
-	var dmg_mult: float = 0.65 + float(wave_idx) * BarracksConfig.WAVE_ENEMY_DMG_SCALE_PER_WAVE
-	var enemy_hp: int = maxi(20, int(round(float(base_stats["max_hp"]) * hp_mult)))
-	var enemy_dmg: int = maxi(3, int(round(float(base_stats["damage"]) * dmg_mult)))
-	var enemy_name: String = "W%d %s" % [maxi(wave_number, 1), archetype.display_name]
-	return create_runtime_profile(archetype, enemy_name, enemy_hp, enemy_dmg)
+	return create_runtime_profile(
+		archetype,
+		archetype.display_name,
+		int(base_stats["max_hp"]),
+		int(base_stats["damage"])
+	)
 #endregion

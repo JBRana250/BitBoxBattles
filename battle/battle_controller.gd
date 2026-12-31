@@ -6,6 +6,7 @@ extends Node
 #region Properties
 @export var battle_id: String = "battle_1"
 @export var auto_start: bool = true
+@export var eternal_mode: bool = false
 @export var fighter_scene: PackedScene
 @export var spawn_entries: Array[FighterSpawnEntry] = []
 
@@ -94,6 +95,31 @@ func start_battle() -> bool:
 		return false
 	_bind_fighter_huds()
 	return lifecycle.start(spawned)
+
+
+func start_eternal_battle() -> bool:
+	if not _initialized and not initialize():
+		return false
+	reset_battle()
+	set_paused(false)
+	eternal_mode = true
+	lifecycle.eternal_mode = true
+	if not effect_host.initialize(event_bus, arena.effects_container):
+		return false
+	if is_instance_valid(sfx_host):
+		sfx_host.initialize(event_bus)
+	if is_instance_valid(hitstop_host):
+		hitstop_host.initialize(event_bus)
+	_free_dynamic_huds()
+	return lifecycle.start_eternal()
+
+
+func despawn_live_fighter(fighter_id: String) -> bool:
+	if lifecycle == null:
+		return false
+	var removed: bool = lifecycle.remove_fighter(fighter_id)
+	remove_dynamic_hud(fighter_id)
+	return removed
 
 
 func hot_drop_fighter(entry: FighterSpawnEntry) -> Fighter:
@@ -320,6 +346,32 @@ func _append_dynamic_hud_for_entry(entry: FighterSpawnEntry) -> void:
 	for i: int in range(count):
 		if is_instance_valid(hud_list[i]):
 			hud_list[i].position = Vector2(0.0, compute_hud_slot_y(i, count, hud_vertical_spacing))
+
+
+func remove_dynamic_hud(fighter_id: String) -> void:
+	if fighter_id.is_empty():
+		return
+	_remove_dynamic_hud_from_list(_left_dynamic_huds, fighter_id)
+	_remove_dynamic_hud_from_list(_right_dynamic_huds, fighter_id)
+
+
+func _remove_dynamic_hud_from_list(hud_list: Array[FighterSideHud], fighter_id: String) -> void:
+	var removed_any: bool = false
+	for i: int in range(hud_list.size() - 1, -1, -1):
+		var hud: FighterSideHud = hud_list[i]
+		if not is_instance_valid(hud) or hud.get_bound_fighter_id() == fighter_id:
+			if is_instance_valid(hud):
+				hud.clear_binding()
+				if hud.get_parent() != null:
+					hud.get_parent().remove_child(hud)
+				hud.queue_free()
+			hud_list.remove_at(i)
+			removed_any = true
+	if removed_any:
+		var count: int = hud_list.size()
+		for i: int in range(count):
+			if is_instance_valid(hud_list[i]):
+				hud_list[i].position = Vector2(0.0, compute_hud_slot_y(i, count, hud_vertical_spacing))
 
 
 static func partition_hud_entries(entries: Array[FighterSpawnEntry]) -> Dictionary:

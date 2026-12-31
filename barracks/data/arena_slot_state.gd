@@ -1,23 +1,23 @@
 class_name ArenaSlotState
 extends RefCounted
-## Holds state for one flexible arena on the Barracks dashboard.
-## Allows dynamic player staging and wave progression without rigid 1v1/2v1 tier locks.
+## Holds state for one eternal arena on the Barracks dashboard.
+## Tracks periodic enemy spawning, kill rewards, threshold gating, and active synergy.
 
 #region Properties
 var arena_id: String = ""
 var display_name: String = ""
 var max_player_slots: int = 0
-var default_enemy_count: int = 1
-var wave_number: int = 1
-var wave_timer_remaining: float = 0.0
-var wave_active: bool = false
-var last_outcome_label: String = "Ready"
+var enemy_archetype_id: String = BarracksConfig.STARTING_ARENA_ENEMY_ARCHETYPE_ID
+var enemy_spawn_threshold: int = BarracksConfig.STARTING_ARENA_ENEMY_THRESHOLD
+var enemy_spawn_interval: float = BarracksConfig.ENEMY_SPAWN_INTERVAL_SECONDS
+var enemy_spawn_timer: float = BarracksConfig.ENEMY_SPAWN_INTERVAL_SECONDS
+var kill_gold_reward: int = BarracksConfig.ENEMY_KILL_GOLD_REWARD
+var enemies_killed: int = 0
+var last_outcome_label: String = "Eternal"
 var last_gold_earned: int = 0
 var active_synergy_tag: String = ""
 var synergy_hp_bonus_pct: float = 0.0
 var synergy_atk_bonus_pct: float = 0.0
-var enemy_phase_persisted: bool = false
-var persisted_enemy_hps: Dictionary[String, int] = {}
 #endregion
 
 #region Factory & Rules
@@ -25,14 +25,20 @@ static func create(
 	p_arena_id: String,
 	p_display_name: String,
 	p_max_player_slots: int = 0,
-	p_default_enemy_count: int = 1
+	p_enemy_archetype_id: String = BarracksConfig.STARTING_ARENA_ENEMY_ARCHETYPE_ID,
+	p_enemy_spawn_threshold: int = BarracksConfig.STARTING_ARENA_ENEMY_THRESHOLD,
+	p_enemy_spawn_interval: float = BarracksConfig.ENEMY_SPAWN_INTERVAL_SECONDS,
+	p_kill_gold_reward: int = BarracksConfig.ENEMY_KILL_GOLD_REWARD
 ) -> ArenaSlotState:
 	var slot := ArenaSlotState.new()
 	slot.arena_id = p_arena_id
 	slot.display_name = p_display_name
 	slot.max_player_slots = maxi(p_max_player_slots, 0)
-	slot.default_enemy_count = maxi(p_default_enemy_count, 1)
-	slot.wave_timer_remaining = 0.6
+	slot.enemy_archetype_id = p_enemy_archetype_id
+	slot.enemy_spawn_threshold = maxi(p_enemy_spawn_threshold, 0)
+	slot.enemy_spawn_interval = maxf(p_enemy_spawn_interval, 0.25)
+	slot.enemy_spawn_timer = slot.enemy_spawn_interval
+	slot.kill_gold_reward = maxi(p_kill_gold_reward, 0)
 	return slot
 
 
@@ -44,34 +50,13 @@ func can_accept_player(current_count: int) -> bool:
 	return is_flexible() or current_count < max_player_slots
 
 
-func get_enemy_count() -> int:
-	return maxi(default_enemy_count, 1)
+func can_spawn_enemy(alive_enemy_count: int) -> bool:
+	# Do not spawn if alive enemies exceed the threshold (starting arena threshold = 1 stops at > 1).
+	return maxi(alive_enemy_count, 0) <= enemy_spawn_threshold
 
 
 func get_slot_summary(assigned_count: int) -> String:
 	if is_flexible():
 		return "%d assigned" % assigned_count
 	return "%d/%d assigned" % [assigned_count, max_player_slots]
-
-
-func record_wiped_enemy_hp(enemy_id: String, current_hp: int) -> void:
-	if enemy_id.is_empty() or current_hp <= 0:
-		return
-	persisted_enemy_hps[enemy_id] = current_hp
-	enemy_phase_persisted = true
-
-
-func get_persisted_enemy_hp(enemy_id: String, fallback_max_hp: int) -> int:
-	if enemy_phase_persisted and persisted_enemy_hps.has(enemy_id):
-		return clampi(int(persisted_enemy_hps[enemy_id]), 1, maxi(fallback_max_hp, 1))
-	return maxi(fallback_max_hp, 1)
-
-
-func has_persisted_enemy(enemy_id: String) -> bool:
-	return enemy_phase_persisted and int(persisted_enemy_hps.get(enemy_id, 0)) > 0
-
-
-func clear_persisted_enemies() -> void:
-	persisted_enemy_hps.clear()
-	enemy_phase_persisted = false
 #endregion

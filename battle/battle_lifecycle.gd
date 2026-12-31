@@ -25,6 +25,7 @@ var _health_listeners: Dictionary[String, Callable] = {}
 var _damage_listeners: Dictionary[String, Callable] = {}
 var _death_listeners: Dictionary[String, Callable] = {}
 var _last_result: BattleResult
+var eternal_mode: bool = false
 #endregion
 
 #region Initialization
@@ -83,6 +84,39 @@ func start(spawned_fighters: Dictionary[String, Fighter]) -> bool:
 		var fighter: Fighter = _active_fighters[fighter_id]
 		if is_instance_valid(fighter) and is_instance_valid(fighter.eca_runner_component):
 			fighter.eca_runner_component.trigger_battle_start()
+	return true
+
+
+func start_eternal() -> bool:
+	if _event_bus == null:
+		ProjectLog.error("BattleLifecycle", "start_eternal called before initialize")
+		return false
+	if _state == State.RUNNING:
+		return true
+
+	_disconnect_all_fighters()
+	_active_fighters.clear()
+	_eliminated_snapshots.clear()
+	_elapsed_seconds = 0.0
+	_paused = false
+	_run_count += 1
+	_last_result = null
+	eternal_mode = true
+	_state = State.RUNNING
+	_event_bus.battle_started.emit(_battle_id, 0)
+	return true
+
+
+func remove_fighter(fighter_id: String) -> bool:
+	if not _active_fighters.has(fighter_id):
+		return false
+	var fighter: Fighter = _active_fighters[fighter_id]
+	_disconnect_fighter(fighter_id)
+	_active_fighters.erase(fighter_id)
+	if is_instance_valid(fighter):
+		if fighter.get_parent() != null:
+			fighter.get_parent().remove_child(fighter)
+		fighter.queue_free()
 	return true
 
 
@@ -180,7 +214,7 @@ func register_death_snapshot(snapshot: FighterDeathSnapshot, fighter_id: String)
 
 
 func _evaluate_outcome() -> void:
-	if _state != State.RUNNING:
+	if eternal_mode or _state != State.RUNNING:
 		return
 
 	var surviving_ids := PackedStringArray()

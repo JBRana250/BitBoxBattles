@@ -76,21 +76,12 @@ func _pick_weighted_archetype() -> GladiatorArchetype:
 	return pool[pool.size() - 1]
 #endregion
 
-#region Refunds, Wave Payouts & Synergies
+#region Refunds & Synergies
 func calculate_sell_refund(record: GladiatorRecord) -> int:
 	if record == null:
 		return 0
 	var clamped_ratio: float = clampf(sell_refund_ratio, 0.0, 1.0)
 	return maxi(0, int(floor(float(record.cumulative_cost) * clamped_ratio)))
-
-
-static func calculate_wave_reward(wave_number: int, player_won: bool, is_draw: bool) -> int:
-	var raw_reward: int = BarracksConfig.WAVE_BASE_GOLD_REWARD + maxi(wave_number - 1, 0) * BarracksConfig.WAVE_GOLD_PER_NUMBER
-	if player_won:
-		return raw_reward
-	if is_draw:
-		return maxi(5, int(round(float(raw_reward) * BarracksConfig.WAVE_GOLD_DRAW_RATIO)))
-	return maxi(4, int(round(float(raw_reward) * 0.25)))
 
 
 static func evaluate_arena_synergy(assigned: Array[GladiatorRecord]) -> SynergyResult:

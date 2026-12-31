@@ -25,10 +25,10 @@ static func run_all() -> Array[Dictionary]:
 		_test_gladiator_pen_hit_testing_and_drag_lock(),
 		_test_last_fighter_sell_guard(),
 		_test_flexible_arena_accepts_multiple_fighters(),
-		_test_fixed_arena_enemy_count(),
+		_test_eternal_spawn_threshold_and_fixed_enemy(),
 		_test_fighter_team_outline_colors(),
 		_test_dynamic_side_hud_partition_and_layout(),
-		_test_wipe_persists_enemy_hp_and_wave(),
+		_test_eternal_battle_lifecycle_never_ends(),
 		_test_auto_rejoin_decision_rules(),
 	]
 #endregion
@@ -367,22 +367,29 @@ static func _test_flexible_arena_accepts_multiple_fighters() -> Dictionary:
 	)
 
 
-static func _test_fixed_arena_enemy_count() -> Dictionary:
-	var default_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
-	default_slot.wave_number = 10
-	var custom_slot: ArenaSlotState = ArenaSlotState.create("arena_custom", "Custom", 0, 3)
-	custom_slot.wave_number = 1
-	var clamped_slot: ArenaSlotState = ArenaSlotState.create("arena_clamped", "Clamped", 0, 0)
+static func _test_eternal_spawn_threshold_and_fixed_enemy() -> Dictionary:
+	var slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+	var arch: GladiatorArchetype = GladiatorCatalog.get_by_id("adventurer")
+	var base_stats: Dictionary = GladiatorCatalog.build_base_stats_for(arch)
+	var enemy_profile: FighterProfile = GladiatorCatalog.create_fixed_enemy_profile(slot.enemy_archetype_id)
 	var ok: bool = (
-		default_slot.get_enemy_count() == 1
-		and custom_slot.get_enemy_count() == 3
-		and clamped_slot.get_enemy_count() == 1
+		slot.enemy_archetype_id == "adventurer"
+		and slot.enemy_spawn_threshold == 1
+		and is_equal_approx(slot.enemy_spawn_interval, 3.0)
+		and slot.kill_gold_reward == 10
+		and slot.can_spawn_enemy(0)
+		and slot.can_spawn_enemy(1)
+		and not slot.can_spawn_enemy(2)
+		and enemy_profile != null
+		and enemy_profile.display_name == "Adventurer"
+		and enemy_profile.max_health == int(base_stats["max_hp"])
+		and enemy_profile.contact_damage == int(base_stats["damage"])
 	)
 	return _result(
-		"m1_fixed_enemy_count",
-		"M1 fixed arena enemy count",
+		"m1_eternal_spawn_threshold",
+		"M1 eternal spawn threshold & Adventurer",
 		ok,
-		"Kept enemy count fixed to default (1, custom 3, min-clamped 1) across wave progression" if ok else "Enemy count did not stay fixed to arena default"
+		"Spawns fixed-stat Adventurer every 3s (+10g kill) while alive enemies <= 1 and stops at > 1" if ok else "Eternal spawn threshold or fixed enemy profile failed"
 	)
 
 
@@ -438,60 +445,63 @@ static func _test_dynamic_side_hud_partition_and_layout() -> Dictionary:
 	)
 
 
-static func _test_wipe_persists_enemy_hp_and_wave() -> Dictionary:
-	var slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0, 2)
-	var e0: String = "arena_1_enemy_w1_0"
-	var e1: String = "arena_1_enemy_w1_1"
-	slot.record_wiped_enemy_hp(e0, 17)
-	slot.record_wiped_enemy_hp(e1, 0)
-	var persisted_ok: bool = (
-		slot.enemy_phase_persisted
-		and slot.has_persisted_enemy(e0)
-		and not slot.has_persisted_enemy(e1)
-		and slot.get_persisted_enemy_hp(e0, 100) == 17
-		and slot.wave_number == 1
-	)
-	slot.clear_persisted_enemies()
-	var cleared_ok: bool = (
-		not slot.enemy_phase_persisted
-		and slot.get_persisted_enemy_hp(e0, 100) == 100
-	)
-	var ok: bool = persisted_ok and cleared_ok
+static func _test_eternal_battle_lifecycle_never_ends() -> Dictionary:
+	var fighter_scene: PackedScene = load(BASE_FIGHTER_PATH) as PackedScene
+	var blue_profile: FighterProfile = load(BLUE_FIGHTER_PATH) as FighterProfile
+	var p1 := fighter_scene.instantiate() as Fighter
+	p1.initial_team_id = "player"
+	p1.initialize(blue_profile)
+
+	var bus: BattleEventBus = BattleEventBus.create_for_battle("eternal_test")
+	var lifecycle := BattleLifecycle.new()
+	lifecycle.initialize("eternal_test", bus)
+	var started_empty: bool = lifecycle.start_eternal() and lifecycle.get_state() == BattleLifecycle.State.RUNNING
+	var added: bool = lifecycle.register_hot_drop_fighter("p1", p1)
+	var snap: FighterDeathSnapshot = FighterDeathSnapshot.create_from_fighter(p1, "eternal_test", "p1")
+	lifecycle.register_death_snapshot(snap, "p1")
+	var still_running_after_wipe: bool = lifecycle.get_state() == BattleLifecycle.State.RUNNING and lifecycle.get_active_fighter_count() == 0
+
+	var p2 := fighter_scene.instantiate() as Fighter
+	p2.initial_team_id = "player"
+	p2.initialize(blue_profile)
+	var readded: bool = lifecycle.register_hot_drop_fighter("p2", p2)
+	var removed: bool = lifecycle.remove_fighter("p2")
+	var still_running_after_remove: bool = lifecycle.get_state() == BattleLifecycle.State.RUNNING and lifecycle.get_active_fighter_count() == 0
+
+	lifecycle.cleanup()
+	bus.clear_all_connections()
+	lifecycle.free()
+	p1.free()
+	var ok: bool = started_empty and added and still_running_after_wipe and readded and removed and still_running_after_remove
 	return _result(
-		"m1_wipe_enemy_persistence",
-		"M1 wipe persists enemy HP",
+		"m1_eternal_lifecycle",
+		"M1 eternal lifecycle never ends",
 		ok,
-		"Kept surviving enemy at 17 HP, excluded dead enemy, stayed on wave 1, cleared on reset" if ok else "Wipe enemy persistence failed"
+		"Started empty, stayed RUNNING after wipe and live removal, and cleaned up safely" if ok else "Eternal lifecycle check failed"
 	)
 
 
 static func _test_auto_rejoin_decision_rules() -> Dictionary:
 	var arch: GladiatorArchetype = GladiatorCatalog.get_by_id("penitent")
 	var rec: GladiatorRecord = GladiatorRecord.create_from_archetype("r1", arch)
-	var live_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
-	live_slot.wave_active = true
-	var wiped_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
-	wiped_slot.record_wiped_enemy_hp("arena_1_enemy_w1_0", 20)
-	var idle_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+	var slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
 
-	var barracks_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, live_slot) == ""
+	var barracks_ignored: bool = not BarracksWaveCoordinator.should_auto_rejoin(rec, slot)
 	rec.location_kind = GladiatorRecord.LocationKind.ARENA
 	rec.arena_id = "arena_1"
-	var live_hot_drop: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, live_slot) == "hot_drop"
-	var wiped_rejoin: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, wiped_slot) == "rejoin_wave"
-	var idle_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, idle_slot) == ""
+	var arena_rejoins: bool = BarracksWaveCoordinator.should_auto_rejoin(rec, slot)
 	rec.is_ko = true
-	var ko_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, wiped_slot) == ""
+	var ko_ignored: bool = not BarracksWaveCoordinator.should_auto_rejoin(rec, slot)
 	rec.is_ko = false
-	rec.in_combat = true
-	var combat_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, live_slot) == ""
+	rec.hp = 0
+	var zero_hp_ignored: bool = not BarracksWaveCoordinator.should_auto_rejoin(rec, slot)
 
-	var ok: bool = barracks_ignored and live_hot_drop and wiped_rejoin and idle_ignored and ko_ignored and combat_ignored
+	var ok: bool = barracks_ignored and arena_rejoins and ko_ignored and zero_hp_ignored
 	return _result(
 		"m1_auto_rejoin_rules",
 		"M1 auto-rejoin on respawn",
 		ok,
-		"Hot-dropped into live waves, rejoined held post-wipe waves, and skipped barracks/KO/in-combat/idle" if ok else "Auto-rejoin decision rules failed"
+		"Auto-rejoined ready arena fighters and skipped barracks/KO/0-HP records" if ok else "Auto-rejoin decision rules failed"
 	)
 #endregion
 

@@ -17,7 +17,6 @@ const GLADIATOR_CHIP_SCENE: PackedScene = preload("res://barracks/Components/Gla
 @export var slots_label: Label
 @export var roll_button: Button
 @export var upgrade_slots_button: Button
-@export var auto_wave_button: Button
 @export var message_label: Label
 @export var barracks_drop_zone: BarracksDropZone
 @export var barracks_roster_container: HBoxContainer
@@ -31,7 +30,6 @@ var _arena_cards: Dictionary[String, BarracksArenaCard] = {}
 var _arena_order: Array[String] = ["arena_1"]
 var _barracks_chips: Dictionary[String, GladiatorChip] = {}
 var _selected_id: String = ""
-var _auto_wave_enabled: bool = true
 var _ui_refresh_accum: float = 0.0
 #endregion
 
@@ -51,8 +49,7 @@ func _ready() -> void:
 	_wave_coordinator.state_changed.connect(_refresh_all)
 
 	_seed_starting_onboarding_rolls()
-	for arena_id: String in _arena_order:
-		_wave_coordinator.preview_arena_huds(arena_id)
+	_wave_coordinator.start_eternal_arenas()
 	_refresh_all()
 
 
@@ -64,7 +61,6 @@ func _validate_dependencies() -> bool:
 		and RequiredDependency.validate(slots_label, "BarracksView", "slots_label")
 		and RequiredDependency.validate(roll_button, "BarracksView", "roll_button")
 		and RequiredDependency.validate(upgrade_slots_button, "BarracksView", "upgrade_slots_button")
-		and RequiredDependency.validate(auto_wave_button, "BarracksView", "auto_wave_button")
 		and RequiredDependency.validate(barracks_drop_zone, "BarracksView", "barracks_drop_zone")
 		and RequiredDependency.validate(barracks_roster_container, "BarracksView", "barracks_roster_container")
 		and RequiredDependency.validate(arena_card_1, "BarracksView", "arena_card_1")
@@ -73,7 +69,16 @@ func _validate_dependencies() -> bool:
 
 func _setup_arenas() -> void:
 	var configs: Array[Dictionary] = [
-		{"id": "arena_1", "name": "Arena 1", "max_slots": 0, "default_enemies": 1, "card": arena_card_1},
+		{
+			"id": "arena_1",
+			"name": "Arena 1",
+			"max_slots": 0,
+			"enemy_archetype": BarracksConfig.STARTING_ARENA_ENEMY_ARCHETYPE_ID,
+			"enemy_threshold": BarracksConfig.STARTING_ARENA_ENEMY_THRESHOLD,
+			"spawn_interval": BarracksConfig.ENEMY_SPAWN_INTERVAL_SECONDS,
+			"kill_gold": BarracksConfig.ENEMY_KILL_GOLD_REWARD,
+			"card": arena_card_1,
+		},
 	]
 	for cfg: Dictionary in configs:
 		var id: String = str(cfg["id"])
@@ -81,14 +86,16 @@ func _setup_arenas() -> void:
 			id,
 			str(cfg["name"]),
 			int(cfg["max_slots"]),
-			int(cfg["default_enemies"])
+			str(cfg["enemy_archetype"]),
+			int(cfg["enemy_threshold"]),
+			float(cfg["spawn_interval"]),
+			int(cfg["kill_gold"])
 		)
 		var card: BarracksArenaCard = cfg["card"] as BarracksArenaCard
 		_arena_states[id] = slot
 		_arena_cards[id] = card
 		card.initialize(slot, Callable(self, "_can_drop_on_arena"))
 		card.gladiator_dropped.connect(_on_gladiator_dropped_on_arena)
-		card.start_wave_requested.connect(_on_start_wave_requested)
 		card.assign_selected_requested.connect(_on_assign_selected_requested)
 
 
@@ -99,7 +106,11 @@ func _seed_starting_onboarding_rolls() -> void:
 	var record: GladiatorRecord = _roster.add_gladiator(anchor)
 	if record != null:
 		_selected_id = record.instance_id
-		_set_message("Roll 1 recruited: %s (Anchor · %s). Roll next for Synergy Partner!" % [record.display_name, record.synergy_tag])
+		_set_message("Recruited %s (%s). Drag to Arena 1 — enemies spawn every %.0fs!" % [
+			record.display_name,
+			record.synergy_tag,
+			BarracksConfig.ENEMY_SPAWN_INTERVAL_SECONDS,
+		])
 
 
 func _connect_ui_signals() -> void:
@@ -107,7 +118,6 @@ func _connect_ui_signals() -> void:
 	sandbox_button.pressed.connect(_on_sandbox_pressed)
 	roll_button.pressed.connect(_on_roll_pressed)
 	upgrade_slots_button.pressed.connect(_on_upgrade_slots_pressed)
-	auto_wave_button.pressed.connect(_on_toggle_auto_wave)
 	barracks_drop_zone.configure(Callable(self, "_can_drop_on_barracks"))
 	barracks_drop_zone.gladiator_dropped.connect(_on_gladiator_dropped_on_barracks)
 
@@ -125,8 +135,6 @@ func _exit_tree() -> void:
 			continue
 		if card.gladiator_dropped.is_connected(_on_gladiator_dropped_on_arena):
 			card.gladiator_dropped.disconnect(_on_gladiator_dropped_on_arena)
-		if card.start_wave_requested.is_connected(_on_start_wave_requested):
-			card.start_wave_requested.disconnect(_on_start_wave_requested)
 		if card.assign_selected_requested.is_connected(_on_assign_selected_requested):
 			card.assign_selected_requested.disconnect(_on_assign_selected_requested)
 	for chip: GladiatorChip in _barracks_chips.values():
@@ -146,7 +154,7 @@ func _process(delta: float) -> void:
 			_set_message("%d gladiator(s) respawned and rejoined battle!" % rejoined)
 		else:
 			_set_message("%d gladiator(s) recovered to full HP." % respawned.size())
-	_wave_coordinator.tick_waves(delta, _auto_wave_enabled)
+	_wave_coordinator.tick_spawns(delta)
 
 	_ui_refresh_accum += delta
 	if _ui_refresh_accum >= 0.12:
@@ -204,20 +212,15 @@ func _execute_assign_to_arena(arena_id: String, gladiator_id: String) -> void:
 		_set_message("%s is in active combat and cannot be moved." % record.get_display_title())
 		return
 	var previous_arena_id: String = record.arena_id if not record.is_in_barracks() else ""
-	if not _roster.assign_to_arena(gladiator_id, arena_id, slot.max_player_slots, slot.wave_active):
-		_set_message("Cannot assign %s to %s (KO or already assigned)." % [record.get_display_title(), slot.display_name])
+	if not _roster.assign_to_arena(gladiator_id, arena_id, slot.max_player_slots, false):
+		_set_message("Cannot deploy %s to %s (KO or already assigned)." % [record.get_display_title(), slot.display_name])
 		return
 
 	if not previous_arena_id.is_empty():
+		_wave_coordinator.remove_gladiator_from_arena(previous_arena_id, gladiator_id)
 		_wave_coordinator.recompute_arena_synergy(previous_arena_id)
-		_wave_coordinator.preview_arena_huds(previous_arena_id)
-	_wave_coordinator.recompute_arena_synergy(arena_id)
-
-	if slot.wave_active:
-		_wave_coordinator.hot_drop_gladiator(arena_id, record)
-	else:
-		_wave_coordinator.preview_arena_huds(arena_id)
-		_set_message("Assigned %s to %s." % [record.get_display_title(), slot.display_name])
+		_wave_coordinator.apply_live_upgrades_for_arena(previous_arena_id)
+	_wave_coordinator.deploy_gladiator(arena_id, record)
 	_refresh_all()
 
 
@@ -225,16 +228,14 @@ func _recall_gladiator(gladiator_id: String) -> void:
 	var record: GladiatorRecord = _roster.get_record(gladiator_id)
 	if record == null:
 		return
-	if not record.can_drag():
-		_set_message("%s is locked in combat — wait for bout end to recall." % record.get_display_title())
-		return
 	var previous_arena_id: String = record.arena_id
 	if not _roster.recall_to_barracks(gladiator_id):
 		_set_message("Barracks full (%d/%d). Upgrade slots or sell a gladiator." % [_roster.get_barracks_count(), _roster.barracks_capacity])
 		return
 	if not previous_arena_id.is_empty():
+		_wave_coordinator.remove_gladiator_from_arena(previous_arena_id, gladiator_id)
 		_wave_coordinator.recompute_arena_synergy(previous_arena_id)
-		_wave_coordinator.preview_arena_huds(previous_arena_id)
+		_wave_coordinator.apply_live_upgrades_for_arena(previous_arena_id)
 	_set_message("Recalled %s to Barracks (high regen active)." % record.get_display_title())
 	_refresh_all()
 #endregion
@@ -285,8 +286,9 @@ func _on_sell_gladiator(gladiator_id: String) -> void:
 	_roster.remove_record(gladiator_id)
 	_economy.add_gold(refund)
 	if not old_arena.is_empty():
+		_wave_coordinator.remove_gladiator_from_arena(old_arena, gladiator_id)
 		_wave_coordinator.recompute_arena_synergy(old_arena)
-		_wave_coordinator.preview_arena_huds(old_arena)
+		_wave_coordinator.apply_live_upgrades_for_arena(old_arena)
 	if _selected_id == gladiator_id:
 		_selected_id = ""
 	_set_message("Sold %s for +%dg (%d%% of cumulative %dg)." % [
@@ -307,19 +309,8 @@ func _on_gladiator_dropped_on_barracks(gladiator_id: String) -> void:
 	_recall_gladiator(gladiator_id)
 
 
-func _on_start_wave_requested(arena_id: String) -> void:
-	if not _wave_coordinator.start_wave(arena_id):
-		_set_message("Assign at least one ready gladiator to start the wave.")
-	_refresh_all()
-
-
 func _on_assign_selected_requested(arena_id: String) -> void:
 	_assign_selected_to_arena(arena_id)
-
-
-func _on_toggle_auto_wave() -> void:
-	_auto_wave_enabled = not _auto_wave_enabled
-	auto_wave_button.text = "Auto-Waves: ON" if _auto_wave_enabled else "Auto-Waves: OFF"
 
 
 func _on_chip_selected(gladiator_id: String) -> void:
@@ -364,8 +355,9 @@ func _refresh_all() -> void:
 		var slot: ArenaSlotState = _arena_states[arena_id]
 		var card: BarracksArenaCard = _arena_cards[arena_id]
 		var assigned: Array[GladiatorRecord] = _roster.get_arena_records(arena_id)
+		var alive_enemies: int = _wave_coordinator.get_alive_enemy_count(arena_id)
 		var can_assign_sel: bool = not _selected_id.is_empty() and _can_drop_on_arena(arena_id, _selected_id)
-		card.update_header(slot, assigned.size(), can_assign_sel)
+		card.update_header(slot, assigned.size(), alive_enemies, can_assign_sel)
 
 	# Keep all owned gladiators in the Barracks strip; deployed ones display "In Arena" instead of bouncing.
 	_sync_chip_container(barracks_roster_container, all_records, false, _barracks_chips)

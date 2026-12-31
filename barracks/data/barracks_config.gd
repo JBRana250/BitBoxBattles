@@ -31,7 +31,7 @@ const SYNERGY_HP_BONUS_PCT: float = 0.15
 const SYNERGY_ATK_BONUS_PCT: float = 0.15
 #endregion
 
-#region Regen, Respawn & Waves
+#region Regen, Respawn & Eternal Arena Spawning
 const BARRACKS_REGEN_HP_PER_SEC: float = 16.0
 const ARENA_BETWEEN_ROUNDS_REGEN_HP_PER_SEC: float = 3.0
 const COMBAT_BASE_REGEN_HP_PER_SEC: float = 0.0
@@ -40,12 +40,10 @@ const RESPAWN_BASE_SECONDS: float = 3.5
 const RESPAWN_PER_STAR_SECONDS: float = 2.0
 const RESPAWN_PER_STRENGTH_SECOND: float = 0.45
 
-const WAVE_INTERVAL_SECONDS: float = 4.0
-const WAVE_BASE_GOLD_REWARD: int = 22
-const WAVE_GOLD_PER_NUMBER: int = 6
-const WAVE_GOLD_DRAW_RATIO: float = 0.50
-const WAVE_ENEMY_HP_SCALE_PER_WAVE: float = 0.08
-const WAVE_ENEMY_DMG_SCALE_PER_WAVE: float = 0.06
+const STARTING_ARENA_ENEMY_ARCHETYPE_ID: String = "adventurer"
+const STARTING_ARENA_ENEMY_THRESHOLD: int = 1
+const ENEMY_SPAWN_INTERVAL_SECONDS: float = 3.0
+const ENEMY_KILL_GOLD_REWARD: int = 10
 #endregion
 
 #region Seeded Onboarding Sequence

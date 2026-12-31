@@ -5,7 +5,6 @@ extends PanelContainer
 
 #region Signals
 signal gladiator_dropped(arena_id: String, gladiator_id: String)
-signal start_wave_requested(arena_id: String)
 signal assign_selected_requested(arena_id: String)
 #endregion
 
@@ -17,7 +16,6 @@ signal assign_selected_requested(arena_id: String)
 @export var synergy_label: Label
 @export var status_label: Label
 @export var assign_button: Button
-@export var wave_button: Button
 @export var drop_overlay: ColorRect
 
 var arena_id: String = ""
@@ -29,8 +27,6 @@ var _can_accept_drop_cb: Callable = Callable()
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	if is_instance_valid(wave_button):
-		wave_button.pressed.connect(_on_wave_pressed)
 	if is_instance_valid(assign_button):
 		assign_button.pressed.connect(_on_assign_pressed)
 	if is_instance_valid(drop_overlay):
@@ -64,8 +60,6 @@ func _validate_dependencies() -> bool:
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(wave_button) and wave_button.pressed.is_connected(_on_wave_pressed):
-		wave_button.pressed.disconnect(_on_wave_pressed)
 	if is_instance_valid(assign_button) and assign_button.pressed.is_connected(_on_assign_pressed):
 		assign_button.pressed.disconnect(_on_assign_pressed)
 	_initialized = false
@@ -96,10 +90,20 @@ func _fit_camera_to_viewport() -> void:
 		camera.zoom = Vector2(fit_zoom, fit_zoom)
 
 
-func update_header(slot_state: ArenaSlotState, assigned_count: int, can_assign_selected: bool) -> void:
+func update_header(
+	slot_state: ArenaSlotState,
+	assigned_count: int,
+	alive_enemies: int,
+	can_assign_selected: bool
+) -> void:
 	if slot_state == null:
 		return
-	wave_label.text = "Wave %d · %s" % [slot_state.wave_number, slot_state.get_slot_summary(assigned_count)]
+	wave_label.text = "%s · Enemies: %d · Kills: %d (+%dg)" % [
+		slot_state.get_slot_summary(assigned_count),
+		alive_enemies,
+		slot_state.enemies_killed,
+		slot_state.kill_gold_reward,
+	]
 	if slot_state.active_synergy_tag.is_empty():
 		synergy_label.text = "No synergy"
 		synergy_label.add_theme_color_override("font_color", Color(0.557, 0.596, 0.678, 1.0))
@@ -109,29 +113,16 @@ func update_header(slot_state: ArenaSlotState, assigned_count: int, can_assign_s
 		synergy_label.text = "%s +%d%% HP / +%d%% ATK" % [slot_state.active_synergy_tag, hp_pct, atk_pct]
 		synergy_label.add_theme_color_override("font_color", Color(0.549, 0.878, 0.702, 1.0))
 
-	if slot_state.wave_active:
-		status_label.text = "LIVE · Flexible (hot-drop OK, no i-frames)"
-		status_label.add_theme_color_override("font_color", Color(0.98, 0.78, 0.42, 1.0))
-	elif slot_state.enemy_phase_persisted:
-		status_label.text = "%s · Enemy HP kept (rejoin wave)" % slot_state.last_outcome_label
-		status_label.add_theme_color_override("font_color", Color(0.98, 0.68, 0.56, 1.0))
+	if slot_state.can_spawn_enemy(alive_enemies):
+		status_label.text = "Next enemy in %.1fs · Recall/sell anytime" % maxf(slot_state.enemy_spawn_timer, 0.0)
+		status_label.add_theme_color_override("font_color", Color(0.68, 0.78, 0.90, 1.0))
 	else:
-		status_label.text = "%s · Next wave in %.1fs" % [slot_state.last_outcome_label, maxf(slot_state.wave_timer_remaining, 0.0)]
-		status_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.85, 1.0))
+		status_label.text = "Enemy cap reached (%d alive) · Recall/sell anytime" % alive_enemies
+		status_label.add_theme_color_override("font_color", Color(0.98, 0.78, 0.42, 1.0))
 
-	if is_instance_valid(wave_button):
-		if slot_state.wave_active:
-			wave_button.text = "Active"
-			wave_button.disabled = true
-		elif slot_state.enemy_phase_persisted:
-			wave_button.text = "Rejoin Wave"
-			wave_button.disabled = false
-		else:
-			wave_button.text = "Next Wave"
-			wave_button.disabled = false
 	if is_instance_valid(assign_button):
 		assign_button.disabled = not can_assign_selected
-		assign_button.text = "Hot-Drop" if slot_state.wave_active else "Assign"
+		assign_button.text = "Deploy"
 
 
 func get_event_bus() -> BattleEventBus:
@@ -172,10 +163,6 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 #endregion
 
 #region Signal Handlers
-func _on_wave_pressed() -> void:
-	start_wave_requested.emit(arena_id)
-
-
 func _on_assign_pressed() -> void:
 	assign_selected_requested.emit(arena_id)
 #endregion
