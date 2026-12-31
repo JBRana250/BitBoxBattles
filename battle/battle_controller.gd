@@ -17,11 +17,17 @@ extends Node
 @export var lifecycle: BattleLifecycle
 @export var left_fighter_hud: FighterSideHud
 @export var right_fighter_hud: FighterSideHud
+@export var side_hud_scene: PackedScene
+@export var left_hud_container: Node2D
+@export var right_hud_container: Node2D
+@export var hud_vertical_spacing: float = 78.0
 
 var event_bus: BattleEventBus
 var _spawner: BattleFighterSpawner
 var _initialized: bool = false
 var _paused: bool = false
+var _left_dynamic_huds: Array[FighterSideHud] = []
+var _right_dynamic_huds: Array[FighterSideHud] = []
 #endregion
 
 #region Initialization
@@ -106,6 +112,7 @@ func hot_drop_fighter(entry: FighterSpawnEntry) -> Fighter:
 				fighter.get_parent().remove_child(fighter)
 			fighter.queue_free()
 		return null
+	_append_dynamic_hud_for_entry(entry)
 	return fighter
 
 
@@ -156,6 +163,7 @@ func reset_battle() -> void:
 
 func cleanup_battle() -> void:
 	reset_battle()
+	_free_dynamic_huds()
 	if event_bus != null:
 		event_bus.clear_all_connections()
 	_initialized = false
@@ -167,7 +175,16 @@ func _exit_tree() -> void:
 
 #region Fighter Side HUDs
 func has_side_huds() -> bool:
-	return left_fighter_hud != null or right_fighter_hud != null
+	return (
+		left_fighter_hud != null
+		or right_fighter_hud != null
+		or left_hud_container != null
+		or right_hud_container != null
+	)
+
+
+func _uses_dynamic_huds() -> bool:
+	return side_hud_scene != null and (left_hud_container != null or right_hud_container != null)
 
 
 func _get_fighter_huds() -> Array[FighterSideHud]:
@@ -180,6 +197,13 @@ func _get_fighter_huds() -> Array[FighterSideHud]:
 
 
 func preview_fighter_huds() -> void:
+	if _uses_dynamic_huds():
+		var partitioned: Dictionary = partition_hud_entries(spawn_entries)
+		var left_entries: Array[FighterSpawnEntry] = partitioned["left"]
+		var right_entries: Array[FighterSpawnEntry] = partitioned["right"]
+		_sync_dynamic_hud_side(left_hud_container, _left_dynamic_huds, left_entries, false)
+		_sync_dynamic_hud_side(right_hud_container, _right_dynamic_huds, right_entries, false)
+		return
 	var huds: Array[FighterSideHud] = _get_fighter_huds()
 	var entries: Array[FighterSpawnEntry] = _resolve_hud_entries()
 	for i: int in range(huds.size()):
@@ -200,6 +224,13 @@ func _preview_fighter_huds() -> void:
 func _bind_fighter_huds() -> void:
 	if event_bus == null:
 		return
+	if _uses_dynamic_huds():
+		var partitioned: Dictionary = partition_hud_entries(spawn_entries)
+		var left_entries: Array[FighterSpawnEntry] = partitioned["left"]
+		var right_entries: Array[FighterSpawnEntry] = partitioned["right"]
+		_sync_dynamic_hud_side(left_hud_container, _left_dynamic_huds, left_entries, true)
+		_sync_dynamic_hud_side(right_hud_container, _right_dynamic_huds, right_entries, true)
+		return
 	var huds: Array[FighterSideHud] = _get_fighter_huds()
 	var entries: Array[FighterSpawnEntry] = _resolve_hud_entries()
 	for i: int in range(huds.size()):
@@ -213,30 +244,146 @@ func _bind_fighter_huds() -> void:
 			hud.visible = false
 
 
-func _resolve_hud_entries() -> Array[FighterSpawnEntry]:
-	var left_entry: FighterSpawnEntry = null
-	var right_entry: FighterSpawnEntry = null
+func _sync_dynamic_hud_side(
+	container: Node2D,
+	hud_list: Array[FighterSideHud],
+	entries: Array[FighterSpawnEntry],
+	bind_live: bool
+) -> void:
+	if not is_instance_valid(container):
+		return
+	var valid_entries: Array[FighterSpawnEntry] = []
+	for entry: FighterSpawnEntry in entries:
+		if entry != null and entry.profile != null:
+			valid_entries.append(entry)
+
+	while hud_list.size() > valid_entries.size():
+		var extra: FighterSideHud = hud_list.pop_back() as FighterSideHud
+		if is_instance_valid(extra):
+			extra.clear_binding()
+			if extra.get_parent() == container:
+				container.remove_child(extra)
+			extra.queue_free()
+
+	while hud_list.size() < valid_entries.size():
+		var instance: Node = side_hud_scene.instantiate()
+		var hud: FighterSideHud = instance as FighterSideHud
+		if hud == null:
+			if is_instance_valid(instance):
+				instance.queue_free()
+			break
+		container.add_child(hud)
+		hud_list.append(hud)
+
+	var count: int = hud_list.size()
+	for i: int in range(count):
+		var hud: FighterSideHud = hud_list[i]
+		var entry: FighterSpawnEntry = valid_entries[i]
+		hud.position = Vector2(0.0, compute_hud_slot_y(i, count, hud_vertical_spacing))
+		hud.visible = true
+		if bind_live and event_bus != null:
+			hud.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
+		else:
+			hud.display_profile(entry.profile)
+
+
+func _append_dynamic_hud_for_entry(entry: FighterSpawnEntry) -> void:
+	if not _uses_dynamic_huds() or event_bus == null or entry == null or entry.profile == null:
+		return
+	var container: Node2D = left_hud_container
+	var hud_list: Array[FighterSideHud] = _left_dynamic_huds
+	if entry.team_id == "enemy" or (entry.team_id != "player" and _right_dynamic_huds.size() < _left_dynamic_huds.size()):
+		container = right_hud_container
+		hud_list = _right_dynamic_huds
+	if not is_instance_valid(container):
+		return
+	for existing: FighterSideHud in hud_list:
+		if is_instance_valid(existing) and existing.get_bound_fighter_id() == entry.fighter_id:
+			existing.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
+			return
+	var instance: Node = side_hud_scene.instantiate()
+	var hud: FighterSideHud = instance as FighterSideHud
+	if hud == null:
+		if is_instance_valid(instance):
+			instance.queue_free()
+		return
+	container.add_child(hud)
+	hud_list.append(hud)
+	hud.visible = true
+	hud.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
+	var count: int = hud_list.size()
+	for i: int in range(count):
+		if is_instance_valid(hud_list[i]):
+			hud_list[i].position = Vector2(0.0, compute_hud_slot_y(i, count, hud_vertical_spacing))
+
+
+static func partition_hud_entries(entries: Array[FighterSpawnEntry]) -> Dictionary:
+	var left: Array[FighterSpawnEntry] = []
+	var right: Array[FighterSpawnEntry] = []
 	var has_teams: bool = false
-	for entry: FighterSpawnEntry in spawn_entries:
+	for entry: FighterSpawnEntry in entries:
 		if entry == null:
 			continue
 		if entry.team_id == "player":
 			has_teams = true
-			if left_entry == null:
-				left_entry = entry
+			left.append(entry)
 		elif entry.team_id == "enemy":
 			has_teams = true
-			if right_entry == null:
-				right_entry = entry
-	if has_teams:
-		return [left_entry, right_entry]
+			right.append(entry)
+	if not has_teams:
+		var idx: int = 0
+		for entry: FighterSpawnEntry in entries:
+			if entry == null:
+				continue
+			if idx % 2 == 0:
+				left.append(entry)
+			else:
+				right.append(entry)
+			idx += 1
+	return {"left": left, "right": right}
+
+
+static func compute_hud_slot_y(index: int, total_count: int, spacing: float = 78.0, max_span: float = 540.0) -> float:
+	if total_count <= 1:
+		return 0.0
+	var effective_spacing: float = minf(spacing, max_span / maxf(float(total_count - 1), 1.0))
+	return (float(index) - float(total_count - 1) * 0.5) * effective_spacing
+
+
+func _resolve_hud_entries() -> Array[FighterSpawnEntry]:
+	var partitioned: Dictionary = partition_hud_entries(spawn_entries)
+	var left_entries: Array[FighterSpawnEntry] = partitioned["left"]
+	var right_entries: Array[FighterSpawnEntry] = partitioned["right"]
 	return [
-		spawn_entries[0] if spawn_entries.size() > 0 else null,
-		spawn_entries[1] if spawn_entries.size() > 1 else null,
+		left_entries[0] if not left_entries.is_empty() else null,
+		right_entries[0] if not right_entries.is_empty() else null,
 	]
 
 
 func _clear_fighter_huds() -> void:
 	for hud: FighterSideHud in _get_fighter_huds():
 		hud.clear_binding()
+	for hud: FighterSideHud in _left_dynamic_huds:
+		if is_instance_valid(hud):
+			hud.clear_binding()
+	for hud: FighterSideHud in _right_dynamic_huds:
+		if is_instance_valid(hud):
+			hud.clear_binding()
+
+
+func _free_dynamic_huds() -> void:
+	for hud: FighterSideHud in _left_dynamic_huds:
+		if is_instance_valid(hud):
+			hud.clear_binding()
+			if hud.get_parent() != null:
+				hud.get_parent().remove_child(hud)
+			hud.queue_free()
+	for hud: FighterSideHud in _right_dynamic_huds:
+		if is_instance_valid(hud):
+			hud.clear_binding()
+			if hud.get_parent() != null:
+				hud.get_parent().remove_child(hud)
+			hud.queue_free()
+	_left_dynamic_huds.clear()
+	_right_dynamic_huds.clear()
 #endregion

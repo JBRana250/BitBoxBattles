@@ -18,7 +18,6 @@ signal assign_selected_requested(arena_id: String)
 @export var status_label: Label
 @export var assign_button: Button
 @export var wave_button: Button
-@export var assigned_container: VBoxContainer
 @export var drop_overlay: ColorRect
 
 var arena_id: String = ""
@@ -61,7 +60,6 @@ func _validate_dependencies() -> bool:
 		and RequiredDependency.validate(wave_label, "BarracksArenaCard", "wave_label")
 		and RequiredDependency.validate(synergy_label, "BarracksArenaCard", "synergy_label")
 		and RequiredDependency.validate(status_label, "BarracksArenaCard", "status_label")
-		and RequiredDependency.validate(assigned_container, "BarracksArenaCard", "assigned_container")
 	)
 
 
@@ -124,14 +122,6 @@ func update_header(slot_state: ArenaSlotState, assigned_count: int, can_assign_s
 	if is_instance_valid(assign_button):
 		assign_button.disabled = not can_assign_selected
 		assign_button.text = "Hot-Drop" if slot_state.wave_active else "Assign"
-
-
-func clear_assigned_chips() -> void:
-	if not is_instance_valid(assigned_container):
-		return
-	for child: Node in assigned_container.get_children():
-		assigned_container.remove_child(child)
-		child.queue_free()
 
 
 func get_event_bus() -> BattleEventBus:

@@ -15,7 +15,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/big_hit.wav" id="13_sfx_big_hit"]
 [ext_resource type="PackedScene" path="res://battle/effects/speed_trail_effect.tscn" id="14_speed_trail"]
 [ext_resource type="PackedScene" path="res://battle/effects/fighter_death_explosion_effect.tscn" id="15_death_explosion"]
-[ext_resource type="PackedScene" path="res://battle/Components/FighterSideHud/fighter_side_hud.tscn" id="16_side_hud"]
+[ext_resource type="PackedScene" path="res://battle/Components/FighterSideHud/fighter_compact_hud.tscn" id="16_side_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.078, 0.09, 0.114, 1)
@@ -46,7 +46,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.2, 0.235, 0.306, 1)
 
-[node name="BarracksArenaCard" type="PanelContainer" node_paths=PackedStringArray("controller", "title_label", "wave_label", "synergy_label", "status_label", "assign_button", "wave_button", "assigned_container", "drop_overlay")]
+[node name="BarracksArenaCard" type="PanelContainer" node_paths=PackedStringArray("controller", "title_label", "wave_label", "synergy_label", "status_label", "assign_button", "wave_button", "drop_overlay")]
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -58,7 +58,6 @@ synergy_label = NodePath("VBox/Header/HeaderVBox/InfoRow/SynergyLabel")
 status_label = NodePath("VBox/Header/HeaderVBox/StatusRow/StatusLabel")
 assign_button = NodePath("VBox/Header/HeaderVBox/StatusRow/AssignButton")
 wave_button = NodePath("VBox/Header/HeaderVBox/StatusRow/WaveButton")
-assigned_container = NodePath("VBox/FooterScroll/FooterMargin/AssignedContainer")
 drop_overlay = NodePath("VBox/ArenaMargin/ViewportFrame/DropOverlay")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -171,7 +170,7 @@ color = Color(0.09, 0.102, 0.129, 1)
 [node name="Camera2D" type="Camera2D" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport"]
 zoom = Vector2(0.55, 0.55)
 
-[node name="BattleController" type="Node" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport" node_paths=PackedStringArray("arena", "effect_host", "sfx_host", "lifecycle", "left_fighter_hud", "right_fighter_hud")]
+[node name="BattleController" type="Node" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport" node_paths=PackedStringArray("arena", "effect_host", "sfx_host", "lifecycle", "left_hud_container", "right_hud_container")]
 script = ExtResource("2_controller")
 auto_start = false
 fighter_scene = ExtResource("6_fighter")
@@ -179,17 +178,16 @@ arena = NodePath("BattleArena")
 effect_host = NodePath("BattleEffectHost")
 sfx_host = NodePath("BattleSfxHost")
 lifecycle = NodePath("BattleLifecycle")
-left_fighter_hud = NodePath("LeftFighterHud")
-right_fighter_hud = NodePath("RightFighterHud")
+side_hud_scene = ExtResource("16_side_hud")
+left_hud_container = NodePath("LeftHudContainer")
+right_hud_container = NodePath("RightHudContainer")
 
 [node name="BattleArena" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController" instance=ExtResource("3_arena")]
 
-[node name="LeftFighterHud" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController" instance=ExtResource("16_side_hud")]
-visible = false
+[node name="LeftHudContainer" type="Node2D" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController"]
 position = Vector2(-435, 0)
 
-[node name="RightFighterHud" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController" instance=ExtResource("16_side_hud")]
-visible = false
+[node name="RightHudContainer" type="Node2D" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController"]
 position = Vector2(435, 0)
 
 [node name="BattleEffectHost" type="Node2D" parent="VBox/ArenaMargin/ViewportFrame/SubViewportContainer/SubViewport/BattleController"]
@@ -219,21 +217,3 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.32, 0.62, 0.96, 0.16)
-
-[node name="FooterScroll" type="ScrollContainer" parent="VBox"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="FooterMargin" type="MarginContainer" parent="VBox/FooterScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 6
-
-[node name="AssignedContainer" type="VBoxContainer" parent="VBox/FooterScroll/FooterMargin"]
-layout_mode = 2
-theme_override_constants/separation = 5

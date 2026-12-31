@@ -25,6 +25,9 @@ static func run_all() -> Array[Dictionary]:
 		_test_gladiator_pen_hit_testing_and_drag_lock(),
 		_test_last_fighter_sell_guard(),
 		_test_flexible_arena_accepts_multiple_fighters(),
+		_test_fixed_arena_enemy_count(),
+		_test_fighter_team_outline_colors(),
+		_test_dynamic_side_hud_partition_and_layout(),
 	]
 #endregion
 
@@ -359,6 +362,77 @@ static func _test_flexible_arena_accepts_multiple_fighters() -> Dictionary:
 		"M1 flexible arena staging",
 		ok,
 		"Assigned 3 fighters to one flexible arena without rigid 1v1/2v1 tier locks" if ok else "Flexible arena assignment failed"
+	)
+
+
+static func _test_fixed_arena_enemy_count() -> Dictionary:
+	var default_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+	default_slot.wave_number = 10
+	var custom_slot: ArenaSlotState = ArenaSlotState.create("arena_custom", "Custom", 0, 3)
+	custom_slot.wave_number = 1
+	var clamped_slot: ArenaSlotState = ArenaSlotState.create("arena_clamped", "Clamped", 0, 0)
+	var ok: bool = (
+		default_slot.get_enemy_count() == 1
+		and custom_slot.get_enemy_count() == 3
+		and clamped_slot.get_enemy_count() == 1
+	)
+	return _result(
+		"m1_fixed_enemy_count",
+		"M1 fixed arena enemy count",
+		ok,
+		"Kept enemy count fixed to default (1, custom 3, min-clamped 1) across wave progression" if ok else "Enemy count did not stay fixed to arena default"
+	)
+
+
+static func _test_fighter_team_outline_colors() -> Dictionary:
+	var player_col: Color = FighterHitFlashComponent.get_outline_color_for_team("player")
+	var enemy_col: Color = FighterHitFlashComponent.get_outline_color_for_team("enemy")
+	var neutral_col: Color = FighterHitFlashComponent.get_outline_color_for_team("")
+	var is_white: bool = (
+		is_equal_approx(player_col.r, 1.0)
+		and is_equal_approx(player_col.g, 1.0)
+		and is_equal_approx(player_col.b, 1.0)
+	)
+	var ok: bool = player_col.a > 0.0 and is_white and enemy_col.a == 0.0 and neutral_col.a == 0.0
+	return _result(
+		"m1_team_outline_colors",
+		"M1 fighter team outline colors",
+		ok,
+		"Returned subtle white outline for player and transparent for enemy/neutral" if ok else "Team outline color mapping failed"
+	)
+
+
+static func _test_dynamic_side_hud_partition_and_layout() -> Dictionary:
+	var p1 := FighterSpawnEntry.new()
+	p1.team_id = "player"
+	var p2 := FighterSpawnEntry.new()
+	p2.team_id = "player"
+	var p3 := FighterSpawnEntry.new()
+	p3.team_id = "player"
+	var e1 := FighterSpawnEntry.new()
+	e1.team_id = "enemy"
+	var partitioned: Dictionary = BattleController.partition_hud_entries([p1, p2, p3, e1])
+	var left: Array[FighterSpawnEntry] = partitioned["left"]
+	var right: Array[FighterSpawnEntry] = partitioned["right"]
+	var single_y: float = BattleController.compute_hud_slot_y(0, 1, 78.0)
+	var pair_top: float = BattleController.compute_hud_slot_y(0, 2, 78.0)
+	var pair_bot: float = BattleController.compute_hud_slot_y(1, 2, 78.0)
+	var crowd_top: float = BattleController.compute_hud_slot_y(0, 10, 78.0, 540.0)
+	var crowd_bot: float = BattleController.compute_hud_slot_y(9, 10, 78.0, 540.0)
+	var ok: bool = (
+		left.size() == 3
+		and right.size() == 1
+		and is_equal_approx(single_y, 0.0)
+		and is_equal_approx(pair_top, -39.0)
+		and is_equal_approx(pair_bot, 39.0)
+		and crowd_top >= -270.1
+		and crowd_bot <= 270.1
+	)
+	return _result(
+		"m1_dynamic_side_huds",
+		"M1 dynamic side HUD stacks",
+		ok,
+		"Partitioned 3 player / 1 enemy HUDs and centered vertical spacing within viewport span" if ok else "Dynamic side HUD partitioning or layout failed"
 	)
 #endregion
 

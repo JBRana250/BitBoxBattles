@@ -1,6 +1,6 @@
 class_name BarracksView
 extends Control
-## Top-level UI coordinator for Milestone 1 Play mode (scenes/barracks.tscn).
+## Top-level UI coordinator for Milestone 1 Play mode (scenes/incremental.tscn).
 ## Connects the multi-arena dashboard, Barracks roster strip, drag/click/hotkey assignment, and economy UI.
 
 #region Constants
@@ -30,7 +30,6 @@ var _arena_states: Dictionary[String, ArenaSlotState] = {}
 var _arena_cards: Dictionary[String, BarracksArenaCard] = {}
 var _arena_order: Array[String] = ["arena_1"]
 var _barracks_chips: Dictionary[String, GladiatorChip] = {}
-var _arena_chips: Dictionary[String, GladiatorChip] = {}
 var _selected_id: String = ""
 var _auto_wave_enabled: bool = true
 var _ui_refresh_accum: float = 0.0
@@ -74,11 +73,16 @@ func _validate_dependencies() -> bool:
 
 func _setup_arenas() -> void:
 	var configs: Array[Dictionary] = [
-		{"id": "arena_1", "name": "Arena 1", "max_slots": 0, "card": arena_card_1},
+		{"id": "arena_1", "name": "Arena 1", "max_slots": 0, "default_enemies": 1, "card": arena_card_1},
 	]
 	for cfg: Dictionary in configs:
 		var id: String = str(cfg["id"])
-		var slot: ArenaSlotState = ArenaSlotState.create(id, str(cfg["name"]), int(cfg["max_slots"]))
+		var slot: ArenaSlotState = ArenaSlotState.create(
+			id,
+			str(cfg["name"]),
+			int(cfg["max_slots"]),
+			int(cfg["default_enemies"])
+		)
 		var card: BarracksArenaCard = cfg["card"] as BarracksArenaCard
 		_arena_states[id] = slot
 		_arena_cards[id] = card
@@ -127,10 +131,7 @@ func _exit_tree() -> void:
 			card.assign_selected_requested.disconnect(_on_assign_selected_requested)
 	for chip: GladiatorChip in _barracks_chips.values():
 		_disconnect_chip_signals(chip)
-	for chip: GladiatorChip in _arena_chips.values():
-		_disconnect_chip_signals(chip)
 	_barracks_chips.clear()
-	_arena_chips.clear()
 #endregion
 
 #region Frame Tick & Hotkeys
@@ -361,7 +362,6 @@ func _refresh_all() -> void:
 		var assigned: Array[GladiatorRecord] = _roster.get_arena_records(arena_id)
 		var can_assign_sel: bool = not _selected_id.is_empty() and _can_drop_on_arena(arena_id, _selected_id)
 		card.update_header(slot, assigned.size(), can_assign_sel)
-		_sync_chip_container(card.assigned_container, assigned, true, _arena_chips)
 
 	# Keep all owned gladiators in the Barracks strip; deployed ones display "In Arena" instead of bouncing.
 	_sync_chip_container(barracks_roster_container, all_records, false, _barracks_chips)

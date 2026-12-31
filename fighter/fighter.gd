@@ -20,6 +20,7 @@ extends RigidBody2D
 @export var state_machine_component: FighterStateMachineComponent
 @export var appearance_component: FighterAppearanceComponent
 @export var squash_stretch_component: FighterSquashStretchComponent
+@export var hit_flash_component: FighterHitFlashComponent
 @export var eca_runner_component: EcaRunnerComponent
 
 var runtime_state: FighterRuntimeState
@@ -101,6 +102,8 @@ func _initialize_properties(fighter_profile: FighterProfile) -> void:
 		collision_component.contact_cooldown_timer.wait_time = runtime_state.contact_cooldown
 	if not is_instance_valid(appearance_component):
 		fighter_sprite.texture = runtime_state.appearance_texture
+	if is_instance_valid(hit_flash_component):
+		hit_flash_component.apply_team_outline(runtime_state.team_id)
 
 
 func apply_live_stat_modifiers(

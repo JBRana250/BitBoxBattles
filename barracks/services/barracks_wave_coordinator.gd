@@ -114,7 +114,7 @@ func start_wave(arena_id: String) -> bool:
 		if entry != null:
 			entries.append(entry)
 
-	var enemy_count: int = slot.get_enemy_count(player_count)
+	var enemy_count: int = slot.get_enemy_count()
 	for e: int in range(enemy_count):
 		var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, e, enemy_count)
 		if enemy_entry != null:
@@ -148,13 +148,16 @@ func preview_arena_huds(arena_id: String) -> void:
 	var assigned: Array[GladiatorRecord] = _roster.get_arena_records(arena_id)
 	var ready_players: Array[GladiatorRecord] = _get_ready_gladiators(arena_id)
 	var preview_players: Array[GladiatorRecord] = ready_players if not ready_players.is_empty() else assigned
-	if not preview_players.is_empty():
-		var player_entry: FighterSpawnEntry = _build_player_spawn_entry(preview_players[0], slot, 0, preview_players.size())
+	var player_count: int = preview_players.size()
+	for i: int in range(player_count):
+		var player_entry: FighterSpawnEntry = _build_player_spawn_entry(preview_players[i], slot, i, player_count)
 		if player_entry != null:
 			entries.append(player_entry)
-	var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, 0, slot.get_enemy_count(maxi(preview_players.size(), 1)))
-	if enemy_entry != null:
-		entries.append(enemy_entry)
+	var enemy_count: int = slot.get_enemy_count()
+	for e: int in range(enemy_count):
+		var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, e, enemy_count)
+		if enemy_entry != null:
+			entries.append(enemy_entry)
 	card.controller.spawn_entries = entries
 	card.controller.preview_fighter_huds()
 

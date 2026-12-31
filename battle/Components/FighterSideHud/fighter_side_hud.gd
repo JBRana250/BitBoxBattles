@@ -41,14 +41,7 @@ func _validate_dependencies() -> bool:
 	return (
 		RequiredDependency.validate(card_panel, "FighterSideHud", "card_panel")
 		and RequiredDependency.validate(sprite_rect, "FighterSideHud", "sprite_rect")
-		and RequiredDependency.validate(name_label, "FighterSideHud", "name_label")
 		and RequiredDependency.validate(health_bar, "FighterSideHud", "health_bar")
-		and RequiredDependency.validate(health_label, "FighterSideHud", "health_label")
-		and RequiredDependency.validate(max_hp_value_label, "FighterSideHud", "max_hp_value_label")
-		and RequiredDependency.validate(mass_value_label, "FighterSideHud", "mass_value_label")
-		and RequiredDependency.validate(damage_value_label, "FighterSideHud", "damage_value_label")
-		and RequiredDependency.validate(knockback_value_label, "FighterSideHud", "knockback_value_label")
-		and RequiredDependency.validate(cooldown_value_label, "FighterSideHud", "cooldown_value_label")
 	)
 
 

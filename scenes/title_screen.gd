@@ -3,7 +3,7 @@ extends Control
 ## Minimalistic entry screen linking to the Sandbox arena and Fighter Creator scenes.
 
 #region Constants
-const PLAY_SCENE_PATH: String = "res://scenes/barracks.tscn"
+const PLAY_SCENE_PATH: String = "res://scenes/incremental.tscn"
 const SANDBOX_SCENE_PATH: String = "res://scenes/sandbox.tscn"
 const FIGHTER_CREATOR_SCENE_PATH: String = "res://scenes/fighter_creator.tscn"
 const ASSET_GALLERY_SCENE_PATH: String = "res://scenes/asset_gallery.tscn"

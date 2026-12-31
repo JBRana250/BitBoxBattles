@@ -50,7 +50,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.173, 0.2, 0.259, 1)
 
-[node name="Barracks" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "auto_wave_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1")]
+[node name="Incremental" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "auto_wave_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -110,12 +110,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "Sandbox"
-
-[node name="TitleLabel" type="Label" parent="RootVBox/Header/HeaderRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
-theme_override_font_sizes/font_size = 14
-text = "BARRACKS"
 
 [node name="StatsRow" type="HBoxContainer" parent="RootVBox/Header/HeaderRow"]
 layout_mode = 2
