@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://barracks/Components/GladiatorPen/gladiator_pen.gd" id="1_pen"]
+[ext_resource type="PackedScene" uid="uid://qcxt3wsjsdkl" path="res://fighter/fighter.tscn" id="2_fighter"]
+[ext_resource type="Texture2D" uid="uid://cabptslfoaq22" path="res://assets/arena/arena_floor.svg" id="3_floor"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pen_walls"]
+friction = 0.0
+bounce = 1.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pen_h"]
+size = Vector2(628, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pen_v"]
+size = Vector2(24, 328)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pen_border"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.27, 0.35, 1)
+
+[node name="GladiatorPen" type="Control" node_paths=PackedStringArray("sub_viewport", "camera", "floor_sprite", "fighter_mount")]
+custom_minimum_size = Vector2(201, 96)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("1_pen")
+fighter_scene = ExtResource("2_fighter")
+sub_viewport = NodePath("SubViewportContainer/SubViewport")
+camera = NodePath("SubViewportContainer/SubViewport/Camera2D")
+floor_sprite = NodePath("SubViewportContainer/SubViewport/PenFloor")
+fighter_mount = NodePath("SubViewportContainer/SubViewport/FighterMount")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+own_world_2d = true
+handle_input_locally = false
+size = Vector2i(201, 96)
+render_target_update_mode = 4
+
+[node name="BgLayer" type="CanvasLayer" parent="SubViewportContainer/SubViewport"]
+layer = -10
+
+[node name="BgRect" type="ColorRect" parent="SubViewportContainer/SubViewport/BgLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.063, 0.075, 0.098, 1)
+
+[node name="Camera2D" type="Camera2D" parent="SubViewportContainer/SubViewport"]
+zoom = Vector2(0.32, 0.32)
+
+[node name="PenFloor" type="Sprite2D" parent="SubViewportContainer/SubViewport"]
+z_index = -5
+texture = ExtResource("3_floor")
+
+[node name="PenWalls" type="StaticBody2D" parent="SubViewportContainer/SubViewport" groups=["arena_walls"]]
+physics_material_override = SubResource("PhysicsMaterial_pen_walls")
+
+[node name="TopWall" type="CollisionShape2D" parent="SubViewportContainer/SubViewport/PenWalls"]
+position = Vector2(0, -152)
+shape = SubResource("RectangleShape2D_pen_h")
+
+[node name="BottomWall" type="CollisionShape2D" parent="SubViewportContainer/SubViewport/PenWalls"]
+position = Vector2(0, 152)
+shape = SubResource("RectangleShape2D_pen_h")
+
+[node name="LeftWall" type="CollisionShape2D" parent="SubViewportContainer/SubViewport/PenWalls"]
+position = Vector2(-302, 0)
+shape = SubResource("RectangleShape2D_pen_v")
+
+[node name="RightWall" type="CollisionShape2D" parent="SubViewportContainer/SubViewport/PenWalls"]
+position = Vector2(302, 0)
+shape = SubResource("RectangleShape2D_pen_v")
+
+[node name="FighterMount" type="Node2D" parent="SubViewportContainer/SubViewport"]
+
+[node name="BorderPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pen_border")

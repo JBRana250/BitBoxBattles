@@ -22,15 +22,15 @@ const GLADIATOR_CHIP_SCENE: PackedScene = preload("res://barracks/Components/Gla
 @export var barracks_drop_zone: BarracksDropZone
 @export var barracks_roster_container: HBoxContainer
 @export var arena_card_1: BarracksArenaCard
-@export var arena_card_2: BarracksArenaCard
-@export var arena_card_3: BarracksArenaCard
 
 var _roster: BarracksRoster
 var _economy: BarracksEconomyService
 var _wave_coordinator: BarracksWaveCoordinator
 var _arena_states: Dictionary[String, ArenaSlotState] = {}
 var _arena_cards: Dictionary[String, BarracksArenaCard] = {}
-var _arena_order: Array[String] = ["arena_1", "arena_2", "arena_3"]
+var _arena_order: Array[String] = ["arena_1"]
+var _barracks_chips: Dictionary[String, GladiatorChip] = {}
+var _arena_chips: Dictionary[String, GladiatorChip] = {}
 var _selected_id: String = ""
 var _auto_wave_enabled: bool = true
 var _ui_refresh_accum: float = 0.0
@@ -67,16 +67,12 @@ func _validate_dependencies() -> bool:
 		and RequiredDependency.validate(barracks_drop_zone, "BarracksView", "barracks_drop_zone")
 		and RequiredDependency.validate(barracks_roster_container, "BarracksView", "barracks_roster_container")
 		and RequiredDependency.validate(arena_card_1, "BarracksView", "arena_card_1")
-		and RequiredDependency.validate(arena_card_2, "BarracksView", "arena_card_2")
-		and RequiredDependency.validate(arena_card_3, "BarracksView", "arena_card_3")
 	)
 
 
 func _setup_arenas() -> void:
 	var configs: Array[Dictionary] = [
 		{"id": "arena_1", "name": "Arena 1", "tier": ArenaSlotState.CapacityTier.MODE_1V1, "card": arena_card_1},
-		{"id": "arena_2", "name": "Arena 2", "tier": ArenaSlotState.CapacityTier.MODE_2V1, "card": arena_card_2},
-		{"id": "arena_3", "name": "Arena 3", "tier": ArenaSlotState.CapacityTier.MODE_2V2, "card": arena_card_3},
 	]
 	for cfg: Dictionary in configs:
 		var id: String = str(cfg["id"])
@@ -130,6 +126,12 @@ func _exit_tree() -> void:
 			card.start_wave_requested.disconnect(_on_start_wave_requested)
 		if card.assign_selected_requested.is_connected(_on_assign_selected_requested):
 			card.assign_selected_requested.disconnect(_on_assign_selected_requested)
+	for chip: GladiatorChip in _barracks_chips.values():
+		_disconnect_chip_signals(chip)
+	for chip: GladiatorChip in _arena_chips.values():
+		_disconnect_chip_signals(chip)
+	_barracks_chips.clear()
+	_arena_chips.clear()
 #endregion
 
 #region Frame Tick & Hotkeys
@@ -157,10 +159,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match key_event.keycode:
 		KEY_1:
 			_assign_selected_to_arena("arena_1")
-		KEY_2:
-			_assign_selected_to_arena("arena_2")
-		KEY_3:
-			_assign_selected_to_arena("arena_3")
 		KEY_B:
 			if not _selected_id.is_empty():
 				_recall_gladiator(_selected_id)
@@ -416,50 +414,97 @@ func _refresh_all() -> void:
 
 	var all_records: Array[GladiatorRecord] = _roster.get_all_records()
 
-	# Refresh arena cards and their assigned fighter chips.
+	# Refresh arena cards and their assigned fighter chips in-place.
 	for arena_id: String in _arena_order:
 		var slot: ArenaSlotState = _arena_states[arena_id]
 		var card: BarracksArenaCard = _arena_cards[arena_id]
 		var assigned: Array[GladiatorRecord] = _roster.get_arena_records(arena_id)
 		var can_assign_sel: bool = not _selected_id.is_empty() and _can_drop_on_arena(arena_id, _selected_id)
 		card.update_header(slot, assigned.size(), can_assign_sel)
-		card.clear_assigned_chips()
-		for record: GladiatorRecord in assigned:
-			_add_chip_to(card.assigned_container, record, all_records, true)
+		_sync_chip_container(card.assigned_container, assigned, all_records, true, _arena_chips)
 
-	# Refresh Barracks strip chips.
-	for child: Node in barracks_roster_container.get_children():
-		barracks_roster_container.remove_child(child)
-		child.queue_free()
-	for record: GladiatorRecord in _roster.get_barracks_records():
-		_add_chip_to(barracks_roster_container, record, all_records, false)
+	# Refresh Barracks strip chips in-place so live SubViewport pens never reset mid-bounce or mid-drag.
+	_sync_chip_container(barracks_roster_container, _roster.get_barracks_records(), all_records, false, _barracks_chips)
 
 
-func _add_chip_to(
+func _sync_chip_container(
 	parent: Container,
-	record: GladiatorRecord,
+	records: Array[GladiatorRecord],
 	all_records: Array[GladiatorRecord],
-	compact: bool
+	compact: bool,
+	chip_pool: Dictionary[String, GladiatorChip]
 ) -> void:
-	var chip := GLADIATOR_CHIP_SCENE.instantiate() as GladiatorChip
-	if chip == null:
+	if not is_instance_valid(parent):
 		return
-	parent.add_child(chip)
-	var has_partner: bool = GladiatorMergeService.find_merge_partner(record, all_records) != null
-	chip.bind_record(
-		record,
-		record.instance_id == _selected_id,
-		has_partner,
-		BarracksConfig.get_speed_upgrade_cost(record.speed_upgrade_lvl),
-		BarracksConfig.get_power_upgrade_cost(record.power_upgrade_lvl),
-		_economy.calculate_sell_refund(record),
-		_economy.gold,
-		compact
-	)
+	var keep_ids: Dictionary[String, bool] = {}
+	for record: GladiatorRecord in records:
+		keep_ids[record.instance_id] = true
+
+	var existing_ids: Array = chip_pool.keys()
+	for raw_id: Variant in existing_ids:
+		var id: String = str(raw_id)
+		var existing_chip: GladiatorChip = chip_pool.get(id, null)
+		if not is_instance_valid(existing_chip):
+			chip_pool.erase(id)
+			continue
+		if existing_chip.get_parent() == parent and not keep_ids.has(id):
+			_disconnect_chip_signals(existing_chip)
+			parent.remove_child(existing_chip)
+			existing_chip.queue_free()
+			chip_pool.erase(id)
+
+	for i: int in range(records.size()):
+		var record: GladiatorRecord = records[i]
+		var chip: GladiatorChip = chip_pool.get(record.instance_id, null)
+		if not is_instance_valid(chip):
+			chip = GLADIATOR_CHIP_SCENE.instantiate() as GladiatorChip
+			if chip == null:
+				continue
+			parent.add_child(chip)
+			_connect_chip_signals(chip)
+			chip_pool[record.instance_id] = chip
+		elif chip.get_parent() != parent:
+			chip.reparent(parent)
+
+		var has_partner: bool = GladiatorMergeService.find_merge_partner(record, all_records) != null
+		chip.bind_record(
+			record,
+			record.instance_id == _selected_id,
+			has_partner,
+			BarracksConfig.get_speed_upgrade_cost(record.speed_upgrade_lvl),
+			BarracksConfig.get_power_upgrade_cost(record.power_upgrade_lvl),
+			_economy.calculate_sell_refund(record),
+			_economy.gold,
+			compact
+		)
+		if chip.get_index() != i:
+			parent.move_child(chip, i)
+
+
+func _connect_chip_signals(chip: GladiatorChip) -> void:
+	if not is_instance_valid(chip):
+		return
 	chip.selected.connect(_on_chip_selected)
 	chip.upgrade_speed_requested.connect(_on_upgrade_speed)
 	chip.upgrade_power_requested.connect(_on_upgrade_power)
 	chip.merge_requested.connect(_on_merge_gladiator)
 	chip.recall_requested.connect(_recall_gladiator)
 	chip.sell_requested.connect(_on_sell_gladiator)
+
+
+func _disconnect_chip_signals(chip: GladiatorChip) -> void:
+	if not is_instance_valid(chip):
+		return
+	if chip.selected.is_connected(_on_chip_selected):
+		chip.selected.disconnect(_on_chip_selected)
+	if chip.upgrade_speed_requested.is_connected(_on_upgrade_speed):
+		chip.upgrade_speed_requested.disconnect(_on_upgrade_speed)
+	if chip.upgrade_power_requested.is_connected(_on_upgrade_power):
+		chip.upgrade_power_requested.disconnect(_on_upgrade_power)
+	if chip.merge_requested.is_connected(_on_merge_gladiator):
+		chip.merge_requested.disconnect(_on_merge_gladiator)
+	if chip.recall_requested.is_connected(_recall_gladiator):
+		chip.recall_requested.disconnect(_recall_gladiator)
+	if chip.sell_requested.is_connected(_on_sell_gladiator):
+		chip.sell_requested.disconnect(_on_sell_gladiator)
 #endregion

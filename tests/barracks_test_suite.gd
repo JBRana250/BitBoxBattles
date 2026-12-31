@@ -21,6 +21,8 @@ static func run_all() -> Array[Dictionary]:
 		_test_cumulative_cost_sell_refund(),
 		_test_hot_drop_no_iframes_and_team_victory(),
 		_test_live_mid_fight_stat_modifiers(),
+		_test_starting_gold_is_zero(),
+		_test_gladiator_pen_hit_testing_and_drag_lock(),
 	]
 #endregion
 
@@ -289,6 +291,32 @@ static func _test_live_mid_fight_stat_modifiers() -> Dictionary:
 		"M1 mid-fight live upgrades",
 		ok,
 		"Updated live Fighter HP, damage, speed multiplier, and velocity immediately" if ok else "Live mid-fight upgrade did not propagate"
+	)
+
+
+static func _test_starting_gold_is_zero() -> Dictionary:
+	var econ := BarracksEconomyService.new(123)
+	var ok: bool = BarracksConfig.STARTING_GOLD == 0 and econ.gold == 0
+	return _result(
+		"m1_starting_gold_zero",
+		"M1 starting gold is zero",
+		ok,
+		"New BarracksEconomyService started with 0 gold" if ok else "Expected starting gold 0, got %d" % econ.gold
+	)
+
+
+static func _test_gladiator_pen_hit_testing_and_drag_lock() -> Dictionary:
+	var fighter_pos := Vector2(40.0, -20.0)
+	var pick_radius: float = 90.0
+	var inside_hit: bool = GladiatorPen.can_start_drag_at(true, Vector2(80.0, 0.0), fighter_pos, pick_radius)
+	var outside_miss: bool = not GladiatorPen.can_start_drag_at(true, Vector2(200.0, 120.0), fighter_pos, pick_radius)
+	var locked_miss: bool = not GladiatorPen.can_start_drag_at(false, fighter_pos, fighter_pos, pick_radius)
+	var ok: bool = inside_hit and outside_miss and locked_miss
+	return _result(
+		"m1_gladiator_pen_drag",
+		"M1 pen gladiator hit-test drag",
+		ok,
+		"Allowed drag on the gladiator body only and blocked empty pen space or locked state" if ok else "GladiatorPen hit-test or drag lock failed"
 	)
 #endregion
 

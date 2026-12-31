@@ -4,7 +4,7 @@ extends RefCounted
 ## Keeps progression balance values in one place without mutating core combat resources.
 
 #region Economy & Capacity
-const STARTING_GOLD: int = 120
+const STARTING_GOLD: int = 0
 const BASE_ROLL_COST: int = 25
 const BASE_BARRACKS_CAPACITY: int = 6
 const MAX_BARRACKS_CAPACITY: int = 14

@@ -17,6 +17,7 @@ signal recall_requested(instance_id: String)
 @export var title_label: Label
 @export var meta_label: Label
 @export var status_label: Label
+@export var gladiator_pen: GladiatorPen
 @export var hp_bar: ProgressBar
 @export var hp_label: Label
 @export var speed_button: Button
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_locked_style = _make_panel_style(Color(0.118, 0.11, 0.129, 1.0), Color(0.48, 0.28, 0.28, 1.0))
 
 	gui_input.connect(_on_gui_input)
+	if is_instance_valid(gladiator_pen):
+		gladiator_pen.gladiator_selected.connect(_on_pen_gladiator_selected)
 	if is_instance_valid(speed_button):
 		speed_button.pressed.connect(_on_speed_pressed)
 	if is_instance_valid(power_button):
@@ -56,6 +59,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if gui_input.is_connected(_on_gui_input):
 		gui_input.disconnect(_on_gui_input)
+	if is_instance_valid(gladiator_pen) and gladiator_pen.gladiator_selected.is_connected(_on_pen_gladiator_selected):
+		gladiator_pen.gladiator_selected.disconnect(_on_pen_gladiator_selected)
 	if is_instance_valid(speed_button) and speed_button.pressed.is_connected(_on_speed_pressed):
 		speed_button.pressed.disconnect(_on_speed_pressed)
 	if is_instance_valid(power_button) and power_button.pressed.is_connected(_on_power_pressed):
@@ -95,6 +100,12 @@ func bind_record(
 		var lock_tag: String = " [LOCKED]" if record.in_combat else ""
 		status_label.text = "%s%s" % [record.get_status_label(), lock_tag]
 		status_label.add_theme_color_override("font_color", _status_color(record))
+	if is_instance_valid(gladiator_pen):
+		gladiator_pen.visible = not compact
+		if compact:
+			gladiator_pen.clear_fighter()
+		else:
+			gladiator_pen.bind_record(record)
 
 	if is_instance_valid(hp_bar):
 		hp_bar.min_value = 0.0
@@ -138,7 +149,11 @@ func bind_record(
 	tooltip_text = (
 		"In active combat — drag and recall locked (upgrades still apply live!)"
 		if record.in_combat
-		else "Drag to an arena (or click to select, then press 1/2/3)"
+		else (
+			"Drag the gladiator in its pen to the arena (or click to select, then press 1)"
+			if not compact
+			else "Drag to Barracks to recall (or click Recall)"
+		)
 	)
 
 
@@ -150,12 +165,19 @@ func get_instance_id_value() -> String:
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if _instance_id.is_empty() or not _can_drag:
 		return null
+	# In the Barracks roster, dragging must start on the gladiator itself inside its pen.
+	if is_instance_valid(gladiator_pen) and gladiator_pen.visible:
+		return null
 	var preview := Label.new()
 	preview.text = "  %s  " % _display_summary
 	preview.add_theme_font_size_override("font_size", 12)
 	preview.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0, 1.0))
 	set_drag_preview(preview)
 	return {"type": "gladiator", "gladiator_id": _instance_id}
+
+
+func _on_pen_gladiator_selected(instance_id: String) -> void:
+	selected.emit(instance_id)
 
 
 func _on_gui_input(event: InputEvent) -> void:

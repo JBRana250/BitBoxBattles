@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://barracks/Components/GladiatorChip/gladiator_chip.gd" id="1_chip"]
+[ext_resource type="PackedScene" path="res://barracks/Components/GladiatorPen/gladiator_pen.tscn" id="2_pen"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 7.0
@@ -37,7 +38,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.22, 0.26, 0.34, 1)
 
-[node name="GladiatorChip" type="PanelContainer" node_paths=PackedStringArray("title_label", "meta_label", "status_label", "hp_bar", "hp_label", "speed_button", "power_button", "merge_button", "recall_button", "sell_button")]
+[node name="GladiatorChip" type="PanelContainer" node_paths=PackedStringArray("title_label", "meta_label", "status_label", "gladiator_pen", "hp_bar", "hp_label", "speed_button", "power_button", "merge_button", "recall_button", "sell_button")]
 custom_minimum_size = Vector2(215, 0)
 mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
@@ -45,6 +46,7 @@ script = ExtResource("1_chip")
 title_label = NodePath("VBox/TopRow/TitleLabel")
 meta_label = NodePath("VBox/MetaLabel")
 status_label = NodePath("VBox/TopRow/StatusLabel")
+gladiator_pen = NodePath("VBox/GladiatorPen")
 hp_bar = NodePath("VBox/HpBar")
 hp_label = NodePath("VBox/HpLabel")
 speed_button = NodePath("VBox/ButtonRow/SpeedButton")
@@ -73,6 +75,9 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.88, 0.7, 1)
 theme_override_font_sizes/font_size = 10
 text = "Idle"
+
+[node name="GladiatorPen" parent="VBox" instance=ExtResource("2_pen")]
+layout_mode = 2
 
 [node name="MetaLabel" type="Label" parent="VBox"]
 layout_mode = 2

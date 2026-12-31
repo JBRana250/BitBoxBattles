@@ -50,7 +50,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.173, 0.2, 0.259, 1)
 
-[node name="Barracks" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "auto_wave_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1", "arena_card_2", "arena_card_3")]
+[node name="Barracks" type="Control" node_paths=PackedStringArray("back_button", "sandbox_button", "gold_label", "slots_label", "roll_button", "upgrade_slots_button", "auto_wave_button", "message_label", "barracks_drop_zone", "barracks_roster_container", "arena_card_1")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -69,8 +69,6 @@ message_label = NodePath("RootVBox/BarracksSection/BarracksDropZone/VBox/HeaderR
 barracks_drop_zone = NodePath("RootVBox/BarracksSection/BarracksDropZone")
 barracks_roster_container = NodePath("RootVBox/BarracksSection/BarracksDropZone/VBox/RosterScroll/RosterRow")
 arena_card_1 = NodePath("RootVBox/ArenasMargin/ArenasRow/ArenaCard1")
-arena_card_2 = NodePath("RootVBox/ArenasMargin/ArenasRow/ArenaCard2")
-arena_card_3 = NodePath("RootVBox/ArenasMargin/ArenasRow/ArenaCard3")
 
 [node name="UiSfxPlayer" type="Node" parent="."]
 script = ExtResource("4_ui_sfx")
@@ -129,7 +127,7 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.82, 0.42, 1)
 theme_override_font_sizes/font_size = 12
-text = "GOLD: 120"
+text = "GOLD: 0"
 
 [node name="SlotsLabel" type="Label" parent="RootVBox/Header/HeaderRow/StatsRow"]
 layout_mode = 2
@@ -174,12 +172,6 @@ theme_override_constants/separation = 10
 [node name="ArenaCard1" parent="RootVBox/ArenasMargin/ArenasRow" instance=ExtResource("2_arena_card")]
 layout_mode = 2
 
-[node name="ArenaCard2" parent="RootVBox/ArenasMargin/ArenasRow" instance=ExtResource("2_arena_card")]
-layout_mode = 2
-
-[node name="ArenaCard3" parent="RootVBox/ArenasMargin/ArenasRow" instance=ExtResource("2_arena_card")]
-layout_mode = 2
-
 [node name="BarracksSection" type="MarginContainer" parent="RootVBox"]
 layout_mode = 2
 theme_override_constants/margin_left = 10
@@ -188,7 +180,7 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
 [node name="BarracksDropZone" type="PanelContainer" parent="RootVBox/BarracksSection"]
-custom_minimum_size = Vector2(0, 148)
+custom_minimum_size = Vector2(0, 236)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_strip")
 script = ExtResource("3_drop_zone")
@@ -205,7 +197,7 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_colors/font_color = Color(0.902, 0.922, 0.961, 1)
 theme_override_font_sizes/font_size = 11
-text = "BARRACKS ROSTER (High Regen · Drag to Arena or press 1/2/3 · B Recall · R Roll)"
+text = "BARRACKS ROSTER (High Regen · Drag Gladiator to Arena or press 1 · B Recall · R Roll)"
 
 [node name="MessageLabel" type="Label" parent="RootVBox/BarracksSection/BarracksDropZone/VBox/HeaderRow"]
 layout_mode = 2

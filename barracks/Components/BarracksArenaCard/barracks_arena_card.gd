@@ -146,18 +146,25 @@ func get_event_bus() -> BattleEventBus:
 #endregion
 
 #region Drag-and-Drop Target
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and is_instance_valid(drop_overlay):
+		drop_overlay.visible = false
+
+
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	if not (data is Dictionary):
-		return false
-	var payload: Dictionary = data as Dictionary
-	if str(payload.get("type", "")) != "gladiator":
-		return false
-	var gladiator_id: String = str(payload.get("gladiator_id", ""))
-	if gladiator_id.is_empty():
-		return false
-	if _can_accept_drop_cb.is_valid():
-		return bool(_can_accept_drop_cb.call(arena_id, gladiator_id))
-	return true
+	var accepted: bool = false
+	if data is Dictionary:
+		var payload: Dictionary = data as Dictionary
+		if str(payload.get("type", "")) == "gladiator":
+			var gladiator_id: String = str(payload.get("gladiator_id", ""))
+			if not gladiator_id.is_empty():
+				if _can_accept_drop_cb.is_valid():
+					accepted = bool(_can_accept_drop_cb.call(arena_id, gladiator_id))
+				else:
+					accepted = true
+	if is_instance_valid(drop_overlay):
+		drop_overlay.visible = accepted
+	return accepted
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
