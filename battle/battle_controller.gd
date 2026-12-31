@@ -276,15 +276,17 @@ func _sync_dynamic_hud_side(
 		hud_list.append(hud)
 
 	var count: int = hud_list.size()
+	var icon_on_right: bool = (container == right_hud_container)
 	for i: int in range(count):
 		var hud: FighterSideHud = hud_list[i]
 		var entry: FighterSpawnEntry = valid_entries[i]
+		hud.set_icon_on_right(icon_on_right)
 		hud.position = Vector2(0.0, compute_hud_slot_y(i, count, hud_vertical_spacing))
 		hud.visible = true
 		if bind_live and event_bus != null:
 			hud.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
 		else:
-			hud.display_profile(entry.profile)
+			hud.display_profile(entry.profile, entry.starting_health)
 
 
 func _append_dynamic_hud_for_entry(entry: FighterSpawnEntry) -> void:
@@ -297,8 +299,10 @@ func _append_dynamic_hud_for_entry(entry: FighterSpawnEntry) -> void:
 		hud_list = _right_dynamic_huds
 	if not is_instance_valid(container):
 		return
+	var icon_on_right: bool = (container == right_hud_container)
 	for existing: FighterSideHud in hud_list:
 		if is_instance_valid(existing) and existing.get_bound_fighter_id() == entry.fighter_id:
+			existing.set_icon_on_right(icon_on_right)
 			existing.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
 			return
 	var instance: Node = side_hud_scene.instantiate()
@@ -309,6 +313,7 @@ func _append_dynamic_hud_for_entry(entry: FighterSpawnEntry) -> void:
 		return
 	container.add_child(hud)
 	hud_list.append(hud)
+	hud.set_icon_on_right(icon_on_right)
 	hud.visible = true
 	hud.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
 	var count: int = hud_list.size()
@@ -343,11 +348,20 @@ static func partition_hud_entries(entries: Array[FighterSpawnEntry]) -> Dictiona
 	return {"left": left, "right": right}
 
 
-static func compute_hud_slot_y(index: int, total_count: int, spacing: float = 78.0, max_span: float = 540.0) -> float:
+const HUD_STACK_TOP_Y: float = -238.0
+
+
+static func compute_hud_slot_y(
+	index: int,
+	total_count: int,
+	spacing: float = 78.0,
+	max_span: float = 480.0,
+	start_y: float = HUD_STACK_TOP_Y
+) -> float:
 	if total_count <= 1:
-		return 0.0
+		return start_y
 	var effective_spacing: float = minf(spacing, max_span / maxf(float(total_count - 1), 1.0))
-	return (float(index) - float(total_count - 1) * 0.5) * effective_spacing
+	return start_y + float(index) * effective_spacing
 
 
 func _resolve_hud_entries() -> Array[FighterSpawnEntry]:

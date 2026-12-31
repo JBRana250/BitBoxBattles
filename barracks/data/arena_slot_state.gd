@@ -16,6 +16,8 @@ var last_gold_earned: int = 0
 var active_synergy_tag: String = ""
 var synergy_hp_bonus_pct: float = 0.0
 var synergy_atk_bonus_pct: float = 0.0
+var enemy_phase_persisted: bool = false
+var persisted_enemy_hps: Dictionary[String, int] = {}
 #endregion
 
 #region Factory & Rules
@@ -50,4 +52,26 @@ func get_slot_summary(assigned_count: int) -> String:
 	if is_flexible():
 		return "%d assigned" % assigned_count
 	return "%d/%d assigned" % [assigned_count, max_player_slots]
+
+
+func record_wiped_enemy_hp(enemy_id: String, current_hp: int) -> void:
+	if enemy_id.is_empty() or current_hp <= 0:
+		return
+	persisted_enemy_hps[enemy_id] = current_hp
+	enemy_phase_persisted = true
+
+
+func get_persisted_enemy_hp(enemy_id: String, fallback_max_hp: int) -> int:
+	if enemy_phase_persisted and persisted_enemy_hps.has(enemy_id):
+		return clampi(int(persisted_enemy_hps[enemy_id]), 1, maxi(fallback_max_hp, 1))
+	return maxi(fallback_max_hp, 1)
+
+
+func has_persisted_enemy(enemy_id: String) -> bool:
+	return enemy_phase_persisted and int(persisted_enemy_hps.get(enemy_id, 0)) > 0
+
+
+func clear_persisted_enemies() -> void:
+	persisted_enemy_hps.clear()
+	enemy_phase_persisted = false
 #endregion

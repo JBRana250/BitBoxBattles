@@ -69,10 +69,24 @@ func bind_to_battle(event_bus: BattleEventBus, fighter_id: String, fighter_profi
 	return true
 
 
-func display_profile(fighter_profile: FighterProfile) -> void:
+func display_profile(fighter_profile: FighterProfile, current_health: int = -1) -> void:
 	clear_binding()
 	profile = fighter_profile
-	_apply_profile_display(fighter_profile)
+	_apply_profile_display(fighter_profile, current_health)
+
+
+func set_icon_on_right(on_right: bool) -> void:
+	if sprite_rect == null or health_bar == null:
+		return
+	var parent: Node = sprite_rect.get_parent()
+	if parent == null or parent != health_bar.get_parent():
+		return
+	var icon_idx: int = sprite_rect.get_index()
+	var bar_idx: int = health_bar.get_index()
+	if on_right and icon_idx < bar_idx:
+		parent.move_child(sprite_rect, bar_idx)
+	elif not on_right and icon_idx > bar_idx:
+		parent.move_child(sprite_rect, bar_idx)
 
 
 func clear_binding() -> void:
@@ -122,7 +136,7 @@ func _apply_profile_preview() -> void:
 		_apply_profile_display(profile)
 
 
-func _apply_profile_display(fighter_profile: FighterProfile) -> void:
+func _apply_profile_display(fighter_profile: FighterProfile, current_health: int = -1) -> void:
 	if fighter_profile == null:
 		return
 	_current_max_health = fighter_profile.max_health
@@ -145,7 +159,8 @@ func _apply_profile_display(fighter_profile: FighterProfile) -> void:
 		cooldown_value_label.text = "%.2fs" % fighter_profile.contact_cooldown
 
 	_apply_bar_style(fighter_profile.fighter_color)
-	_update_health_display(fighter_profile.max_health, fighter_profile.max_health, false)
+	var display_hp: int = fighter_profile.max_health if current_health < 0 else clampi(current_health, 0, maxi(fighter_profile.max_health, 1))
+	_update_health_display(display_hp, fighter_profile.max_health, current_health == 0)
 
 
 func _apply_bar_style(fill_color: Color) -> void:

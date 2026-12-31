@@ -89,7 +89,7 @@ func _fit_camera_to_viewport() -> void:
 		return
 	var target_size: Vector2 = controller.arena.arena_size + Vector2(36.0, 36.0)
 	if controller.has_side_huds():
-		target_size = Vector2(controller.arena.arena_size.x + 530.0, controller.arena.arena_size.y + 40.0)
+		target_size = Vector2(controller.arena.arena_size.x + 530.0, controller.arena.arena_size.y + 76.0)
 	var fit_zoom: float = minf(vp_size.x / target_size.x, vp_size.y / target_size.y)
 	var camera: Camera2D = viewport.get_camera_2d()
 	if camera != null and not is_equal_approx(camera.zoom.x, fit_zoom):
@@ -112,13 +112,23 @@ func update_header(slot_state: ArenaSlotState, assigned_count: int, can_assign_s
 	if slot_state.wave_active:
 		status_label.text = "LIVE · Flexible (hot-drop OK, no i-frames)"
 		status_label.add_theme_color_override("font_color", Color(0.98, 0.78, 0.42, 1.0))
+	elif slot_state.enemy_phase_persisted:
+		status_label.text = "%s · Enemy HP kept (rejoin wave)" % slot_state.last_outcome_label
+		status_label.add_theme_color_override("font_color", Color(0.98, 0.68, 0.56, 1.0))
 	else:
 		status_label.text = "%s · Next wave in %.1fs" % [slot_state.last_outcome_label, maxf(slot_state.wave_timer_remaining, 0.0)]
 		status_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.85, 1.0))
 
 	if is_instance_valid(wave_button):
-		wave_button.text = "Active" if slot_state.wave_active else "Next Wave"
-		wave_button.disabled = slot_state.wave_active
+		if slot_state.wave_active:
+			wave_button.text = "Active"
+			wave_button.disabled = true
+		elif slot_state.enemy_phase_persisted:
+			wave_button.text = "Rejoin Wave"
+			wave_button.disabled = false
+		else:
+			wave_button.text = "Next Wave"
+			wave_button.disabled = false
 	if is_instance_valid(assign_button):
 		assign_button.disabled = not can_assign_selected
 		assign_button.text = "Hot-Drop" if slot_state.wave_active else "Assign"

@@ -17,6 +17,7 @@ var _bus_bindings: Dictionary[String, BattleEventBus] = {}
 var _health_cbs: Dictionary[String, Callable] = {}
 var _death_cbs: Dictionary[String, Callable] = {}
 var _ended_cbs: Dictionary[String, Callable] = {}
+var _live_enemy_hps: Dictionary[String, Dictionary] = {}
 #endregion
 
 #region Initialization & Cleanup
@@ -67,6 +68,7 @@ func cleanup() -> void:
 	_health_cbs.clear()
 	_death_cbs.clear()
 	_ended_cbs.clear()
+	_live_enemy_hps.clear()
 #endregion
 
 #region Wave Loop & Hot-Drops
@@ -80,7 +82,7 @@ func build_arena_active_map() -> Dictionary[String, bool]:
 func tick_waves(delta: float, auto_wave_enabled: bool) -> void:
 	for arena_id: String in _arena_states.keys():
 		var slot: ArenaSlotState = _arena_states[arena_id]
-		if slot.wave_active:
+		if slot.wave_active or slot.enemy_phase_persisted:
 			continue
 		var living_assigned: Array[GladiatorRecord] = _get_ready_gladiators(arena_id)
 		if living_assigned.is_empty():
@@ -114,11 +116,19 @@ func start_wave(arena_id: String) -> bool:
 		if entry != null:
 			entries.append(entry)
 
+	var is_rejoin: bool = slot.enemy_phase_persisted
+	var enemy_hp_map: Dictionary = {}
 	var enemy_count: int = slot.get_enemy_count()
 	for e: int in range(enemy_count):
 		var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, e, enemy_count)
-		if enemy_entry != null:
-			entries.append(enemy_entry)
+		if enemy_entry == null:
+			continue
+		if is_rejoin and not slot.has_persisted_enemy(enemy_entry.fighter_id):
+			continue
+		if is_rejoin:
+			enemy_entry.starting_health = slot.get_persisted_enemy_hp(enemy_entry.fighter_id, enemy_entry.profile.max_health)
+		enemy_hp_map[enemy_entry.fighter_id] = enemy_entry.starting_health
+		entries.append(enemy_entry)
 
 	if entries.size() < 2:
 		return false
@@ -127,12 +137,16 @@ func start_wave(arena_id: String) -> bool:
 	if not card.controller.start_battle():
 		return false
 
+	_live_enemy_hps[arena_id] = enemy_hp_map
 	slot.wave_active = true
 	slot.wave_timer_remaining = 0.0
 	for record: GladiatorRecord in ready_players:
 		record.in_combat = true
 		record.refresh_status(true)
-	status_message.emit("%s Wave %d started (%dv%d)" % [slot.display_name, slot.wave_number, player_count, enemy_count])
+	if is_rejoin:
+		status_message.emit("Rejoined %s Wave %d (%dv%d · enemy HP preserved)" % [slot.display_name, slot.wave_number, player_count, enemy_hp_map.size()])
+	else:
+		status_message.emit("%s Wave %d started (%dv%d)" % [slot.display_name, slot.wave_number, player_count, enemy_hp_map.size()])
 	state_changed.emit()
 	return true
 
@@ -156,8 +170,13 @@ func preview_arena_huds(arena_id: String) -> void:
 	var enemy_count: int = slot.get_enemy_count()
 	for e: int in range(enemy_count):
 		var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, e, enemy_count)
-		if enemy_entry != null:
-			entries.append(enemy_entry)
+		if enemy_entry == null:
+			continue
+		if slot.enemy_phase_persisted:
+			if not slot.has_persisted_enemy(enemy_entry.fighter_id):
+				continue
+			enemy_entry.starting_health = slot.get_persisted_enemy_hp(enemy_entry.fighter_id, enemy_entry.profile.max_health)
+		entries.append(enemy_entry)
 	card.controller.spawn_entries = entries
 	card.controller.preview_fighter_huds()
 
@@ -188,6 +207,35 @@ func hot_drop_gladiator(arena_id: String, record: GladiatorRecord) -> bool:
 	status_message.emit("Hot-dropped %s into %s (no i-frames!)" % [record.get_display_title(), slot.display_name])
 	state_changed.emit()
 	return true
+
+
+func rejoin_respawned_gladiators(respawned_ids: Array[String]) -> int:
+	if _roster == null or respawned_ids.is_empty():
+		return 0
+	var rejoined_count: int = 0
+	for gladiator_id: String in respawned_ids:
+		var record: GladiatorRecord = _roster.get_record(gladiator_id)
+		if record == null:
+			continue
+		var slot: ArenaSlotState = _arena_states.get(record.arena_id, null)
+		var action: String = get_auto_rejoin_action(record, slot)
+		if action == "hot_drop":
+			if hot_drop_gladiator(record.arena_id, record):
+				rejoined_count += 1
+		elif action == "rejoin_wave":
+			if start_wave(record.arena_id):
+				rejoined_count += 1
+	return rejoined_count
+
+
+static func get_auto_rejoin_action(record: GladiatorRecord, slot: ArenaSlotState) -> String:
+	if record == null or slot == null or record.is_in_barracks() or record.is_ko or record.in_combat:
+		return ""
+	if slot.wave_active:
+		return "hot_drop"
+	if slot.enemy_phase_persisted:
+		return "rejoin_wave"
+	return ""
 
 
 func recompute_arena_synergy(arena_id: String) -> void:
@@ -304,7 +352,13 @@ func _get_ready_gladiators(arena_id: String) -> Array[GladiatorRecord]:
 #region Battle Event Sync
 func _on_fighter_health_changed(fighter_id: String, current_health: int, _max_health: int, arena_id: String) -> void:
 	var record: GladiatorRecord = _roster.get_record(fighter_id)
-	if record == null or not record.is_in_arena(arena_id):
+	if record == null:
+		var enemy_hps: Dictionary = _live_enemy_hps.get(arena_id, {})
+		if enemy_hps.has(fighter_id):
+			enemy_hps[fighter_id] = maxi(current_health, 0)
+			_live_enemy_hps[arena_id] = enemy_hps
+		return
+	if not record.is_in_arena(arena_id):
 		return
 	record.hp = clampi(current_health, 0, maxi(record.max_hp, 1))
 	if record.hp == 0:
@@ -318,7 +372,13 @@ func _on_fighter_died(snapshot: FighterDeathSnapshot, arena_id: String) -> void:
 	if snapshot == null:
 		return
 	var record: GladiatorRecord = _roster.get_record(snapshot.fighter_id)
-	if record == null or not record.is_in_arena(arena_id):
+	if record == null:
+		var enemy_hps: Dictionary = _live_enemy_hps.get(arena_id, {})
+		if enemy_hps.has(snapshot.fighter_id):
+			enemy_hps[snapshot.fighter_id] = 0
+			_live_enemy_hps[arena_id] = enemy_hps
+		return
+	if not record.is_in_arena(arena_id):
 		return
 	record.hp = 0
 	record.is_ko = true
@@ -334,7 +394,6 @@ func _on_battle_ended(result: BattleResult, arena_id: String) -> void:
 	if slot == null:
 		return
 	slot.wave_active = false
-	slot.wave_timer_remaining = BarracksConfig.WAVE_INTERVAL_SECONDS
 
 	var player_survived: bool = false
 	var is_draw: bool = result != null and result.outcome == BattleResult.Outcome.DRAW
@@ -350,18 +409,40 @@ func _on_battle_ended(result: BattleResult, arena_id: String) -> void:
 	_economy.add_gold(gold_earned)
 	slot.last_gold_earned = gold_earned
 	if player_survived:
+		slot.clear_persisted_enemies()
+		_live_enemy_hps.erase(arena_id)
+		slot.wave_timer_remaining = BarracksConfig.WAVE_INTERVAL_SECONDS
 		slot.last_outcome_label = "Win +%dg" % gold_earned
 		slot.wave_number += 1
 	elif is_draw:
+		slot.clear_persisted_enemies()
+		_live_enemy_hps.erase(arena_id)
+		slot.wave_timer_remaining = BarracksConfig.WAVE_INTERVAL_SECONDS
 		slot.last_outcome_label = "Draw +%dg" % gold_earned
 	else:
-		slot.last_outcome_label = "Wave Lost +%dg" % gold_earned
+		slot.clear_persisted_enemies()
+		var enemy_hps: Dictionary = _live_enemy_hps.get(arena_id, {})
+		for raw_enemy_id: Variant in enemy_hps.keys():
+			var enemy_id: String = str(raw_enemy_id)
+			var remaining_hp: int = int(enemy_hps[raw_enemy_id])
+			if remaining_hp > 0:
+				slot.record_wiped_enemy_hp(enemy_id, remaining_hp)
+		slot.wave_timer_remaining = 0.0
+		slot.last_outcome_label = "Wiped +%dg" % gold_earned
 
 	for record: GladiatorRecord in _roster.get_arena_records(arena_id):
 		record.in_combat = false
 		record.refresh_status(false)
 
 	preview_arena_huds(arena_id)
-	status_message.emit("%s: %s (gold: %d)" % [slot.display_name, slot.last_outcome_label, _economy.gold])
+	if slot.enemy_phase_persisted:
+		status_message.emit("%s: %s — Wave %d held with low enemy HP; rejoin when ready (gold: %d)" % [
+			slot.display_name,
+			slot.last_outcome_label,
+			slot.wave_number,
+			_economy.gold,
+		])
+	else:
+		status_message.emit("%s: %s (gold: %d)" % [slot.display_name, slot.last_outcome_label, _economy.gold])
 	state_changed.emit()
 #endregion

@@ -28,6 +28,8 @@ static func run_all() -> Array[Dictionary]:
 		_test_fixed_arena_enemy_count(),
 		_test_fighter_team_outline_colors(),
 		_test_dynamic_side_hud_partition_and_layout(),
+		_test_wipe_persists_enemy_hp_and_wave(),
+		_test_auto_rejoin_decision_rules(),
 	]
 #endregion
 
@@ -417,22 +419,79 @@ static func _test_dynamic_side_hud_partition_and_layout() -> Dictionary:
 	var single_y: float = BattleController.compute_hud_slot_y(0, 1, 78.0)
 	var pair_top: float = BattleController.compute_hud_slot_y(0, 2, 78.0)
 	var pair_bot: float = BattleController.compute_hud_slot_y(1, 2, 78.0)
-	var crowd_top: float = BattleController.compute_hud_slot_y(0, 10, 78.0, 540.0)
-	var crowd_bot: float = BattleController.compute_hud_slot_y(9, 10, 78.0, 540.0)
+	var crowd_top: float = BattleController.compute_hud_slot_y(0, 10, 78.0, 480.0)
+	var crowd_bot: float = BattleController.compute_hud_slot_y(9, 10, 78.0, 480.0)
 	var ok: bool = (
 		left.size() == 3
 		and right.size() == 1
-		and is_equal_approx(single_y, 0.0)
-		and is_equal_approx(pair_top, -39.0)
-		and is_equal_approx(pair_bot, 39.0)
-		and crowd_top >= -270.1
-		and crowd_bot <= 270.1
+		and is_equal_approx(single_y, -238.0)
+		and is_equal_approx(pair_top, -238.0)
+		and is_equal_approx(pair_bot, -160.0)
+		and is_equal_approx(crowd_top, -238.0)
+		and crowd_bot <= 242.1
 	)
 	return _result(
 		"m1_dynamic_side_huds",
 		"M1 dynamic side HUD stacks",
 		ok,
-		"Partitioned 3 player / 1 enemy HUDs and centered vertical spacing within viewport span" if ok else "Dynamic side HUD partitioning or layout failed"
+		"Partitioned 3 player / 1 enemy HUDs and stacked downward from below the header label" if ok else "Dynamic side HUD partitioning or layout failed"
+	)
+
+
+static func _test_wipe_persists_enemy_hp_and_wave() -> Dictionary:
+	var slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0, 2)
+	var e0: String = "arena_1_enemy_w1_0"
+	var e1: String = "arena_1_enemy_w1_1"
+	slot.record_wiped_enemy_hp(e0, 17)
+	slot.record_wiped_enemy_hp(e1, 0)
+	var persisted_ok: bool = (
+		slot.enemy_phase_persisted
+		and slot.has_persisted_enemy(e0)
+		and not slot.has_persisted_enemy(e1)
+		and slot.get_persisted_enemy_hp(e0, 100) == 17
+		and slot.wave_number == 1
+	)
+	slot.clear_persisted_enemies()
+	var cleared_ok: bool = (
+		not slot.enemy_phase_persisted
+		and slot.get_persisted_enemy_hp(e0, 100) == 100
+	)
+	var ok: bool = persisted_ok and cleared_ok
+	return _result(
+		"m1_wipe_enemy_persistence",
+		"M1 wipe persists enemy HP",
+		ok,
+		"Kept surviving enemy at 17 HP, excluded dead enemy, stayed on wave 1, cleared on reset" if ok else "Wipe enemy persistence failed"
+	)
+
+
+static func _test_auto_rejoin_decision_rules() -> Dictionary:
+	var arch: GladiatorArchetype = GladiatorCatalog.get_by_id("penitent")
+	var rec: GladiatorRecord = GladiatorRecord.create_from_archetype("r1", arch)
+	var live_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+	live_slot.wave_active = true
+	var wiped_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+	wiped_slot.record_wiped_enemy_hp("arena_1_enemy_w1_0", 20)
+	var idle_slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+
+	var barracks_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, live_slot) == ""
+	rec.location_kind = GladiatorRecord.LocationKind.ARENA
+	rec.arena_id = "arena_1"
+	var live_hot_drop: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, live_slot) == "hot_drop"
+	var wiped_rejoin: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, wiped_slot) == "rejoin_wave"
+	var idle_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, idle_slot) == ""
+	rec.is_ko = true
+	var ko_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, wiped_slot) == ""
+	rec.is_ko = false
+	rec.in_combat = true
+	var combat_ignored: bool = BarracksWaveCoordinator.get_auto_rejoin_action(rec, live_slot) == ""
+
+	var ok: bool = barracks_ignored and live_hot_drop and wiped_rejoin and idle_ignored and ko_ignored and combat_ignored
+	return _result(
+		"m1_auto_rejoin_rules",
+		"M1 auto-rejoin on respawn",
+		ok,
+		"Hot-dropped into live waves, rejoined held post-wipe waves, and skipped barracks/KO/in-combat/idle" if ok else "Auto-rejoin decision rules failed"
 	)
 #endregion
 

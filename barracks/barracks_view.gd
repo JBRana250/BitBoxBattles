@@ -141,7 +141,11 @@ func _process(delta: float) -> void:
 	var active_map: Dictionary[String, bool] = _wave_coordinator.build_arena_active_map()
 	var respawned: Array[String] = _roster.tick_recovery_and_regen(delta, active_map)
 	if not respawned.is_empty():
-		_set_message("%d gladiator(s) recovered to full HP." % respawned.size())
+		var rejoined: int = _wave_coordinator.rejoin_respawned_gladiators(respawned)
+		if rejoined > 0:
+			_set_message("%d gladiator(s) respawned and rejoined battle!" % rejoined)
+		else:
+			_set_message("%d gladiator(s) recovered to full HP." % respawned.size())
 	_wave_coordinator.tick_waves(delta, _auto_wave_enabled)
 
 	_ui_refresh_accum += delta
