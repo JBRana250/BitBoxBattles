@@ -181,12 +181,16 @@ func _get_fighter_huds() -> Array[FighterSideHud]:
 
 func preview_fighter_huds() -> void:
 	var huds: Array[FighterSideHud] = _get_fighter_huds()
+	var entries: Array[FighterSpawnEntry] = _resolve_hud_entries()
 	for i: int in range(huds.size()):
 		var hud: FighterSideHud = huds[i]
-		if i < spawn_entries.size() and spawn_entries[i] != null and spawn_entries[i].profile != null:
-			hud.display_profile(spawn_entries[i].profile)
+		var entry: FighterSpawnEntry = entries[i] if i < entries.size() else null
+		if entry != null and entry.profile != null:
+			hud.visible = true
+			hud.display_profile(entry.profile)
 		else:
 			hud.clear_binding()
+			hud.visible = false
 
 
 func _preview_fighter_huds() -> void:
@@ -197,13 +201,39 @@ func _bind_fighter_huds() -> void:
 	if event_bus == null:
 		return
 	var huds: Array[FighterSideHud] = _get_fighter_huds()
+	var entries: Array[FighterSpawnEntry] = _resolve_hud_entries()
 	for i: int in range(huds.size()):
 		var hud: FighterSideHud = huds[i]
-		if i < spawn_entries.size() and spawn_entries[i] != null and spawn_entries[i].profile != null:
-			var entry: FighterSpawnEntry = spawn_entries[i]
+		var entry: FighterSpawnEntry = entries[i] if i < entries.size() else null
+		if entry != null and entry.profile != null:
+			hud.visible = true
 			hud.bind_to_battle(event_bus, entry.fighter_id, entry.profile)
 		else:
 			hud.clear_binding()
+			hud.visible = false
+
+
+func _resolve_hud_entries() -> Array[FighterSpawnEntry]:
+	var left_entry: FighterSpawnEntry = null
+	var right_entry: FighterSpawnEntry = null
+	var has_teams: bool = false
+	for entry: FighterSpawnEntry in spawn_entries:
+		if entry == null:
+			continue
+		if entry.team_id == "player":
+			has_teams = true
+			if left_entry == null:
+				left_entry = entry
+		elif entry.team_id == "enemy":
+			has_teams = true
+			if right_entry == null:
+				right_entry = entry
+	if has_teams:
+		return [left_entry, right_entry]
+	return [
+		spawn_entries[0] if spawn_entries.size() > 0 else null,
+		spawn_entries[1] if spawn_entries.size() > 1 else null,
+	]
 
 
 func _clear_fighter_huds() -> void:

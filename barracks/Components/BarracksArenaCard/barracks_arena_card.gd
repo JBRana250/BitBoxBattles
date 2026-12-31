@@ -5,7 +5,6 @@ extends PanelContainer
 
 #region Signals
 signal gladiator_dropped(arena_id: String, gladiator_id: String)
-signal tier_changed(arena_id: String, tier: ArenaSlotState.CapacityTier)
 signal start_wave_requested(arena_id: String)
 signal assign_selected_requested(arena_id: String)
 #endregion
@@ -14,7 +13,6 @@ signal assign_selected_requested(arena_id: String)
 @export_group("Scene References")
 @export var controller: BattleController
 @export var title_label: Label
-@export var tier_option: OptionButton
 @export var wave_label: Label
 @export var synergy_label: Label
 @export var status_label: Label
@@ -32,9 +30,6 @@ var _can_accept_drop_cb: Callable = Callable()
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	if is_instance_valid(tier_option):
-		_populate_tiers()
-		tier_option.item_selected.connect(_on_tier_selected)
 	if is_instance_valid(wave_button):
 		wave_button.pressed.connect(_on_wave_pressed)
 	if is_instance_valid(assign_button):
@@ -51,8 +46,6 @@ func initialize(slot_state: ArenaSlotState, can_accept_drop_cb: Callable) -> boo
 	arena_id = slot_state.arena_id
 	_can_accept_drop_cb = can_accept_drop_cb
 	title_label.text = slot_state.display_name
-	if is_instance_valid(tier_option):
-		tier_option.selected = int(slot_state.capacity_tier)
 	controller.battle_id = arena_id
 	controller.auto_start = false
 	if not controller.initialize():
@@ -73,8 +66,6 @@ func _validate_dependencies() -> bool:
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(tier_option) and tier_option.item_selected.is_connected(_on_tier_selected):
-		tier_option.item_selected.disconnect(_on_tier_selected)
 	if is_instance_valid(wave_button) and wave_button.pressed.is_connected(_on_wave_pressed):
 		wave_button.pressed.disconnect(_on_wave_pressed)
 	if is_instance_valid(assign_button) and assign_button.pressed.is_connected(_on_assign_pressed):
@@ -99,6 +90,8 @@ func _fit_camera_to_viewport() -> void:
 	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
 		return
 	var target_size: Vector2 = controller.arena.arena_size + Vector2(36.0, 36.0)
+	if controller.has_side_huds():
+		target_size = Vector2(controller.arena.arena_size.x + 530.0, controller.arena.arena_size.y + 40.0)
 	var fit_zoom: float = minf(vp_size.x / target_size.x, vp_size.y / target_size.y)
 	var camera: Camera2D = viewport.get_camera_2d()
 	if camera != null and not is_equal_approx(camera.zoom.x, fit_zoom):
@@ -108,7 +101,7 @@ func _fit_camera_to_viewport() -> void:
 func update_header(slot_state: ArenaSlotState, assigned_count: int, can_assign_selected: bool) -> void:
 	if slot_state == null:
 		return
-	wave_label.text = "Wave %d · %d/%d slots" % [slot_state.wave_number, assigned_count, slot_state.get_player_capacity()]
+	wave_label.text = "Wave %d · %s" % [slot_state.wave_number, slot_state.get_slot_summary(assigned_count)]
 	if slot_state.active_synergy_tag.is_empty():
 		synergy_label.text = "No synergy"
 		synergy_label.add_theme_color_override("font_color", Color(0.557, 0.596, 0.678, 1.0))
@@ -119,7 +112,7 @@ func update_header(slot_state: ArenaSlotState, assigned_count: int, can_assign_s
 		synergy_label.add_theme_color_override("font_color", Color(0.549, 0.878, 0.702, 1.0))
 
 	if slot_state.wave_active:
-		status_label.text = "LIVE · %s (hot-drop OK, no i-frames)" % slot_state.get_tier_label()
+		status_label.text = "LIVE · Flexible (hot-drop OK, no i-frames)"
 		status_label.add_theme_color_override("font_color", Color(0.98, 0.78, 0.42, 1.0))
 	else:
 		status_label.text = "%s · Next wave in %.1fs" % [slot_state.last_outcome_label, maxf(slot_state.wave_timer_remaining, 0.0)]
@@ -179,19 +172,6 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 #endregion
 
 #region Signal Handlers
-func _populate_tiers() -> void:
-	tier_option.clear()
-	tier_option.add_item("1v1", ArenaSlotState.CapacityTier.MODE_1V1)
-	tier_option.add_item("2v1", ArenaSlotState.CapacityTier.MODE_2V1)
-	tier_option.add_item("2v2", ArenaSlotState.CapacityTier.MODE_2V2)
-	tier_option.add_item("FFA", ArenaSlotState.CapacityTier.MODE_FFA)
-
-
-func _on_tier_selected(index: int) -> void:
-	var tier_id: int = tier_option.get_item_id(index)
-	tier_changed.emit(arena_id, tier_id as ArenaSlotState.CapacityTier)
-
-
 func _on_wave_pressed() -> void:
 	start_wave_requested.emit(arena_id)
 

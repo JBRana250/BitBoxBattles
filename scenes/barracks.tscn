@@ -180,7 +180,7 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
 [node name="BarracksDropZone" type="PanelContainer" parent="RootVBox/BarracksSection"]
-custom_minimum_size = Vector2(0, 236)
+custom_minimum_size = Vector2(0, 212)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_strip")
 script = ExtResource("3_drop_zone")

@@ -38,7 +38,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.22, 0.26, 0.34, 1)
 
-[node name="GladiatorChip" type="PanelContainer" node_paths=PackedStringArray("title_label", "meta_label", "status_label", "gladiator_pen", "hp_bar", "hp_label", "speed_button", "power_button", "merge_button", "recall_button", "sell_button")]
+[node name="GladiatorChip" type="PanelContainer" node_paths=PackedStringArray("title_label", "meta_label", "status_label", "gladiator_pen", "hp_bar", "hp_label", "recall_button", "sell_button")]
 custom_minimum_size = Vector2(215, 0)
 mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
@@ -49,9 +49,6 @@ status_label = NodePath("VBox/TopRow/StatusLabel")
 gladiator_pen = NodePath("VBox/GladiatorPen")
 hp_bar = NodePath("VBox/HpBar")
 hp_label = NodePath("VBox/HpLabel")
-speed_button = NodePath("VBox/ButtonRow/SpeedButton")
-power_button = NodePath("VBox/ButtonRow/PowerButton")
-merge_button = NodePath("VBox/ActionRow/MergeButton")
 recall_button = NodePath("VBox/ActionRow/RecallButton")
 sell_button = NodePath("VBox/ActionRow/SellButton")
 
@@ -99,34 +96,9 @@ theme_override_colors/font_color = Color(0.812, 0.839, 0.902, 1)
 theme_override_font_sizes/font_size = 10
 text = "100/100 HP · DMG 15 · SPD 1.00x"
 
-[node name="ButtonRow" type="HBoxContainer" parent="VBox"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="SpeedButton" type="Button" parent="VBox/ButtonRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "SPD+0 (20g)"
-
-[node name="PowerButton" type="Button" parent="VBox/ButtonRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "PWR+0 (20g)"
-
 [node name="ActionRow" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
-
-[node name="MergeButton" type="Button" parent="VBox/ActionRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-text = "Merge"
 
 [node name="RecallButton" type="Button" parent="VBox/ActionRow"]
 visible = false

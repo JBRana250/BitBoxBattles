@@ -68,6 +68,13 @@ func can_pick_up(instance_id: String) -> bool:
 	return record != null and record.can_drag()
 
 
+func can_sell_gladiator(instance_id: String) -> bool:
+	var record: GladiatorRecord = get_record(instance_id)
+	if record == null or record.in_combat:
+		return false
+	return _order.size() > 1
+
+
 func remove_record(instance_id: String) -> GladiatorRecord:
 	var record: GladiatorRecord = _records.get(instance_id, null)
 	if record == null:
@@ -100,7 +107,7 @@ func assign_to_arena(
 		return false
 	if record.is_in_arena(arena_id):
 		return false
-	if get_arena_records(arena_id).size() >= maxi(arena_capacity, 1):
+	if arena_capacity > 0 and get_arena_records(arena_id).size() >= arena_capacity:
 		return false
 
 	record.location_kind = GladiatorRecord.LocationKind.ARENA

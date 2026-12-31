@@ -114,7 +114,7 @@ func start_wave(arena_id: String) -> bool:
 		if entry != null:
 			entries.append(entry)
 
-	var enemy_count: int = slot.get_enemy_count()
+	var enemy_count: int = slot.get_enemy_count(player_count)
 	for e: int in range(enemy_count):
 		var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, e, enemy_count)
 		if enemy_entry != null:
@@ -132,9 +132,31 @@ func start_wave(arena_id: String) -> bool:
 	for record: GladiatorRecord in ready_players:
 		record.in_combat = true
 		record.refresh_status(true)
-	status_message.emit("%s Wave %d started (%s)" % [slot.display_name, slot.wave_number, slot.get_tier_label()])
+	status_message.emit("%s Wave %d started (%dv%d)" % [slot.display_name, slot.wave_number, player_count, enemy_count])
 	state_changed.emit()
 	return true
+
+
+func preview_arena_huds(arena_id: String) -> void:
+	var slot: ArenaSlotState = _arena_states.get(arena_id, null)
+	var card: BarracksArenaCard = _arena_cards.get(arena_id, null)
+	if slot == null or card == null or card.controller == null:
+		return
+	if slot.wave_active:
+		return
+	var entries: Array[FighterSpawnEntry] = []
+	var assigned: Array[GladiatorRecord] = _roster.get_arena_records(arena_id)
+	var ready_players: Array[GladiatorRecord] = _get_ready_gladiators(arena_id)
+	var preview_players: Array[GladiatorRecord] = ready_players if not ready_players.is_empty() else assigned
+	if not preview_players.is_empty():
+		var player_entry: FighterSpawnEntry = _build_player_spawn_entry(preview_players[0], slot, 0, preview_players.size())
+		if player_entry != null:
+			entries.append(player_entry)
+	var enemy_entry: FighterSpawnEntry = _build_enemy_spawn_entry(slot, 0, slot.get_enemy_count(maxi(preview_players.size(), 1)))
+	if enemy_entry != null:
+		entries.append(enemy_entry)
+	card.controller.spawn_entries = entries
+	card.controller.preview_fighter_huds()
 
 
 func hot_drop_gladiator(arena_id: String, record: GladiatorRecord) -> bool:
@@ -238,7 +260,7 @@ func _build_player_spawn_entry(
 	var entry := FighterSpawnEntry.new()
 	entry.fighter_id = record.instance_id
 	entry.profile = profile
-	entry.team_id = "" if slot.uses_ffa_teams() else "player"
+	entry.team_id = "player"
 	entry.starting_health = clampi(record.hp, 1, maxi(record.max_hp, 1))
 	entry.speed_multiplier = record.speed_multiplier
 	var spread_y: float = (float(slot_index) - float(maxi(total_count - 1, 0)) * 0.5) * 145.0
@@ -259,7 +281,7 @@ func _build_enemy_spawn_entry(
 	var entry := FighterSpawnEntry.new()
 	entry.fighter_id = "%s_enemy_w%d_%d" % [slot.arena_id, slot.wave_number, enemy_index]
 	entry.profile = profile
-	entry.team_id = "" if slot.uses_ffa_teams() else "enemy"
+	entry.team_id = "enemy"
 	entry.starting_health = profile.max_health
 	entry.speed_multiplier = archetype.speed_scale
 	var spread_y: float = (float(enemy_index) - float(maxi(total_count - 1, 0)) * 0.5) * 145.0
@@ -336,6 +358,7 @@ func _on_battle_ended(result: BattleResult, arena_id: String) -> void:
 		record.in_combat = false
 		record.refresh_status(false)
 
+	preview_arena_huds(arena_id)
 	status_message.emit("%s: %s (gold: %d)" % [slot.display_name, slot.last_outcome_label, _economy.gold])
 	state_changed.emit()
 #endregion

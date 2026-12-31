@@ -52,6 +52,8 @@ func _ready() -> void:
 	_wave_coordinator.state_changed.connect(_refresh_all)
 
 	_seed_starting_onboarding_rolls()
+	for arena_id: String in _arena_order:
+		_wave_coordinator.preview_arena_huds(arena_id)
 	_refresh_all()
 
 
@@ -72,17 +74,16 @@ func _validate_dependencies() -> bool:
 
 func _setup_arenas() -> void:
 	var configs: Array[Dictionary] = [
-		{"id": "arena_1", "name": "Arena 1", "tier": ArenaSlotState.CapacityTier.MODE_1V1, "card": arena_card_1},
+		{"id": "arena_1", "name": "Arena 1", "max_slots": 0, "card": arena_card_1},
 	]
 	for cfg: Dictionary in configs:
 		var id: String = str(cfg["id"])
-		var slot: ArenaSlotState = ArenaSlotState.create(id, str(cfg["name"]), cfg["tier"] as ArenaSlotState.CapacityTier)
+		var slot: ArenaSlotState = ArenaSlotState.create(id, str(cfg["name"]), int(cfg["max_slots"]))
 		var card: BarracksArenaCard = cfg["card"] as BarracksArenaCard
 		_arena_states[id] = slot
 		_arena_cards[id] = card
 		card.initialize(slot, Callable(self, "_can_drop_on_arena"))
 		card.gladiator_dropped.connect(_on_gladiator_dropped_on_arena)
-		card.tier_changed.connect(_on_arena_tier_changed)
 		card.start_wave_requested.connect(_on_start_wave_requested)
 		card.assign_selected_requested.connect(_on_assign_selected_requested)
 
@@ -120,8 +121,6 @@ func _exit_tree() -> void:
 			continue
 		if card.gladiator_dropped.is_connected(_on_gladiator_dropped_on_arena):
 			card.gladiator_dropped.disconnect(_on_gladiator_dropped_on_arena)
-		if card.tier_changed.is_connected(_on_arena_tier_changed):
-			card.tier_changed.disconnect(_on_arena_tier_changed)
 		if card.start_wave_requested.is_connected(_on_start_wave_requested):
 			card.start_wave_requested.disconnect(_on_start_wave_requested)
 		if card.assign_selected_requested.is_connected(_on_assign_selected_requested):
@@ -174,7 +173,7 @@ func _can_drop_on_arena(arena_id: String, gladiator_id: String) -> bool:
 		return false
 	if not record.can_drag() or record.is_ko or record.is_in_arena(arena_id):
 		return false
-	return _roster.get_arena_records(arena_id).size() < slot.get_player_capacity()
+	return slot.can_accept_player(_roster.get_arena_records(arena_id).size())
 
 
 func _can_drop_on_barracks(gladiator_id: String) -> bool:
@@ -200,17 +199,19 @@ func _execute_assign_to_arena(arena_id: String, gladiator_id: String) -> void:
 		_set_message("%s is in active combat and cannot be moved." % record.get_display_title())
 		return
 	var previous_arena_id: String = record.arena_id if not record.is_in_barracks() else ""
-	if not _roster.assign_to_arena(gladiator_id, arena_id, slot.get_player_capacity(), slot.wave_active):
-		_set_message("Cannot assign %s to %s (KO or arena full)." % [record.get_display_title(), slot.display_name])
+	if not _roster.assign_to_arena(gladiator_id, arena_id, slot.max_player_slots, slot.wave_active):
+		_set_message("Cannot assign %s to %s (KO or already assigned)." % [record.get_display_title(), slot.display_name])
 		return
 
 	if not previous_arena_id.is_empty():
 		_wave_coordinator.recompute_arena_synergy(previous_arena_id)
+		_wave_coordinator.preview_arena_huds(previous_arena_id)
 	_wave_coordinator.recompute_arena_synergy(arena_id)
 
 	if slot.wave_active:
 		_wave_coordinator.hot_drop_gladiator(arena_id, record)
 	else:
+		_wave_coordinator.preview_arena_huds(arena_id)
 		_set_message("Assigned %s to %s." % [record.get_display_title(), slot.display_name])
 	_refresh_all()
 
@@ -228,6 +229,7 @@ func _recall_gladiator(gladiator_id: String) -> void:
 		return
 	if not previous_arena_id.is_empty():
 		_wave_coordinator.recompute_arena_synergy(previous_arena_id)
+		_wave_coordinator.preview_arena_huds(previous_arena_id)
 	_set_message("Recalled %s to Barracks (high regen active)." % record.get_display_title())
 	_refresh_all()
 #endregion
@@ -263,69 +265,15 @@ func _on_upgrade_slots_pressed() -> void:
 	_refresh_all()
 
 
-func _on_upgrade_speed(gladiator_id: String) -> void:
-	var record: GladiatorRecord = _roster.get_record(gladiator_id)
-	if record == null:
-		return
-	var cost: int = BarracksConfig.get_speed_upgrade_cost(record.speed_upgrade_lvl)
-	if not _economy.spend_gold(cost):
-		_set_message("Need %dg for Speed upgrade." % cost)
-		return
-	record.speed_upgrade_lvl += 1
-	record.cumulative_cost += cost
-	_wave_coordinator.apply_live_upgrades_for_record(record)
-	_set_message("%s Speed -> Lv.%d (applied live!)." % [record.get_display_title(), record.speed_upgrade_lvl])
-	_refresh_all()
-
-
-func _on_upgrade_power(gladiator_id: String) -> void:
-	var record: GladiatorRecord = _roster.get_record(gladiator_id)
-	if record == null:
-		return
-	var cost: int = BarracksConfig.get_power_upgrade_cost(record.power_upgrade_lvl)
-	if not _economy.spend_gold(cost):
-		_set_message("Need %dg for Power upgrade." % cost)
-		return
-	record.power_upgrade_lvl += 1
-	record.cumulative_cost += cost
-	_wave_coordinator.apply_live_upgrades_for_record(record)
-	_set_message("%s Power -> Lv.%d (applied live!)." % [record.get_display_title(), record.power_upgrade_lvl])
-	_refresh_all()
-
-
-func _on_merge_gladiator(gladiator_id: String) -> void:
-	var target: GladiatorRecord = _roster.get_record(gladiator_id)
-	if target == null:
-		return
-	var partner: GladiatorRecord = GladiatorMergeService.find_merge_partner(target, _roster.get_all_records())
-	if partner == null:
-		_set_message("Need an idle exact copy (same archetype & star tier) to merge.")
-		return
-	var old_arena_a: String = target.arena_id
-	var old_arena_b: String = partner.arena_id
-	var merge_res: GladiatorMergeService.MergeResult = _roster.merge_exact_copies(target.instance_id, partner.instance_id)
-	if not merge_res.ok:
-		_set_message(merge_res.error)
-		return
-	if not old_arena_a.is_empty():
-		_wave_coordinator.recompute_arena_synergy(old_arena_a)
-	if not old_arena_b.is_empty():
-		_wave_coordinator.recompute_arena_synergy(old_arena_b)
-	_selected_id = merge_res.survivor.instance_id
-	_set_message("Merged into %s and snapped to Barracks! (SPD+%d, PWR+%d)" % [
-		merge_res.survivor.get_display_title(),
-		merge_res.survivor.speed_upgrade_lvl,
-		merge_res.survivor.power_upgrade_lvl,
-	])
-	_refresh_all()
-
-
 func _on_sell_gladiator(gladiator_id: String) -> void:
 	var record: GladiatorRecord = _roster.get_record(gladiator_id)
 	if record == null:
 		return
-	if record.in_combat:
-		_set_message("Cannot sell while %s is in combat." % record.get_display_title())
+	if not _roster.can_sell_gladiator(gladiator_id):
+		if record.in_combat:
+			_set_message("Cannot sell while %s is in combat." % record.get_display_title())
+		else:
+			_set_message("Cannot sell your last gladiator.")
 		return
 	var refund: int = _economy.calculate_sell_refund(record)
 	var old_arena: String = record.arena_id
@@ -333,6 +281,7 @@ func _on_sell_gladiator(gladiator_id: String) -> void:
 	_economy.add_gold(refund)
 	if not old_arena.is_empty():
 		_wave_coordinator.recompute_arena_synergy(old_arena)
+		_wave_coordinator.preview_arena_huds(old_arena)
 	if _selected_id == gladiator_id:
 		_selected_id = ""
 	_set_message("Sold %s for +%dg (%d%% of cumulative %dg)." % [
@@ -351,15 +300,6 @@ func _on_gladiator_dropped_on_arena(arena_id: String, gladiator_id: String) -> v
 
 func _on_gladiator_dropped_on_barracks(gladiator_id: String) -> void:
 	_recall_gladiator(gladiator_id)
-
-
-func _on_arena_tier_changed(arena_id: String, tier: ArenaSlotState.CapacityTier) -> void:
-	var slot: ArenaSlotState = _arena_states.get(arena_id, null)
-	if slot == null:
-		return
-	slot.capacity_tier = tier
-	_set_message("%s set to %s." % [slot.display_name, slot.get_tier_label()])
-	_refresh_all()
 
 
 func _on_start_wave_requested(arena_id: String) -> void:
@@ -421,16 +361,15 @@ func _refresh_all() -> void:
 		var assigned: Array[GladiatorRecord] = _roster.get_arena_records(arena_id)
 		var can_assign_sel: bool = not _selected_id.is_empty() and _can_drop_on_arena(arena_id, _selected_id)
 		card.update_header(slot, assigned.size(), can_assign_sel)
-		_sync_chip_container(card.assigned_container, assigned, all_records, true, _arena_chips)
+		_sync_chip_container(card.assigned_container, assigned, true, _arena_chips)
 
-	# Refresh Barracks strip chips in-place so live SubViewport pens never reset mid-bounce or mid-drag.
-	_sync_chip_container(barracks_roster_container, _roster.get_barracks_records(), all_records, false, _barracks_chips)
+	# Keep all owned gladiators in the Barracks strip; deployed ones display "In Arena" instead of bouncing.
+	_sync_chip_container(barracks_roster_container, all_records, false, _barracks_chips)
 
 
 func _sync_chip_container(
 	parent: Container,
 	records: Array[GladiatorRecord],
-	all_records: Array[GladiatorRecord],
 	compact: bool,
 	chip_pool: Dictionary[String, GladiatorChip]
 ) -> void:
@@ -466,15 +405,11 @@ func _sync_chip_container(
 		elif chip.get_parent() != parent:
 			chip.reparent(parent)
 
-		var has_partner: bool = GladiatorMergeService.find_merge_partner(record, all_records) != null
 		chip.bind_record(
 			record,
 			record.instance_id == _selected_id,
-			has_partner,
-			BarracksConfig.get_speed_upgrade_cost(record.speed_upgrade_lvl),
-			BarracksConfig.get_power_upgrade_cost(record.power_upgrade_lvl),
 			_economy.calculate_sell_refund(record),
-			_economy.gold,
+			_roster.can_sell_gladiator(record.instance_id),
 			compact
 		)
 		if chip.get_index() != i:
@@ -485,9 +420,6 @@ func _connect_chip_signals(chip: GladiatorChip) -> void:
 	if not is_instance_valid(chip):
 		return
 	chip.selected.connect(_on_chip_selected)
-	chip.upgrade_speed_requested.connect(_on_upgrade_speed)
-	chip.upgrade_power_requested.connect(_on_upgrade_power)
-	chip.merge_requested.connect(_on_merge_gladiator)
 	chip.recall_requested.connect(_recall_gladiator)
 	chip.sell_requested.connect(_on_sell_gladiator)
 
@@ -497,12 +429,6 @@ func _disconnect_chip_signals(chip: GladiatorChip) -> void:
 		return
 	if chip.selected.is_connected(_on_chip_selected):
 		chip.selected.disconnect(_on_chip_selected)
-	if chip.upgrade_speed_requested.is_connected(_on_upgrade_speed):
-		chip.upgrade_speed_requested.disconnect(_on_upgrade_speed)
-	if chip.upgrade_power_requested.is_connected(_on_upgrade_power):
-		chip.upgrade_power_requested.disconnect(_on_upgrade_power)
-	if chip.merge_requested.is_connected(_on_merge_gladiator):
-		chip.merge_requested.disconnect(_on_merge_gladiator)
 	if chip.recall_requested.is_connected(_recall_gladiator):
 		chip.recall_requested.disconnect(_recall_gladiator)
 	if chip.sell_requested.is_connected(_on_sell_gladiator):

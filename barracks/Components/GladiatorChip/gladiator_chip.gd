@@ -1,13 +1,10 @@
 class_name GladiatorChip
 extends PanelContainer
-## Displays one gladiator's identity, location, status, live HP bar, and immediate action buttons.
-## Enforces the !inCombat drag-and-drop lock when picked up from the Barracks or an idle arena.
+## Displays one gladiator's identity, pen preview, location, status, live HP bar, and Sell/Recall buttons.
+## Delegates Barracks drag-and-drop initiation to its GladiatorPen so players drag the gladiator itself.
 
 #region Signals
 signal selected(instance_id: String)
-signal upgrade_speed_requested(instance_id: String)
-signal upgrade_power_requested(instance_id: String)
-signal merge_requested(instance_id: String)
 signal sell_requested(instance_id: String)
 signal recall_requested(instance_id: String)
 #endregion
@@ -20,9 +17,6 @@ signal recall_requested(instance_id: String)
 @export var gladiator_pen: GladiatorPen
 @export var hp_bar: ProgressBar
 @export var hp_label: Label
-@export var speed_button: Button
-@export var power_button: Button
-@export var merge_button: Button
 @export var recall_button: Button
 @export var sell_button: Button
 
@@ -44,12 +38,6 @@ func _ready() -> void:
 	gui_input.connect(_on_gui_input)
 	if is_instance_valid(gladiator_pen):
 		gladiator_pen.gladiator_selected.connect(_on_pen_gladiator_selected)
-	if is_instance_valid(speed_button):
-		speed_button.pressed.connect(_on_speed_pressed)
-	if is_instance_valid(power_button):
-		power_button.pressed.connect(_on_power_pressed)
-	if is_instance_valid(merge_button):
-		merge_button.pressed.connect(_on_merge_pressed)
 	if is_instance_valid(recall_button):
 		recall_button.pressed.connect(_on_recall_pressed)
 	if is_instance_valid(sell_button):
@@ -61,12 +49,6 @@ func _exit_tree() -> void:
 		gui_input.disconnect(_on_gui_input)
 	if is_instance_valid(gladiator_pen) and gladiator_pen.gladiator_selected.is_connected(_on_pen_gladiator_selected):
 		gladiator_pen.gladiator_selected.disconnect(_on_pen_gladiator_selected)
-	if is_instance_valid(speed_button) and speed_button.pressed.is_connected(_on_speed_pressed):
-		speed_button.pressed.disconnect(_on_speed_pressed)
-	if is_instance_valid(power_button) and power_button.pressed.is_connected(_on_power_pressed):
-		power_button.pressed.disconnect(_on_power_pressed)
-	if is_instance_valid(merge_button) and merge_button.pressed.is_connected(_on_merge_pressed):
-		merge_button.pressed.disconnect(_on_merge_pressed)
 	if is_instance_valid(recall_button) and recall_button.pressed.is_connected(_on_recall_pressed):
 		recall_button.pressed.disconnect(_on_recall_pressed)
 	if is_instance_valid(sell_button) and sell_button.pressed.is_connected(_on_sell_pressed):
@@ -77,11 +59,8 @@ func _exit_tree() -> void:
 func bind_record(
 	record: GladiatorRecord,
 	is_selected: bool,
-	can_merge_now: bool,
-	speed_cost: int,
-	power_cost: int,
 	sell_refund: int,
-	gold: int,
+	can_sell: bool,
 	compact: bool = false
 ) -> void:
 	if record == null:
@@ -120,24 +99,20 @@ func bind_record(
 			record.speed_multiplier,
 		]
 
-	if is_instance_valid(speed_button):
-		speed_button.text = "SPD+%d (%dg)" % [record.speed_upgrade_lvl, speed_cost]
-		speed_button.disabled = gold < speed_cost
-	if is_instance_valid(power_button):
-		power_button.text = "PWR+%d (%dg)" % [record.power_upgrade_lvl, power_cost]
-		power_button.disabled = gold < power_cost
-	if is_instance_valid(merge_button):
-		merge_button.visible = not compact or can_merge_now
-		merge_button.disabled = not can_merge_now
-		merge_button.text = "Merge ★" if can_merge_now else "Merge"
 	if is_instance_valid(recall_button):
 		recall_button.visible = not record.is_in_barracks()
 		recall_button.disabled = record.in_combat
 		recall_button.text = "Recall"
 	if is_instance_valid(sell_button):
 		sell_button.visible = not compact
-		sell_button.disabled = record.in_combat
+		sell_button.disabled = not can_sell
 		sell_button.text = "Sell +%dg" % sell_refund
+		if can_sell:
+			sell_button.tooltip_text = "Sell this gladiator for %dg" % sell_refund
+		elif record.in_combat:
+			sell_button.tooltip_text = "Cannot sell while in active combat"
+		else:
+			sell_button.tooltip_text = "Cannot sell your last gladiator"
 
 	if _selected and _selected_style != null:
 		add_theme_stylebox_override("panel", _selected_style)
@@ -146,15 +121,14 @@ func bind_record(
 	elif _normal_style != null:
 		add_theme_stylebox_override("panel", _normal_style)
 
-	tooltip_text = (
-		"In active combat — drag and recall locked (upgrades still apply live!)"
-		if record.in_combat
-		else (
-			"Drag the gladiator in its pen to the arena (or click to select, then press 1)"
-			if not compact
-			else "Drag to Barracks to recall (or click Recall)"
-		)
-	)
+	if record.in_combat:
+		tooltip_text = "In active combat — drag and recall locked"
+	elif not record.is_in_barracks():
+		tooltip_text = "Deployed in arena — click Recall to return to Barracks"
+	elif not compact:
+		tooltip_text = "Drag the gladiator in its pen to the arena (or click to select, then press 1)"
+	else:
+		tooltip_text = "Drag to Barracks to recall (or click Recall)"
 
 
 func get_instance_id_value() -> String:
@@ -185,18 +159,6 @@ func _on_gui_input(event: InputEvent) -> void:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 			selected.emit(_instance_id)
-
-
-func _on_speed_pressed() -> void:
-	upgrade_speed_requested.emit(_instance_id)
-
-
-func _on_power_pressed() -> void:
-	upgrade_power_requested.emit(_instance_id)
-
-
-func _on_merge_pressed() -> void:
-	merge_requested.emit(_instance_id)
 
 
 func _on_recall_pressed() -> void:

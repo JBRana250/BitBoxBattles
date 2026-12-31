@@ -17,10 +17,12 @@ const DEFAULT_HITBOX_RADIUS: float = 72.0
 @export_range(1.0, 1.8, 0.05) var drag_hit_padding: float = 1.25
 
 @export_group("Scene References")
+@export var viewport_container: SubViewportContainer
 @export var sub_viewport: SubViewport
 @export var camera: Camera2D
 @export var floor_sprite: Sprite2D
 @export var fighter_mount: Node2D
+@export var in_arena_overlay: Control
 
 var _fighter: Fighter
 var _instance_id: String = ""
@@ -29,6 +31,7 @@ var _display_summary: String = ""
 var _preview_texture: Texture2D
 var _can_drag: bool = false
 var _is_ko: bool = false
+var _in_arena: bool = false
 var _cached_velocity: Vector2 = Vector2.ZERO
 #endregion
 
@@ -39,7 +42,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not visible:
+	if not visible or _in_arena:
 		return
 	_fit_camera_to_viewport()
 	_update_hover_cursor()
@@ -54,6 +57,15 @@ func bind_record(record: GladiatorRecord) -> void:
 	if record == null:
 		clear_fighter()
 		return
+	if not record.is_in_barracks():
+		_show_in_arena(record)
+		return
+	_in_arena = false
+	if is_instance_valid(in_arena_overlay):
+		in_arena_overlay.visible = false
+	if is_instance_valid(viewport_container):
+		viewport_container.visible = true
+
 	var needs_spawn: bool = (
 		_fighter == null
 		or not is_instance_valid(_fighter)
@@ -71,6 +83,20 @@ func bind_record(record: GladiatorRecord) -> void:
 		_sync_fighter_state(record)
 
 
+func _show_in_arena(record: GladiatorRecord) -> void:
+	clear_fighter()
+	_instance_id = record.instance_id
+	_archetype_id = record.archetype_id
+	_display_summary = "%s (%s)" % [record.get_display_title(), record.synergy_tag]
+	_in_arena = true
+	_can_drag = false
+	if is_instance_valid(viewport_container):
+		viewport_container.visible = false
+	if is_instance_valid(in_arena_overlay):
+		in_arena_overlay.visible = true
+	mouse_default_cursor_shape = Control.CURSOR_ARROW
+
+
 func clear_fighter() -> void:
 	if is_instance_valid(_fighter):
 		if _fighter.get_parent() != null:
@@ -83,8 +109,13 @@ func clear_fighter() -> void:
 	_preview_texture = null
 	_can_drag = false
 	_is_ko = false
+	_in_arena = false
 	_cached_velocity = Vector2.ZERO
 	mouse_default_cursor_shape = Control.CURSOR_ARROW
+	if is_instance_valid(in_arena_overlay):
+		in_arena_overlay.visible = false
+	if is_instance_valid(viewport_container):
+		viewport_container.visible = true
 	if is_instance_valid(sub_viewport):
 		sub_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
@@ -260,7 +291,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _get_drag_data(at_position: Vector2) -> Variant:
-	if _instance_id.is_empty() or not is_instance_valid(_fighter):
+	if _in_arena or _instance_id.is_empty() or not is_instance_valid(_fighter):
 		return null
 	var world_pos: Vector2 = _local_to_world(at_position)
 	if not can_start_drag_at(_can_drag, world_pos, _fighter.global_position, get_fighter_pick_radius()):

@@ -23,6 +23,8 @@ static func run_all() -> Array[Dictionary]:
 		_test_live_mid_fight_stat_modifiers(),
 		_test_starting_gold_is_zero(),
 		_test_gladiator_pen_hit_testing_and_drag_lock(),
+		_test_last_fighter_sell_guard(),
+		_test_flexible_arena_accepts_multiple_fighters(),
 	]
 #endregion
 
@@ -317,6 +319,46 @@ static func _test_gladiator_pen_hit_testing_and_drag_lock() -> Dictionary:
 		"M1 pen gladiator hit-test drag",
 		ok,
 		"Allowed drag on the gladiator body only and blocked empty pen space or locked state" if ok else "GladiatorPen hit-test or drag lock failed"
+	)
+
+
+static func _test_last_fighter_sell_guard() -> Dictionary:
+	var roster := BarracksRoster.new()
+	var arch: GladiatorArchetype = GladiatorCatalog.get_by_id("penitent")
+	var first: GladiatorRecord = roster.add_gladiator(arch)
+	var single_blocked: bool = not roster.can_sell_gladiator(first.instance_id)
+	var second: GladiatorRecord = roster.add_gladiator(arch)
+	var idle_allowed: bool = roster.can_sell_gladiator(first.instance_id)
+	first.in_combat = true
+	var combat_blocked: bool = not roster.can_sell_gladiator(first.instance_id)
+	first.in_combat = false
+	roster.remove_record(second.instance_id)
+	var back_to_one_blocked: bool = not roster.can_sell_gladiator(first.instance_id)
+	var ok: bool = single_blocked and idle_allowed and combat_blocked and back_to_one_blocked
+	return _result(
+		"m1_last_fighter_sell_guard",
+		"M1 last-fighter sell guard",
+		ok,
+		"Blocked selling the sole remaining fighter or an in-combat fighter" if ok else "Sell softlock guard failed"
+	)
+
+
+static func _test_flexible_arena_accepts_multiple_fighters() -> Dictionary:
+	var slot: ArenaSlotState = ArenaSlotState.create("arena_1", "Arena 1", 0)
+	var roster := BarracksRoster.new()
+	var arch: GladiatorArchetype = GladiatorCatalog.get_by_id("penitent")
+	var g1: GladiatorRecord = roster.add_gladiator(arch)
+	var g2: GladiatorRecord = roster.add_gladiator(arch)
+	var g3: GladiatorRecord = roster.add_gladiator(arch)
+	var a1: bool = roster.assign_to_arena(g1.instance_id, slot.arena_id, slot.max_player_slots, false)
+	var a2: bool = roster.assign_to_arena(g2.instance_id, slot.arena_id, slot.max_player_slots, false)
+	var a3: bool = roster.assign_to_arena(g3.instance_id, slot.arena_id, slot.max_player_slots, false)
+	var ok: bool = slot.is_flexible() and slot.can_accept_player(3) and a1 and a2 and a3 and roster.get_arena_records(slot.arena_id).size() == 3
+	return _result(
+		"m1_flexible_arena",
+		"M1 flexible arena staging",
+		ok,
+		"Assigned 3 fighters to one flexible arena without rigid 1v1/2v1 tier locks" if ok else "Flexible arena assignment failed"
 	)
 #endregion
 
